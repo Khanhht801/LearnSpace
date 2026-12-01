@@ -1,7 +1,7 @@
 import { LibraryBoundary } from '../hooks/LibraryProvider.jsx';
 import { useLibrary } from '../hooks/useLibrary.js';
 import { Link } from 'react-router-dom';
-import GalleryTopicCard from './ui/gallery-topic-card.jsx';
+import TopicCard from './TopicCard.jsx';
 
 export default function Topics() {
   const { courses, topics } = useLibrary();
@@ -17,7 +17,7 @@ export default function Topics() {
         <LibraryBoundary>
           {availableTopics.length > 0 ? <div className="topics-grid">
             {availableTopics.map((topic) => (
-              <GalleryTopicCard key={topic.id} title={topic.title} summary={topic.description} url={`/topics/${topic.id}`} image={topic.coverImage} />
+              <TopicCard topic={topic} key={topic.id} />
             ))}
           </div> : <p className="topics-empty">Các chủ đề đang được chuẩn bị. Bạn có thể quay lại sau để khám phá nội dung mới.</p>}
         </LibraryBoundary>

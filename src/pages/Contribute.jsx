@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.js';
 import { LibraryBoundary } from '../hooks/LibraryProvider.jsx';
 import { useLibrary } from '../hooks/useLibrary.js';
@@ -10,11 +10,14 @@ import './contribute.css';
 
 export default function Contribute() {
   const { session, loading: authLoading, error: authError } = useAuth();
+  const { search } = useLocation();
   const { topics } = useLibrary();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
   const [fileName, setFileName] = useState('');
+  const [opened, setOpened] = useState(false);
+  const formOpen = opened || new URLSearchParams(search).get('share') === '1';
 
   async function submit(event) {
     event.preventDefault();
@@ -45,8 +48,10 @@ export default function Contribute() {
       <ol className="contribute-journey-list"><li><span>01</span><h3>Bạn chia sẻ</h3><p>Gửi file PDF cùng thông tin và quyền sử dụng.</p></li><li><span>02</span><h3>LearnSpace kiểm tra</h3><p>Quản trị viên xem xét tài liệu bạn gửi.</p></li><li><span>03</span><h3>Mọi người cùng học</h3><p>Tài liệu được duyệt xuất hiện trong thư viện.</p></li></ol>
     </div></section>
     <section className="contribute-workspace" id="gui-tai-lieu" aria-labelledby="contribute-form-title"><div className="contribute-inner">
-      <div className="contribute-workspace-heading"><p className="eyebrow">GÓC GỬI TÀI LIỆU</p><h2 id="contribute-form-title">Sẵn sàng chia sẻ<br /><span>điều hữu ích?</span></h2><p>Điền thông tin bên dưới để người học hiểu và tìm thấy tài liệu của bạn.</p></div>
-      <LibraryBoundary><form className="contribute-form" onSubmit={submit} aria-busy={busy}>
+      <div className="contribute-workspace-heading"><p className="eyebrow">GÓC GỬI TÀI LIỆU</p><h2 id="contribute-form-title">Sẵn sàng chia sẻ<br /><span>điều hữu ích?</span></h2><p>Chia sẻ tài liệu PDF bạn có quyền đăng tải. LearnSpace sẽ kiểm tra trước khi xuất bản.</p>
+        {authLoading ? <p role="status">Đang kiểm tra phiên đăng nhập…</p> : authError ? <p role="alert">Không thể kiểm tra phiên đăng nhập. Vui lòng tải lại trang và thử lại.</p> : session ? <button type="button" aria-expanded={formOpen} aria-controls="contribution-form" onClick={() => setOpened(true)} disabled={formOpen}>Chia sẻ tài liệu <span aria-hidden="true">→</span></button> : <Link className="button-link" to="/auth/login" state={{ from: '/contribute?share=1#gui-tai-lieu' }}>Chia sẻ tài liệu <span aria-hidden="true">→</span></Link>}
+      </div>
+      {session && formOpen && <LibraryBoundary><form id="contribution-form" className="contribute-form" onSubmit={submit} aria-busy={busy}>
         <fieldset disabled={busy || !session || authLoading || Boolean(authError)} className="contribute-form-layout">
           <div className="contribute-upload"><div className="contribute-upload-icon" aria-hidden="true">↥</div><h3>Đặt tài liệu của bạn ở đây</h3><p>Chọn file PDF tối đa 10 MB. Hãy kiểm tra file rõ ràng, đầy đủ trước khi gửi.</p><label htmlFor="contribution-file">Chọn file PDF</label><input id="contribution-file" name="file" type="file" accept=".pdf,application/pdf" required aria-describedby="contribution-file-status" onChange={(event) => setFileName(event.target.files?.[0]?.name || '')} /><p id="contribution-file-status" className="contribute-file-name" aria-live="polite">{fileName || 'Chưa có file nào được chọn'}</p></div>
           <div className="contribute-fields"><h3>Giới thiệu tài liệu</h3><div className="contribute-field"><label htmlFor="contribution-title">Tiêu đề</label><input id="contribution-title" name="title" minLength={3} maxLength={120} required placeholder="Ví dụ: Ôn tập kiến thức Toán cơ bản" /></div>
@@ -57,10 +62,9 @@ export default function Contribute() {
           <div className="contribute-field"><label htmlFor="contribution-usage">Điều kiện sử dụng</label><input id="contribution-usage" name="usage" minLength={2} maxLength={300} required placeholder="Ví dụ: được phép chia sẻ cho mục đích học tập" /></div>
           <label className="community-consent"><input type="checkbox" required /> <span>Tôi có quyền chia sẻ tài liệu và đồng ý để tài liệu được công khai sau khi duyệt.</span></label>{session && <button type="submit">{busy ? 'Đang gửi…' : 'Gửi tài liệu để xét duyệt'} <span aria-hidden="true">→</span></button>}</div>
         </fieldset>
-        {authLoading ? <p role="status" className="contribute-auth-notice">Đang kiểm tra phiên đăng nhập…</p> : authError ? <p role="alert" className="contribute-auth-notice">Không thể kiểm tra phiên đăng nhập. Vui lòng tải lại trang và thử lại.</p> : !session && <div className="contribute-auth-notice"><p>Đăng nhập để điền thông tin và gửi tài liệu xét duyệt.</p><Link className="button-link" to="/auth/login" state={{ from: '/contribute#gui-tai-lieu' }}>Đăng nhập để gửi tài liệu <span aria-hidden="true">→</span></Link></div>}
         {error && <p className="community-error" role="alert">{error} <Link to="/my-contributions">Tài liệu đã gửi</Link></p>}
         {sent && <p className="contribute-success" role="status">Đã gửi tài liệu để xét duyệt. <Link to="/my-contributions">Xem trạng thái</Link></p>}
-      </form></LibraryBoundary>
+      </form></LibraryBoundary>}
     </div></section>
     <section className="contribute-after" aria-labelledby="contribute-after-title"><div className="contribute-inner contribute-after-layout"><div><p className="eyebrow">LỜI NHẮN TỪ LEARNSPACE</p><h2 id="contribute-after-title">Cảm ơn bạn đã<br /><span>gửi đi một điều hay.</span></h2><p>Sau khi gửi, bạn có thể theo dõi trạng thái chờ duyệt, đã duyệt hoặc không được duyệt và xem phản hồi trong tài khoản.</p><Link className="button-link" to="/my-contributions">Theo dõi đóng góp <span aria-hidden="true">→</span></Link><div className="contribute-faq"><details><summary>Tài liệu xuất hiện trong thư viện khi nào?</summary><p>Sau khi quản trị viên kiểm tra và duyệt, tài liệu sẽ xuất hiện trong thư viện.</p></details><details><summary>Nếu gửi file chưa hoàn tất thì sao?</summary><p>Vào Tài liệu đã gửi để kiểm tra và thử hoàn tất lại lượt gửi.</p></details><details><summary>Tôi có thể gửi loại file nào?</summary><p>Hiện tại LearnSpace nhận file PDF tối đa 10 MB.</p></details></div></div><img src="/mascot-feedback.png" alt="" width="1024" height="1024" loading="lazy" /></div></section>
     <Footer topId="contribute-top" />

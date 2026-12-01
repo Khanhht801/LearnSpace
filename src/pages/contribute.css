@@ -22,7 +22,7 @@
 .contribute-journey-list h3 { margin: 8px 0; font-size: var(--text-h3); }
 .contribute-journey-list p { margin: 0; color: var(--muted); }
 .contribute-workspace { background: #fff3f5; }
-.contribute-workspace-heading { margin-bottom: 32px; }
+.contribute-workspace-heading:has(+ .contribute-form) { margin-bottom: 32px; }
 .contribute-form { padding: 32px; border: 1px solid var(--border); border-radius: 24px; background: white; }
 .contribute-form-layout { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 48px; padding: 0; margin: 0; border: 0; }
 .contribute-upload { align-self: start; padding: 32px 24px; border: 2px dashed #e8bfc0; border-radius: 20px; background: #fff7f7; }
@@ -38,8 +38,6 @@
 .contribute-field textarea { min-height: 110px; }
 .contribute-fields .community-consent { margin: 24px 0; }
 .contribute-success { margin: 20px 0 0; color: #27562b; }
-.contribute-auth-notice { margin: 24px 0 0; }
-.contribute-auth-notice p { color: var(--muted); margin-bottom: 12px; }
 .contribute-after { background: #fff; }
 .contribute-after-layout { display: grid; grid-template-columns: 1fr .8fr; gap: 64px; align-items: center; }
 .contribute-after-layout > div > p:not(.eyebrow) { color: var(--muted); }

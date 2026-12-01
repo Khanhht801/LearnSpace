@@ -1,0 +1,59 @@
+.contribute-page { overflow: hidden; }
+.contribute-inner { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+.contribute-page section { padding: 72px 0; }
+.contribute-page .eyebrow { color: var(--primary-dark); font-weight: 800; letter-spacing: .04em; }
+.contribute-page h1, .contribute-page h2 { font-weight: 800; letter-spacing: -.025em; }
+.contribute-page h1 span, .contribute-page h2 span { color: var(--primary); }
+.contribute-page section { scroll-margin-top: 110px; }
+.contribute-hero { background: radial-gradient(ellipse at 80% 60%, #ffdfe0, transparent 55%), #fff4f5; }
+.contribute-hero-layout { display: grid; grid-template-columns: 1fr .85fr; align-items: center; gap: 64px; }
+.contribute-hero h1 { max-width: 620px; font-size: clamp(2.2rem, 4.3vw, 3.5rem); }
+.contribute-hero p:not(.eyebrow) { max-width: 550px; color: var(--muted); font-size: var(--text-lead); }
+.contribute-hero img, .contribute-after img { display: block; width: 100%; max-width: 440px; height: auto; margin: auto; }
+.contribute-hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 18px 24px; }
+.contribute-hero-actions > a:not(.button-link) { color: var(--primary-dark); font-weight: 700; }
+.contribute-journey { background: #fff; }
+.contribute-journey > div > p:not(.eyebrow), .contribute-workspace-heading > p:not(.eyebrow) { color: var(--muted); }
+.contribute-journey-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; padding: 0; margin: 40px 0 0; list-style: none; }
+.contribute-journey-list li { position: relative; padding-top: 28px; border-top: 2px solid #f0c7c9; }
+.contribute-journey-list li::before { content: ''; position: absolute; top: -7px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--primary); }
+.contribute-journey-list span { color: var(--primary-dark); font-weight: 800; font-size: var(--text-small); }
+.contribute-journey-list h3 { margin: 8px 0; font-size: var(--text-h3); }
+.contribute-journey-list p { margin: 0; color: var(--muted); }
+.contribute-workspace { background: #fff3f5; }
+.contribute-workspace-heading { margin-bottom: 32px; }
+.contribute-form { padding: 32px; border: 1px solid var(--border); border-radius: 24px; background: white; }
+.contribute-form-layout { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 48px; padding: 0; margin: 0; border: 0; }
+.contribute-upload { align-self: start; padding: 32px 24px; border: 2px dashed #e8bfc0; border-radius: 20px; background: #fff7f7; }
+.contribute-upload-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: #ffe0e0; color: var(--primary-dark); font-size: 32px; }
+.contribute-upload h3 { margin: 20px 0 8px; }
+.contribute-upload p { color: var(--muted); }
+.contribute-upload input[type='file'] { padding: 10px; background: white; }
+.contribute-upload .contribute-file-name { overflow-wrap: anywhere; margin: 10px 0 0; font-size: var(--text-small); }
+.contribute-fields h3 { margin: 0 0 18px; font-size: var(--text-h3); }
+.contribute-fields h3:not(:first-child) { margin-top: 28px; }
+.contribute-field { margin-bottom: 16px; }
+.contribute-field select { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #e3d6d6; border-radius: 10px; background: #f2f4f5; }
+.contribute-field textarea { min-height: 110px; }
+.contribute-fields .community-consent { margin: 24px 0; }
+.contribute-success { margin: 20px 0 0; color: #27562b; }
+.contribute-after { background: #fff; }
+.contribute-after-layout { display: grid; grid-template-columns: 1fr .8fr; gap: 64px; align-items: center; }
+.contribute-after-layout > div > p:not(.eyebrow) { color: var(--muted); }
+.contribute-faq { margin-top: 32px; border-top: 1px solid var(--border); }
+.contribute-faq details { border-bottom: 1px solid var(--border); }
+.contribute-faq summary { padding: 16px 0; color: #252525; font-weight: 700; cursor: pointer; }
+.contribute-faq details p { color: var(--muted); margin-bottom: 16px; }
+@media (max-width: 800px) {
+  .contribute-page section { padding: 48px 0; }
+  .contribute-hero-layout, .contribute-after-layout, .contribute-form-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .contribute-hero img, .contribute-after img { max-width: 300px; }
+  .contribute-journey-list { grid-template-columns: 1fr; gap: 24px; }
+  .contribute-journey-list li { padding-top: 16px; }
+}
+@media (max-width: 480px) {
+  .contribute-inner { width: calc(100% - 40px); }
+  .contribute-form { padding: 20px; }
+  .contribute-upload { padding: 24px 18px; }
+  .contribute-fields button { width: 100%; }
+}

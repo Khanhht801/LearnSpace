@@ -407,6 +407,13 @@
 .footer-bottom { display: flex; justify-content: space-between; gap: 16px; margin-top: 28px; padding-block: 24px; border-top: 1px solid #ffffff25; color: #d0c6c8; font-size: var(--text-small); }
 .landing-footer :focus-visible { outline-color: #ffb5b5; }
 .library-card-info { display: flex; flex-direction: column; gap: 4px; margin: auto 0 16px; font-size: var(--text-caption); color: var(--muted); }
+.library-section .library-card-cover { aspect-ratio: 3 / 1; }
+.library-section .library-card-body { padding: 18px; }
+.library-section .library-card-meta { margin-bottom: 8px; }
+.library-section .library-card h3 { margin-bottom: 8px; }
+.library-section .library-card-body > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.5; margin-bottom: 10px; }
+.library-section .library-card-info { margin-bottom: 10px; }
+.library-section .library-card-actions { padding-top: 8px; }
 .storage-notice { padding: 12px 24px; background: #fff2f2; color: var(--primary-dark); margin: 0; }
 @media (max-width: 991px) {
   .footer-grid { gap: 32px; grid-template-columns: 1.4fr 1fr 1fr; }

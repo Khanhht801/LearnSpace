@@ -37,6 +37,8 @@
 .contribute-field textarea { min-height: 110px; }
 .contribute-fields .community-consent { margin: 24px 0; }
 .contribute-success { margin: 20px 0 0; color: #27562b; }
+.contribute-auth-notice { margin: 24px 0 0; }
+.contribute-auth-notice p { color: var(--muted); margin-bottom: 12px; }
 .contribute-after { background: #fff; }
 .contribute-after-layout { display: grid; grid-template-columns: 1fr .8fr; gap: 64px; align-items: center; }
 .contribute-after-layout > div > p:not(.eyebrow) { color: var(--muted); }

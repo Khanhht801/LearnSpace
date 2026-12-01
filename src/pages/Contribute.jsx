@@ -4,11 +4,12 @@ import { useAuth } from '../hooks/useAuth.js';
 import { LibraryBoundary } from '../hooks/LibraryProvider.jsx';
 import { useLibrary } from '../hooks/useLibrary.js';
 import { createContribution } from '../lib/contributions.js';
+import Footer from '../components/Footer.jsx';
 import './community.css';
 import './contribute.css';
 
 export default function Contribute() {
-  const { session } = useAuth();
+  const { session, loading: authLoading, error: authError } = useAuth();
   const { topics } = useLibrary();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -17,7 +18,7 @@ export default function Contribute() {
 
   async function submit(event) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || !session) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     setBusy(true); setError(''); setSent(false);
@@ -32,7 +33,7 @@ export default function Contribute() {
     } finally { setBusy(false); }
   }
 
-  return <div className="contribute-page">
+  return <div className="contribute-page" id="contribute-top">
     <section className="contribute-hero" aria-labelledby="contribute-title">
       <div className="contribute-inner contribute-hero-layout">
         <div><p className="eyebrow">CÙNG CHIA SẺ KIẾN THỨC</p><h1 id="contribute-title">Điều bạn biết có thể là <span>điều ai đó đang tìm.</span></h1><p>Một tài liệu hữu ích hôm nay có thể trở thành điểm bắt đầu cho hành trình học tập của một người khác.</p><div className="contribute-hero-actions"><a className="button-link" href="#gui-tai-lieu">Gửi điều hữu ích <span aria-hidden="true">→</span></a><Link to="/my-contributions">Xem tài liệu đã gửi <span aria-hidden="true">↗</span></Link></div></div>
@@ -46,7 +47,7 @@ export default function Contribute() {
     <section className="contribute-workspace" id="gui-tai-lieu" aria-labelledby="contribute-form-title"><div className="contribute-inner">
       <div className="contribute-workspace-heading"><p className="eyebrow">GÓC GỬI TÀI LIỆU</p><h2 id="contribute-form-title">Sẵn sàng chia sẻ<br /><span>điều hữu ích?</span></h2><p>Điền thông tin bên dưới để người học hiểu và tìm thấy tài liệu của bạn.</p></div>
       <LibraryBoundary><form className="contribute-form" onSubmit={submit} aria-busy={busy}>
-        <fieldset disabled={busy} className="contribute-form-layout">
+        <fieldset disabled={busy || !session || authLoading || Boolean(authError)} className="contribute-form-layout">
           <div className="contribute-upload"><div className="contribute-upload-icon" aria-hidden="true">↥</div><h3>Đặt tài liệu của bạn ở đây</h3><p>Chọn file PDF tối đa 10 MB. Hãy kiểm tra file rõ ràng, đầy đủ trước khi gửi.</p><label htmlFor="contribution-file">Chọn file PDF</label><input id="contribution-file" name="file" type="file" accept=".pdf,application/pdf" required aria-describedby="contribution-file-status" onChange={(event) => setFileName(event.target.files?.[0]?.name || '')} /><p id="contribution-file-status" className="contribute-file-name" aria-live="polite">{fileName || 'Chưa có file nào được chọn'}</p></div>
           <div className="contribute-fields"><h3>Giới thiệu tài liệu</h3><div className="contribute-field"><label htmlFor="contribution-title">Tiêu đề</label><input id="contribution-title" name="title" minLength={3} maxLength={120} required placeholder="Ví dụ: Ôn tập kiến thức Toán cơ bản" /></div>
           <div className="contribute-field"><label htmlFor="contribution-category">Chủ đề</label><select id="contribution-category" name="category" defaultValue="" required><option value="" disabled>Chọn chủ đề</option>{topics.map((topic) => <option key={topic.categoryId} value={topic.categoryId}>{topic.title}</option>)}</select></div>
@@ -54,12 +55,14 @@ export default function Contribute() {
           <h3>Tác giả và quyền sử dụng</h3><div className="contribute-field"><label htmlFor="contribution-author">Tác giả</label><input id="contribution-author" name="author" minLength={2} maxLength={100} required /></div>
           <div className="contribute-field"><label htmlFor="contribution-source">Nguồn tài liệu</label><input id="contribution-source" name="source" minLength={2} maxLength={300} required placeholder="Nguồn gốc hoặc nơi xuất bản" /></div>
           <div className="contribute-field"><label htmlFor="contribution-usage">Điều kiện sử dụng</label><input id="contribution-usage" name="usage" minLength={2} maxLength={300} required placeholder="Ví dụ: được phép chia sẻ cho mục đích học tập" /></div>
-          <label className="community-consent"><input type="checkbox" required /> <span>Tôi có quyền chia sẻ tài liệu và đồng ý để tài liệu được công khai sau khi duyệt.</span></label><button type="submit">{busy ? 'Đang gửi…' : 'Gửi tài liệu để xét duyệt'} <span aria-hidden="true">→</span></button></div>
+          <label className="community-consent"><input type="checkbox" required /> <span>Tôi có quyền chia sẻ tài liệu và đồng ý để tài liệu được công khai sau khi duyệt.</span></label>{session && <button type="submit">{busy ? 'Đang gửi…' : 'Gửi tài liệu để xét duyệt'} <span aria-hidden="true">→</span></button>}</div>
         </fieldset>
+        {authLoading ? <p role="status" className="contribute-auth-notice">Đang kiểm tra phiên đăng nhập…</p> : authError ? <p role="alert" className="contribute-auth-notice">Không thể kiểm tra phiên đăng nhập. Vui lòng tải lại trang và thử lại.</p> : !session && <div className="contribute-auth-notice"><p>Đăng nhập để điền thông tin và gửi tài liệu xét duyệt.</p><Link className="button-link" to="/auth/login" state={{ from: '/contribute#gui-tai-lieu' }}>Đăng nhập để gửi tài liệu <span aria-hidden="true">→</span></Link></div>}
         {error && <p className="community-error" role="alert">{error} <Link to="/my-contributions">Tài liệu đã gửi</Link></p>}
         {sent && <p className="contribute-success" role="status">Đã gửi tài liệu để xét duyệt. <Link to="/my-contributions">Xem trạng thái</Link></p>}
       </form></LibraryBoundary>
     </div></section>
     <section className="contribute-after" aria-labelledby="contribute-after-title"><div className="contribute-inner contribute-after-layout"><div><p className="eyebrow">LỜI NHẮN TỪ LEARNSPACE</p><h2 id="contribute-after-title">Cảm ơn bạn đã<br /><span>gửi đi một điều hay.</span></h2><p>Sau khi gửi, bạn có thể theo dõi trạng thái chờ duyệt, đã duyệt hoặc không được duyệt và xem phản hồi trong tài khoản.</p><Link className="button-link" to="/my-contributions">Theo dõi đóng góp <span aria-hidden="true">→</span></Link><div className="contribute-faq"><details><summary>Tài liệu xuất hiện trong thư viện khi nào?</summary><p>Sau khi quản trị viên kiểm tra và duyệt, tài liệu sẽ xuất hiện trong thư viện.</p></details><details><summary>Nếu gửi file chưa hoàn tất thì sao?</summary><p>Vào Tài liệu đã gửi để kiểm tra và thử hoàn tất lại lượt gửi.</p></details><details><summary>Tôi có thể gửi loại file nào?</summary><p>Hiện tại LearnSpace nhận file PDF tối đa 10 MB.</p></details></div></div><img src="/mascot-feedback.png" alt="" width="1024" height="1024" loading="lazy" /></div></section>
+    <Footer topId="contribute-top" />
   </div>;
 }

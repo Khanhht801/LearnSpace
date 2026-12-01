@@ -10,7 +10,6 @@ import { useSavedDocuments } from './hooks/useSavedDocuments.js';
 import './auth.css';
 
 const About = lazy(() => import('./pages/About.jsx'));
-const Contact = lazy(() => import('./pages/Contact.jsx'));
 const CourseDetail = lazy(() => import('./pages/CourseDetail.jsx'));
 const Courses = lazy(() => import('./pages/Courses.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
@@ -93,13 +92,13 @@ export default function App() {
             <Route path="/register" element={<Navigate to="/auth/register" replace />} />
             <Route path="/" element={<Home favoriteIds={favoriteIds} onToggleFavorite={handleToggleFavorite} savedLoading={saved.loading} savedReady={saved.ready} />} />
             <Route path="/topics" element={<Topics />} />
+            <Route path="/contribute" element={<Contribute />} />
             <Route
               path="/courses"
               element={<Courses favoriteIds={favoriteIds} onToggleFavorite={handleToggleFavorite} />}
             />
             <Route element={<RequireAuth />}><Route path="/saved" element={<Courses favoriteIds={favoriteIds} onToggleFavorite={handleToggleFavorite} savedOnly savedLoading={saved.loading} savedReady={saved.ready} />} /></Route>
             <Route element={<RequireAuth />}>
-              <Route path="/contribute" element={<Contribute />} />
               <Route path="/my-contributions" element={<MyContributions />} />
               <Route element={<RequireAdmin />}><Route path="/moderation" element={<Moderation />} /></Route>
             </Route>
@@ -116,7 +115,7 @@ export default function App() {
               /></Route>
             </Route>
             <Route path="/about" element={<About />} />
-            <Route path="/contact" element={<Contact />} />
+            <Route path="/contact" element={<Navigate to="/contribute" replace />} />
             <Route path="*" element={<NotFound />} />
           </Routes></Suspense>
         </LibraryProvider>

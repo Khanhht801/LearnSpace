@@ -41,7 +41,7 @@ export default function Header() {
         <NavLink to="/topics" onClick={closeMenu}>Chủ đề</NavLink>
         <NavLink to="/courses" onClick={closeMenu}>Thư viện</NavLink>
         <NavLink to="/saved" onClick={closeMenu}>Đã lưu</NavLink>
-        <NavLink to="/contact" onClick={closeMenu}>Đóng góp</NavLink>
+        <NavLink to="/contribute" onClick={closeMenu}>Đóng góp</NavLink>
         {session?.user.app_metadata?.learnspace_role === 'admin' && <NavLink to="/moderation" onClick={closeMenu}>Kiểm duyệt</NavLink>}
       </nav>
       {session ? <div className="header-account">

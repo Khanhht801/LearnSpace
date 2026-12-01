@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import GalleryTopicCard from './gallery-topic-card.jsx';
 import './gallery-hover-carousel.css';
 
 export default function GalleryHoverCarousel({ heading, description, items = [] }) {
@@ -34,15 +34,7 @@ export default function GalleryHoverCarousel({ heading, description, items = [] 
         <div className="gallery-track" id="topic-carousel-track">
           {items.map((item, index) => (
             <div className="gallery-slide" key={item.id} role="group" aria-roledescription="trang chiếu" aria-label={`${index + 1} / ${items.length}`}>
-              <Link className="gallery-card" to={item.url} onFocus={() => api?.scrollTo(index)}>
-                <img className="gallery-image" src={item.image} alt="" width="1200" height="550" loading="lazy" decoding="async" />
-                <span className="gallery-rest-title" aria-hidden="true">{item.title}</span>
-                <div className="gallery-caption">
-                  <h3>{item.title}</h3>
-                  <p>{item.summary}</p>
-                  <span className="gallery-action">Khám phá chủ đề <span className="gallery-arrow"><ArrowRight size={18} aria-hidden="true" /></span></span>
-                </div>
-              </Link>
+              <GalleryTopicCard {...item} onFocus={() => api?.scrollTo(index)} />
             </div>
           ))}
         </div>

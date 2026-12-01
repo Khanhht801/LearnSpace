@@ -36,3 +36,6 @@
   .gallery-card .gallery-rest-title { opacity: 0; }
   .gallery-card .gallery-caption { opacity: 1; transform: none; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .gallery-image, .gallery-rest-title, .gallery-caption, .gallery-arrow { transition: none; }
+}

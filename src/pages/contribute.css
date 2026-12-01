@@ -1,3 +1,4 @@
+.main-content:has(> .contribute-page) { width: 100%; margin: 0; }
 .contribute-page { overflow: hidden; }
 .contribute-inner { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
 .contribute-page section { padding: 72px 0; }

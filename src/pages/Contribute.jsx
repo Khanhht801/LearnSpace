@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { UploadCloud, Pencil, ShieldCheck, Users, FileText, Type, Layers, BookOpen, Sprout, Award, BarChart3, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
 import { LibraryBoundary } from '../hooks/LibraryProvider.jsx';
 import { useLibrary } from '../hooks/useLibrary.js';
@@ -7,6 +8,27 @@ import { createContribution } from '../lib/contributions.js';
 import Footer from '../components/Footer.jsx';
 import './community.css';
 import './contribute.css';
+
+const contributionSteps = [
+  { icon: UploadCloud, title: 'Tải file lên', text: 'Chọn file PDF từ thiết bị của bạn.' },
+  { icon: Pencil, title: 'Điền thông tin tài liệu', text: 'Thêm tiêu đề, chủ đề, mô tả và quyền sử dụng.' },
+  { icon: ShieldCheck, title: 'LearnSpace kiểm duyệt', text: 'Quản trị viên kiểm tra nội dung và quyền chia sẻ.' },
+  { icon: Users, title: 'Chia sẻ với cộng đồng', text: 'Tài liệu được duyệt xuất hiện trong thư viện.' },
+];
+const preparation = [
+  { icon: FileText, title: 'File PDF rõ ràng', text: 'File đầy đủ, dễ đọc và không quá 10 MB.' },
+  { icon: Type, title: 'Tên tài liệu', text: 'Đặt tên ngắn gọn, thể hiện đúng nội dung.' },
+  { icon: Layers, title: 'Chủ đề phù hợp', text: 'Chọn chủ đề để người học dễ tìm tài liệu.' },
+  { icon: BookOpen, title: 'Mô tả ngắn', text: 'Giới thiệu nội dung và người học phù hợp.' },
+  { icon: ShieldCheck, title: 'Nguồn và quyền sử dụng', text: 'Ghi rõ tác giả, nguồn và điều kiện chia sẻ.' },
+];
+const benefits = [
+  { icon: Sprout, title: 'Lan tỏa kiến thức', text: 'Chia sẻ điều hữu ích với nhiều người học hơn.' },
+  { icon: Users, title: 'Hỗ trợ cộng đồng', text: 'Cùng xây dựng thư viện tài liệu học tập.' },
+  { icon: Award, title: 'Ghi nhận đóng góp', text: 'Theo dõi tài liệu bạn đã gửi trong tài khoản.' },
+  { icon: BarChart3, title: 'Mở rộng cơ hội học', text: 'Giúp người học tìm thêm nguồn kiến thức.' },
+];
+const criteria = ['Nội dung hữu ích, rõ ràng và phù hợp để học tập.', 'Tài liệu đầy đủ, dễ đọc và đúng chủ đề.', 'Ghi rõ tác giả, nguồn và quyền sử dụng.', 'Không chứa nội dung không phù hợp hoặc thông tin riêng tư.', 'File PDF hợp lệ và không vượt quá 10 MB.'];
 
 export default function Contribute() {
   const { session, loading: authLoading, error: authError } = useAuth();
@@ -39,18 +61,29 @@ export default function Contribute() {
   return <div className="contribute-page" id="contribute-top">
     <section className="contribute-hero" aria-labelledby="contribute-title">
       <div className="contribute-inner contribute-hero-layout">
-        <div><p className="eyebrow">CÙNG CHIA SẺ KIẾN THỨC</p><h1 id="contribute-title">Điều bạn biết có thể là <span>điều ai đó đang tìm.</span></h1><p>Một tài liệu hữu ích hôm nay có thể trở thành điểm bắt đầu cho hành trình học tập của một người khác.</p><div className="contribute-hero-actions"><a className="button-link" href="#gui-tai-lieu">Gửi điều hữu ích <span aria-hidden="true">→</span></a><Link to="/my-contributions">Xem tài liệu đã gửi <span aria-hidden="true">↗</span></Link></div></div>
+        <div><p className="eyebrow">ĐÓNG GÓP TÀI LIỆU</p><h1 id="contribute-title">Chia sẻ tài liệu hữu ích cùng <span>LearnSpace</span></h1><p>Gửi file PDF kèm thông tin và quyền sử dụng. LearnSpace sẽ kiểm duyệt trước khi chia sẻ với cộng đồng học tập.</p><div className="contribute-hero-actions"><a className="button-link" href="#gui-tai-lieu"><UploadCloud size={20} aria-hidden="true" /> Gửi tài liệu ngay <span aria-hidden="true">→</span></a><a className="contribute-outline-link" href="#huong-dan"><BookOpen size={20} aria-hidden="true" /> Xem hướng dẫn</a></div></div>
         <img src="/mascot-reading.png" alt="" width="1024" height="1024" />
       </div>
     </section>
-    <section className="contribute-journey" aria-labelledby="journey-share-title"><div className="contribute-inner">
-      <p className="eyebrow">TỪ BẠN ĐẾN CỘNG ĐỒNG</p><h2 id="journey-share-title">Hành trình của một tài liệu</h2><p>Mỗi chia sẻ đều được chăm chút trước khi đến với người học.</p>
-      <ol className="contribute-journey-list"><li><span>01</span><h3>Bạn chia sẻ</h3><p>Gửi file PDF cùng thông tin và quyền sử dụng.</p></li><li><span>02</span><h3>LearnSpace kiểm tra</h3><p>Quản trị viên xem xét tài liệu bạn gửi.</p></li><li><span>03</span><h3>Mọi người cùng học</h3><p>Tài liệu được duyệt xuất hiện trong thư viện.</p></li></ol>
+    <section className="contribute-journey" id="huong-dan" aria-labelledby="journey-share-title"><div className="contribute-inner">
+      <div className="contribute-section-heading"><p className="eyebrow">QUY TRÌNH CHIA SẺ TÀI LIỆU</p><h2 id="journey-share-title">Đóng góp như thế nào?</h2><p>Bốn bước đơn giản đưa tài liệu của bạn đến với cộng đồng.</p></div>
+      <ol className="contribute-journey-list">{contributionSteps.map(({ icon: Icon, title, text }, index) => <li key={title}><span className="contribute-icon"><Icon aria-hidden="true" /></span><div><span className="contribute-step-label">Bước {index + 1}</span><h3>{title}</h3><p>{text}</p></div></li>)}</ol>
+    </div></section>
+    <section className="contribute-preparation" aria-labelledby="preparation-title"><div className="contribute-inner">
+      <div className="contribute-section-heading"><p className="eyebrow">THÔNG TIN CẦN CÓ KHI GỬI TÀI LIỆU</p><h2 id="preparation-title">Bạn cần chuẩn bị gì?</h2><p>Chuẩn bị những thông tin sau để tài liệu dễ được xem xét và tìm thấy.</p></div>
+      <ul className="contribute-preparation-list">{preparation.map(({ icon: Icon, title, text }) => <li key={title}><span className="contribute-icon"><Icon aria-hidden="true" /></span><h3>{title}</h3><p>{text}</p></li>)}</ul>
+    </div></section>
+    <section className="contribute-criteria" aria-labelledby="criteria-title"><div className="contribute-inner contribute-criteria-layout">
+      <img src="/mascot.png" alt="" width="1254" height="1254" loading="lazy" /><div><p className="eyebrow">TIÊU CHÍ KIỂM DUYỆT</p><h2 id="criteria-title">Tiêu chí tài liệu được duyệt</h2><ul>{criteria.map((item) => <li key={item}><CheckCircle2 aria-hidden="true" />{item}</li>)}</ul></div>
+    </div></section>
+    <section className="contribute-benefits" aria-labelledby="benefits-title"><div className="contribute-inner">
+      <div className="contribute-section-heading"><p className="eyebrow">VÌ SAO NÊN ĐÓNG GÓP?</p><h2 id="benefits-title">Những lợi ích khi chia sẻ tài liệu</h2></div>
+      <ul className="contribute-benefits-list">{benefits.map(({ icon: Icon, title, text }) => <li key={title}><span className="contribute-icon"><Icon aria-hidden="true" /></span><div><h3>{title}</h3><p>{text}</p></div></li>)}</ul>
     </div></section>
     <section className="contribute-workspace" id="gui-tai-lieu" aria-labelledby="contribute-form-title"><div className="contribute-inner">
-      <div className="contribute-workspace-heading"><p className="eyebrow">GÓC GỬI TÀI LIỆU</p><h2 id="contribute-form-title">Sẵn sàng chia sẻ<br /><span>điều hữu ích?</span></h2><p>Chia sẻ tài liệu PDF bạn có quyền đăng tải. LearnSpace sẽ kiểm tra trước khi xuất bản.</p>
+      <div className="contribute-workspace-heading"><div><p className="eyebrow">CÙNG LEARNSPACE HỌC HỎI</p><h2 id="contribute-form-title">Sẵn sàng chia sẻ?<br /><span>Gửi tài liệu của bạn ngay!</span></h2><p>Đóng góp tài liệu để cùng LearnSpace xây dựng cộng đồng học tập hữu ích.</p></div><div className="contribute-cta"><UploadCloud size={32} aria-hidden="true" /><p>Chia sẻ file PDF tối đa 10 MB</p>
         {authLoading ? <p role="status">Đang kiểm tra phiên đăng nhập…</p> : authError ? <p role="alert">Không thể kiểm tra phiên đăng nhập. Vui lòng tải lại trang và thử lại.</p> : session ? <button type="button" aria-expanded={formOpen} aria-controls="contribution-form" onClick={() => setOpened(true)} disabled={formOpen}>Chia sẻ tài liệu <span aria-hidden="true">→</span></button> : <Link className="button-link" to="/auth/login" state={{ from: '/contribute?share=1#gui-tai-lieu' }}>Chia sẻ tài liệu <span aria-hidden="true">→</span></Link>}
-      </div>
+      </div><img src="/mascot.png" alt="" width="1254" height="1254" loading="lazy" /></div>
       {session && formOpen && <LibraryBoundary><form id="contribution-form" className="contribute-form" onSubmit={submit} aria-busy={busy}>
         <fieldset disabled={busy || !session || authLoading || Boolean(authError)} className="contribute-form-layout">
           <div className="contribute-upload"><div className="contribute-upload-icon" aria-hidden="true">↥</div><h3>Đặt tài liệu của bạn ở đây</h3><p>Chọn file PDF tối đa 10 MB. Hãy kiểm tra file rõ ràng, đầy đủ trước khi gửi.</p><label htmlFor="contribution-file">Chọn file PDF</label><input id="contribution-file" name="file" type="file" accept=".pdf,application/pdf" required aria-describedby="contribution-file-status" onChange={(event) => setFileName(event.target.files?.[0]?.name || '')} /><p id="contribution-file-status" className="contribute-file-name" aria-live="polite">{fileName || 'Chưa có file nào được chọn'}</p></div>
@@ -66,7 +99,7 @@ export default function Contribute() {
         {sent && <p className="contribute-success" role="status">Đã gửi tài liệu để xét duyệt. <Link to="/my-contributions">Xem trạng thái</Link></p>}
       </form></LibraryBoundary>}
     </div></section>
-    <section className="contribute-after" aria-labelledby="contribute-after-title"><div className="contribute-inner contribute-after-layout"><div><p className="eyebrow">LỜI NHẮN TỪ LEARNSPACE</p><h2 id="contribute-after-title">Cảm ơn bạn đã<br /><span>gửi đi một điều hay.</span></h2><p>Sau khi gửi, bạn có thể theo dõi trạng thái chờ duyệt, đã duyệt hoặc không được duyệt và xem phản hồi trong tài khoản.</p><Link className="button-link" to="/my-contributions">Theo dõi đóng góp <span aria-hidden="true">→</span></Link><div className="contribute-faq"><details><summary>Tài liệu xuất hiện trong thư viện khi nào?</summary><p>Sau khi quản trị viên kiểm tra và duyệt, tài liệu sẽ xuất hiện trong thư viện.</p></details><details><summary>Nếu gửi file chưa hoàn tất thì sao?</summary><p>Vào Tài liệu đã gửi để kiểm tra và thử hoàn tất lại lượt gửi.</p></details><details><summary>Tôi có thể gửi loại file nào?</summary><p>Hiện tại LearnSpace nhận file PDF tối đa 10 MB.</p></details></div></div><img src="/mascot-feedback.png" alt="" width="1024" height="1024" loading="lazy" /></div></section>
+    <section className="contribute-after" aria-labelledby="contribute-after-title"><div className="contribute-inner"><div className="contribute-section-heading"><p className="eyebrow">CÂU HỎI THƯỜNG GẶP</p><h2 id="contribute-after-title">Giải đáp thắc mắc về đóng góp</h2></div><div className="contribute-faq"><details><summary>Tài liệu được duyệt khi nào?</summary><p>Quản trị viên sẽ kiểm tra trước khi tài liệu xuất hiện trong thư viện. Bạn có thể xem trạng thái trong tài khoản.</p></details><details><summary>Tôi có thể gửi những loại tài liệu nào?</summary><p>Hiện tại LearnSpace nhận file PDF tối đa 10 MB.</p></details><details><summary>Nếu gửi file chưa hoàn tất thì sao?</summary><p>Vào <Link to="/my-contributions">Tài liệu đã gửi</Link> để kiểm tra và thử hoàn tất lại lượt gửi.</p></details><details><summary>Tôi có cần là tác giả tài liệu không?</summary><p>Bạn có thể gửi tài liệu của mình hoặc tài liệu bạn có quyền chia sẻ; hãy ghi rõ tác giả, nguồn và điều kiện sử dụng.</p></details><details><summary>Làm sao theo dõi trạng thái đóng góp?</summary><p>Mở <Link to="/my-contributions">Tài liệu đã gửi</Link> để xem trạng thái và phản hồi.</p></details></div></div></section>
     <Footer topId="contribute-top" />
   </div>;
 }

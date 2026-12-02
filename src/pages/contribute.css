@@ -66,6 +66,16 @@
 .contribute-hero-layout { max-width: 1120px; }
 .contribute-hero h1 { font-size: clamp(2.2rem, 3.8vw, 3.25rem); line-height: 1.12; }
 .contribute-hero img { max-width: 390px; }
+.contribute-page .contribute-hero { position: relative; isolation: isolate; overflow: hidden; background: #fff2f5; }
+.contribute-hero::before, .contribute-hero::after { content: ''; position: absolute; z-index: -1; bottom: -180px; width: 430px; height: 250px; border-radius: 50%; background: #fbe5ea; pointer-events: none; }
+.contribute-hero::before { left: -210px; transform: rotate(18deg); }
+.contribute-hero::after { right: -190px; transform: rotate(-24deg); }
+.contribute-page .contribute-hero-layout { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 48px; align-items: center; }
+.contribute-hero-copy { padding-block: 24px 40px; }
+.contribute-page .contribute-hero-copy .eyebrow { display: inline-block; padding: 5px 10px; margin-bottom: 16px; border-radius: 7px; background: #ffe1e4; color: var(--primary-dark); letter-spacing: .03em; }
+.contribute-page .contribute-hero h1 { max-width: 680px; margin-bottom: 16px; font-size: clamp(2.2rem, 3.3vw, 3.25rem); line-height: 1.12; }
+.contribute-page .contribute-hero-copy > p:not(.eyebrow) { max-width: 570px; line-height: 1.6; margin-bottom: 24px; }
+.contribute-page .contribute-hero-mascot { align-self: end; width: 100%; max-width: 420px; margin: 0 auto; }
 .contribute-outline-link { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 10px 20px; border: 1px solid #efb6b7; border-radius: 12px; text-decoration: none; }
 .contribute-outline-link:hover { background: #fff; }
 .contribute-section-heading { text-align: center; }
@@ -122,4 +132,10 @@
   .contribute-criteria-layout > div { padding-left: 0; border-left: 0; }
   .contribute-workspace-heading { padding: 24px 20px; }
   .contribute-workspace-heading > img { display: block; max-width: 180px; }
+}
+@media (max-width: 800px) {
+  .contribute-page .contribute-hero-layout { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .contribute-hero-copy { padding-block: 0; }
+  .contribute-page .contribute-hero-mascot { max-width: 300px; }
+  .contribute-hero-break { display: none; }
 }

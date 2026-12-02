@@ -61,8 +61,8 @@ export default function Contribute() {
   return <div className="contribute-page" id="contribute-top">
     <section className="contribute-hero" aria-labelledby="contribute-title">
       <div className="contribute-inner contribute-hero-layout">
-        <div><p className="eyebrow">ĐÓNG GÓP TÀI LIỆU</p><h1 id="contribute-title">Chia sẻ tài liệu hữu ích cùng <span>LearnSpace</span></h1><p>Gửi file PDF kèm thông tin và quyền sử dụng. LearnSpace sẽ kiểm duyệt trước khi chia sẻ với cộng đồng học tập.</p><div className="contribute-hero-actions"><a className="button-link" href="#gui-tai-lieu"><UploadCloud size={20} aria-hidden="true" /> Gửi tài liệu ngay <span aria-hidden="true">→</span></a><a className="contribute-outline-link" href="#huong-dan"><BookOpen size={20} aria-hidden="true" /> Xem hướng dẫn</a></div></div>
-        <img src="/mascot-reading.png" alt="" width="1024" height="1024" />
+        <div className="contribute-hero-copy"><p className="eyebrow">ĐÓNG GÓP TÀI LIỆU</p><h1 id="contribute-title">Chia sẻ tài liệu hữu ích<br className="contribute-hero-break" /> cùng <span>LearnSpace</span></h1><p>Bạn có thể gửi file PDF, thêm mô tả, quyền sử dụng và LearnSpace sẽ kiểm duyệt trước khi xuất bản tới cộng đồng học tập.</p><div className="contribute-hero-actions"><a className="button-link" href="#gui-tai-lieu"><UploadCloud size={20} aria-hidden="true" /> Gửi tài liệu ngay <span aria-hidden="true">→</span></a><a className="contribute-outline-link" href="#huong-dan"><BookOpen size={20} aria-hidden="true" /> Xem hướng dẫn</a></div></div>
+        <img className="contribute-hero-mascot" src="/mascot-contribution-hero.png" alt="" width="1254" height="1254" fetchPriority="high" />
       </div>
     </section>
     <section className="contribute-journey" id="huong-dan" aria-labelledby="journey-share-title"><div className="contribute-inner">

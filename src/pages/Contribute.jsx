@@ -6,6 +6,7 @@ import { LibraryBoundary } from '../hooks/LibraryProvider.jsx';
 import { useLibrary } from '../hooks/useLibrary.js';
 import { createContribution } from '../lib/contributions.js';
 import Footer from '../components/Footer.jsx';
+import ContributionFaq from '../components/ContributionFaq.jsx';
 import './community.css';
 import './contribute.css';
 
@@ -21,7 +22,6 @@ const benefits = [
   { icon: Award, title: 'Ghi nhận đóng góp', text: 'Theo dõi tài liệu bạn đã gửi trong tài khoản.' },
   { icon: BarChart3, title: 'Mở rộng cơ hội học', text: 'Giúp người học tìm thêm nguồn kiến thức.' },
 ];
-const criteria = ['Nội dung hữu ích, rõ ràng và phù hợp để học tập.', 'Tài liệu đầy đủ, dễ đọc và đúng chủ đề.', 'Ghi rõ tác giả, nguồn và quyền sử dụng.', 'Không chứa nội dung không phù hợp hoặc thông tin riêng tư.', 'File PDF hợp lệ và không vượt quá 10 MB.'];
 
 export default function Contribute() {
   const { session, loading: authLoading, error: authError } = useAuth();
@@ -80,7 +80,7 @@ export default function Contribute() {
       </form></LibraryBoundary>}
     </div>
     </div></section>
-    <section className="contribute-after" aria-labelledby="contribute-after-title"><div className="contribute-inner"><div className="contribute-section-heading"><p className="eyebrow">CÂU HỎI THƯỜNG GẶP</p><h2 id="contribute-after-title">Giải đáp thắc mắc về đóng góp</h2></div><div className="contribute-faq"><details><summary>Tiêu chí kiểm duyệt là gì?</summary><ul>{criteria.map((item) => <li key={item}>{item}</li>)}</ul></details><details><summary>Tài liệu được duyệt khi nào?</summary><p>Quản trị viên sẽ kiểm tra trước khi tài liệu xuất hiện trong thư viện. Bạn có thể xem trạng thái trong tài khoản.</p></details><details><summary>Tôi có thể gửi những loại tài liệu nào?</summary><p>Hiện tại LearnSpace nhận file PDF tối đa 10 MB.</p></details><details><summary>Nếu gửi file chưa hoàn tất thì sao?</summary><p>Vào <Link to="/my-contributions">Tài liệu đã gửi</Link> để kiểm tra và thử hoàn tất lại lượt gửi.</p></details><details><summary>Tôi có cần là tác giả tài liệu không?</summary><p>Bạn có thể gửi tài liệu của mình hoặc tài liệu bạn có quyền chia sẻ; hãy ghi rõ tác giả, nguồn và điều kiện sử dụng.</p></details><details><summary>Làm sao theo dõi trạng thái đóng góp?</summary><p>Mở <Link to="/my-contributions">Tài liệu đã gửi</Link> để xem trạng thái và phản hồi.</p></details></div></div></section>
+    <ContributionFaq />
     <section className="contribute-benefits" aria-labelledby="benefits-title"><div className="contribute-inner">
       <div className="contribute-benefits-copy"><div className="contribute-benefits-heading"><p className="eyebrow">GIÁ TRỊ BẠN NHẬN ĐƯỢC</p><h2 id="benefits-title">Đóng góp hôm nay<br />Nhận lại nhiều giá trị thiết thực</h2></div>
       <ul className="contribute-benefits-list">{benefits.map(({ icon: Icon, title, text }) => <li key={title}><span className="contribute-icon"><Icon aria-hidden="true" /></span><div><h3>{title}</h3><p>{text}</p></div></li>)}</ul></div>

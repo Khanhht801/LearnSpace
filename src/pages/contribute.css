@@ -41,10 +41,6 @@
 .contribute-after { background: #fff; }
 .contribute-after-layout { display: grid; grid-template-columns: 1fr .8fr; gap: 64px; align-items: center; }
 .contribute-after-layout > div > p:not(.eyebrow) { color: var(--muted); }
-.contribute-faq { margin-top: 32px; border-top: 1px solid var(--border); }
-.contribute-faq details { border-bottom: 1px solid var(--border); }
-.contribute-faq summary { padding: 16px 0; color: #252525; font-weight: 700; cursor: pointer; }
-.contribute-faq details p { color: var(--muted); margin-bottom: 16px; }
 @media (max-width: 800px) {
   .contribute-page section { padding: 48px 0; }
   .contribute-hero-layout, .contribute-after-layout, .contribute-form-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
@@ -104,11 +100,6 @@
 .contribute-cta { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px; text-align: center; border: 2px dashed #f0b4b6; border-radius: 16px; color: var(--primary-dark); }
 .contribute-cta p { margin: 0; color: var(--muted); }
 .contribute-after { padding-top: 24px !important; }
-.contribute-faq { max-width: 900px; margin: 24px auto 0; border: 0; }
-.contribute-faq details { margin-bottom: 8px; padding: 0 16px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
-.contribute-faq summary { padding: 12px 0; }
-.contribute-faq ul { margin: 0 0 16px; padding-left: 24px; color: var(--muted); }
-.contribute-faq li + li { margin-top: 6px; }
 @media (max-width: 1000px) {
   .contribute-journey-list, .contribute-benefits-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .contribute-workspace-heading { grid-template-columns: 1fr 1fr; }

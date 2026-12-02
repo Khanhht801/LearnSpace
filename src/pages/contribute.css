@@ -103,7 +103,7 @@
 .contribute-benefits-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .contribute-benefits-list li { display: flex; gap: 12px; padding: 16px; }
 .contribute-benefits-list h3 { margin-top: 0; }
-.contribute-workspace { background: white; padding-bottom: 24px !important; }
+.contribute-workspace { margin-top: 40px; scroll-margin-top: 110px; }
 .contribute-workspace-heading { display: grid; grid-template-columns: 1.2fr 1fr .65fr; gap: 24px; align-items: center; padding: 24px 32px; border: 1px solid #efc0c2; border-radius: 20px; background: #fff7f8; }
 .contribute-workspace-heading > div > p:not(.eyebrow) { color: var(--muted); margin-bottom: 0; }
 .contribute-workspace-heading h2 { margin-bottom: 10px; }

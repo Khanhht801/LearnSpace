@@ -60,16 +60,7 @@ export default function Contribute() {
     <section className="contribute-journey" id="huong-dan" aria-labelledby="journey-share-title"><div className="contribute-inner">
       <div className="contribute-section-heading"><p className="eyebrow">QUY TRÌNH CHIA SẺ TÀI LIỆU</p><h2 id="journey-share-title">Đóng góp như thế nào?</h2><p>Bốn bước đơn giản đưa tài liệu của bạn đến với cộng đồng.</p></div>
       <ol className="contribute-journey-list">{contributionSteps.map(({ icon: Icon, title, text }, index) => <li key={title}><span className="contribute-icon"><Icon aria-hidden="true" /></span><div><span className="contribute-step-label">Bước {index + 1}</span><h3>{title}</h3><p>{text}</p></div></li>)}</ol>
-    </div></section>
-    <section className="contribute-criteria" aria-labelledby="criteria-title"><div className="contribute-inner contribute-criteria-layout">
-      <img src="/mascot.png" alt="" width="1254" height="1254" loading="lazy" /><div><p className="eyebrow">TIÊU CHÍ KIỂM DUYỆT</p><h2 id="criteria-title">Tiêu chí tài liệu được duyệt</h2><ul>{criteria.map((item) => <li key={item}><CheckCircle2 aria-hidden="true" />{item}</li>)}</ul></div>
-    </div></section>
-    <section className="contribute-benefits" aria-labelledby="benefits-title"><div className="contribute-inner">
-      <div className="contribute-benefits-copy"><div className="contribute-benefits-heading"><p className="eyebrow">GIÁ TRỊ BẠN NHẬN ĐƯỢC</p><h2 id="benefits-title">Đóng góp hôm nay<br />Nhận lại nhiều giá trị thiết thực</h2></div>
-      <ul className="contribute-benefits-list">{benefits.map(({ icon: Icon, title, text }) => <li key={title}><span className="contribute-icon"><Icon aria-hidden="true" /></span><div><h3>{title}</h3><p>{text}</p></div></li>)}</ul></div>
-      <div className="contribute-benefits-action"><a className="button-link" href="#gui-tai-lieu"><UploadCloud size={20} aria-hidden="true" /> Gửi tài liệu ngay <span aria-hidden="true">→</span></a></div>
-    </div></section>
-    <section className="contribute-workspace" id="gui-tai-lieu" aria-labelledby="contribute-form-title"><div className="contribute-inner">
+    <div className="contribute-workspace" id="gui-tai-lieu">
       <div className="contribute-workspace-heading"><div><p className="eyebrow">CÙNG LEARNSPACE HỌC HỎI</p><h2 id="contribute-form-title">Sẵn sàng chia sẻ?<br /><span>Gửi tài liệu của bạn ngay!</span></h2><p>Đóng góp tài liệu để cùng LearnSpace xây dựng cộng đồng học tập hữu ích.</p></div><div className="contribute-cta"><UploadCloud size={32} aria-hidden="true" /><p>Chia sẻ file PDF tối đa 10 MB</p>
         {authLoading ? <p role="status">Đang kiểm tra phiên đăng nhập…</p> : authError ? <p role="alert">Không thể kiểm tra phiên đăng nhập. Vui lòng tải lại trang và thử lại.</p> : session ? <button type="button" aria-expanded={formOpen} aria-controls="contribution-form" onClick={() => setOpened(true)} disabled={formOpen}>Chia sẻ tài liệu <span aria-hidden="true">→</span></button> : <Link className="button-link" to="/auth/login" state={{ from: '/contribute?share=1#gui-tai-lieu' }}>Chia sẻ tài liệu <span aria-hidden="true">→</span></Link>}
       </div><img src="/mascot.png" alt="" width="1254" height="1254" loading="lazy" /></div>
@@ -87,6 +78,15 @@ export default function Contribute() {
         {error && <p className="community-error" role="alert">{error} <Link to="/my-contributions">Tài liệu đã gửi</Link></p>}
         {sent && <p className="contribute-success" role="status">Đã gửi tài liệu để xét duyệt. <Link to="/my-contributions">Xem trạng thái</Link></p>}
       </form></LibraryBoundary>}
+    </div>
+    </div></section>
+    <section className="contribute-criteria" aria-labelledby="criteria-title"><div className="contribute-inner contribute-criteria-layout">
+      <img src="/mascot.png" alt="" width="1254" height="1254" loading="lazy" /><div><p className="eyebrow">TIÊU CHÍ KIỂM DUYỆT</p><h2 id="criteria-title">Tiêu chí tài liệu được duyệt</h2><ul>{criteria.map((item) => <li key={item}><CheckCircle2 aria-hidden="true" />{item}</li>)}</ul></div>
+    </div></section>
+    <section className="contribute-benefits" aria-labelledby="benefits-title"><div className="contribute-inner">
+      <div className="contribute-benefits-copy"><div className="contribute-benefits-heading"><p className="eyebrow">GIÁ TRỊ BẠN NHẬN ĐƯỢC</p><h2 id="benefits-title">Đóng góp hôm nay<br />Nhận lại nhiều giá trị thiết thực</h2></div>
+      <ul className="contribute-benefits-list">{benefits.map(({ icon: Icon, title, text }) => <li key={title}><span className="contribute-icon"><Icon aria-hidden="true" /></span><div><h3>{title}</h3><p>{text}</p></div></li>)}</ul></div>
+      <div className="contribute-benefits-action"><a className="button-link" href="#gui-tai-lieu"><UploadCloud size={20} aria-hidden="true" /> Gửi tài liệu ngay <span aria-hidden="true">→</span></a></div>
     </div></section>
     <section className="contribute-after" aria-labelledby="contribute-after-title"><div className="contribute-inner"><div className="contribute-section-heading"><p className="eyebrow">CÂU HỎI THƯỜNG GẶP</p><h2 id="contribute-after-title">Giải đáp thắc mắc về đóng góp</h2></div><div className="contribute-faq"><details><summary>Tài liệu được duyệt khi nào?</summary><p>Quản trị viên sẽ kiểm tra trước khi tài liệu xuất hiện trong thư viện. Bạn có thể xem trạng thái trong tài khoản.</p></details><details><summary>Tôi có thể gửi những loại tài liệu nào?</summary><p>Hiện tại LearnSpace nhận file PDF tối đa 10 MB.</p></details><details><summary>Nếu gửi file chưa hoàn tất thì sao?</summary><p>Vào <Link to="/my-contributions">Tài liệu đã gửi</Link> để kiểm tra và thử hoàn tất lại lượt gửi.</p></details><details><summary>Tôi có cần là tác giả tài liệu không?</summary><p>Bạn có thể gửi tài liệu của mình hoặc tài liệu bạn có quyền chia sẻ; hãy ghi rõ tác giả, nguồn và điều kiện sử dụng.</p></details><details><summary>Làm sao theo dõi trạng thái đóng góp?</summary><p>Mở <Link to="/my-contributions">Tài liệu đã gửi</Link> để xem trạng thái và phản hồi.</p></details></div></div></section>
     <Footer topId="contribute-top" />

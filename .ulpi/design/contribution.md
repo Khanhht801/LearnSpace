@@ -2,7 +2,7 @@
 
 Every screen must read as the same product if placed side by side.
 
-Trang theo mẫu người dùng cung cấp: mở đầu; bốn bước chia sẻ; tiêu chí xét duyệt; lợi ích; lời mời chia sẻ và câu hỏi thường gặp. Các màu, font, nhịp và mascot kế thừa DESIGN.md và giao diện hiện tại.
+Trang gồm mở đầu; quy trình bốn bước cùng lời mời chia sẻ; tiêu chí xét duyệt; lợi ích và câu hỏi thường gặp. Các màu, font, nhịp và mascot kế thừa DESIGN.md và giao diện hiện tại.
 
 ## Luồng và trạng thái
 Trang được xem công khai; mục gửi tài liệu ban đầu chỉ hiện giới thiệu và nút chia sẻ. Khách bấm nút được đưa đến đăng nhập, sau đó trở lại và mở biểu mẫu; người đã đăng nhập mở biểu mẫu trực tiếp. Từ nút mở đầu đi tới mục chia sẻ, hoặc tới `/my-contributions`. Chọn PDF tối đa 10 MB, điền tiêu đề, chủ đề, mô tả, tác giả, nguồn, điều kiện sử dụng và xác nhận quyền chia sẻ. Hiện tên file đã chọn; form có nhãn và ràng buộc sẵn có. Khi gửi đang xử lý thì khóa fieldset; lỗi hiển thị thông báo và giữ dữ liệu; thành công thông báo và liên kết xem trạng thái. Không hứa duyệt ngay hoặc thời hạn cụ thể. Trang theo dõi xử lý tải lại khi gửi chưa xong. Refresh hoặc rời trang không tự lưu bản nháp; lỗi mạng và phiên hết hạn phải thông báo, không báo thành công sai.

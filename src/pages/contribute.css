@@ -139,3 +139,28 @@
   .contribute-page .contribute-hero-mascot { max-width: 300px; }
   .contribute-hero-break { display: none; }
 }
+
+/* Photo-led contribution hero. */
+.contribute-page .contribute-hero { min-height: 580px; padding: 0 !important; background: linear-gradient(90deg, #fff8f8 0%, #fff8f8 32%, #fff8f8e8 43%, #fff8f84d 58%, transparent 72%), url('/contribution-study-hero.png') center right / cover no-repeat; }
+.contribute-page .contribute-hero::before { display: none; }
+.contribute-page .contribute-hero::after { z-index: 0; right: -8%; bottom: -170px; width: 53%; height: 220px; background: #c90b14; transform: rotate(-8deg); }
+.contribute-page .contribute-hero-layout { display: block; position: relative; z-index: 1; max-width: 1280px; }
+.contribute-hero-copy { max-width: 620px; padding: 64px 0 72px; }
+.contribute-page .contribute-hero-copy .eyebrow { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 8px 14px; }
+.contribute-page .contribute-hero h1 { font-size: clamp(2.4rem, 4vw, 3.5rem); line-height: 1.08; letter-spacing: -.035em; }
+.contribute-hero-actions .button-link, .contribute-hero-actions .contribute-outline-link { border-radius: 999px; }
+.contribute-hero-highlights { display: flex; flex-wrap: wrap; gap: 16px 0; list-style: none; margin: 32px 0 0; padding: 0; }
+.contribute-hero-highlights li { display: flex; align-items: center; gap: 10px; padding: 0 20px; border-left: 1px solid #ebc8ca; color: #252525; font-size: var(--text-small); line-height: 1.35; }
+.contribute-hero-highlights li:first-child { padding-left: 0; border-left: 0; }
+.contribute-hero-highlights svg { width: 30px; height: 30px; flex-shrink: 0; color: var(--primary); }
+.contribute-hero-highlights span, .contribute-hero-highlights strong { display: block; }
+@media (max-width: 800px) {
+  .contribute-page .contribute-hero { min-height: 0; background: linear-gradient(90deg, #fff8f8f5 0%, #fff8f8e8 56%, #fff8f8aa 100%), url('/contribution-study-hero.png') 65% center / cover no-repeat; }
+  .contribute-hero-copy { padding: 48px 0 64px; }
+  .contribute-page .contribute-hero::after { width: 65%; }
+}
+@media (max-width: 480px) {
+  .contribute-page .contribute-hero h1 { font-size: clamp(2rem, 9vw, 2.6rem); }
+  .contribute-hero-highlights li { padding-inline: 10px; }
+  .contribute-hero-highlights svg { width: 24px; height: 24px; }
+}

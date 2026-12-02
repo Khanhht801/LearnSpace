@@ -84,17 +84,15 @@
 .contribute-section-heading > p:last-child { color: var(--muted); margin-bottom: 0; }
 .contribute-icon { display: grid; place-items: center; flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; color: var(--primary); background: #fff0f1; }
 .contribute-icon svg { width: 25px; height: 25px; }
-.contribute-journey-list, .contribute-preparation-list, .contribute-benefits-list { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 16px; }
+.contribute-journey-list, .contribute-benefits-list { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 16px; }
 .contribute-journey-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.contribute-journey-list li, .contribute-preparation-list li, .contribute-benefits-list li { min-width: 0; border: 1px solid var(--border); border-radius: 16px; background: #fff; box-shadow: 0 4px 14px #65080b0a; }
+.contribute-journey-list li, .contribute-benefits-list li { min-width: 0; border: 1px solid var(--border); border-radius: 16px; background: #fff; box-shadow: 0 4px 14px #65080b0a; }
 .contribute-journey-list li { display: flex; gap: 14px; padding: 20px; }
 .contribute-journey-list li::before { display: none; }
 .contribute-step-label { display: inline-block; padding: 3px 10px; border-radius: 20px; background: #ffe3e5; color: var(--primary-dark); font-size: var(--text-small); font-weight: 700; }
-.contribute-journey-list h3, .contribute-preparation-list h3, .contribute-benefits-list h3 { margin: 8px 0; font-size: var(--text-body); font-weight: 800; }
-.contribute-journey-list p, .contribute-preparation-list p, .contribute-benefits-list p { margin: 0; color: var(--muted); font-size: var(--text-small); line-height: 1.5; }
-.contribute-preparation, .contribute-benefits { background: #fff3f5; }
-.contribute-preparation-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.contribute-preparation-list li { padding: 20px; }
+.contribute-journey-list h3, .contribute-benefits-list h3 { margin: 8px 0; font-size: var(--text-body); font-weight: 800; }
+.contribute-journey-list p, .contribute-benefits-list p { margin: 0; color: var(--muted); font-size: var(--text-small); line-height: 1.5; }
+.contribute-benefits { background: #fff3f5; }
 .contribute-criteria { background: #fff; }
 .contribute-criteria-layout { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1fr); gap: 56px; align-items: center; max-width: 900px; }
 .contribute-criteria-layout > img { width: 100%; max-width: 300px; height: auto; margin: auto; }
@@ -118,7 +116,6 @@
 .contribute-faq summary { padding: 12px 0; }
 @media (max-width: 1000px) {
   .contribute-journey-list, .contribute-benefits-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .contribute-preparation-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .contribute-workspace-heading { grid-template-columns: 1fr 1fr; }
   .contribute-workspace-heading > img { display: none; }
 }
@@ -126,7 +123,7 @@
   .contribute-page section { padding-block: 40px; }
   .contribute-hero { padding-top: 40px !important; }
   .contribute-inner { width: calc(100% - 40px); }
-  .contribute-journey-list, .contribute-preparation-list, .contribute-benefits-list, .contribute-criteria-layout, .contribute-workspace-heading { grid-template-columns: minmax(0, 1fr); }
+  .contribute-journey-list, .contribute-benefits-list, .contribute-criteria-layout, .contribute-workspace-heading { grid-template-columns: minmax(0, 1fr); }
   .contribute-criteria-layout { gap: 20px; }
   .contribute-criteria-layout > img { max-width: 220px; }
   .contribute-criteria-layout > div { padding-left: 0; border-left: 0; }

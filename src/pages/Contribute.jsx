@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { UploadCloud, Pencil, ShieldCheck, Users, FileText, Type, Layers, BookOpen, Sprout, Award, BarChart3, CheckCircle2 } from 'lucide-react';
+import { UploadCloud, Pencil, ShieldCheck, Users, FileText, BookOpen, Sprout, Award, BarChart3, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
 import { LibraryBoundary } from '../hooks/LibraryProvider.jsx';
 import { useLibrary } from '../hooks/useLibrary.js';
@@ -14,13 +14,6 @@ const contributionSteps = [
   { icon: Pencil, title: 'Điền thông tin tài liệu', text: 'Thêm tiêu đề, chủ đề, mô tả và quyền sử dụng.' },
   { icon: ShieldCheck, title: 'LearnSpace kiểm duyệt', text: 'Quản trị viên kiểm tra nội dung và quyền chia sẻ.' },
   { icon: Users, title: 'Chia sẻ với cộng đồng', text: 'Tài liệu được duyệt xuất hiện trong thư viện.' },
-];
-const preparation = [
-  { icon: FileText, title: 'File PDF rõ ràng', text: 'File đầy đủ, dễ đọc và không quá 10 MB.' },
-  { icon: Type, title: 'Tên tài liệu', text: 'Đặt tên ngắn gọn, thể hiện đúng nội dung.' },
-  { icon: Layers, title: 'Chủ đề phù hợp', text: 'Chọn chủ đề để người học dễ tìm tài liệu.' },
-  { icon: BookOpen, title: 'Mô tả ngắn', text: 'Giới thiệu nội dung và người học phù hợp.' },
-  { icon: ShieldCheck, title: 'Nguồn và quyền sử dụng', text: 'Ghi rõ tác giả, nguồn và điều kiện chia sẻ.' },
 ];
 const benefits = [
   { icon: Sprout, title: 'Lan tỏa kiến thức', text: 'Chia sẻ điều hữu ích với nhiều người học hơn.' },
@@ -67,10 +60,6 @@ export default function Contribute() {
     <section className="contribute-journey" id="huong-dan" aria-labelledby="journey-share-title"><div className="contribute-inner">
       <div className="contribute-section-heading"><p className="eyebrow">QUY TRÌNH CHIA SẺ TÀI LIỆU</p><h2 id="journey-share-title">Đóng góp như thế nào?</h2><p>Bốn bước đơn giản đưa tài liệu của bạn đến với cộng đồng.</p></div>
       <ol className="contribute-journey-list">{contributionSteps.map(({ icon: Icon, title, text }, index) => <li key={title}><span className="contribute-icon"><Icon aria-hidden="true" /></span><div><span className="contribute-step-label">Bước {index + 1}</span><h3>{title}</h3><p>{text}</p></div></li>)}</ol>
-    </div></section>
-    <section className="contribute-preparation" aria-labelledby="preparation-title"><div className="contribute-inner">
-      <div className="contribute-section-heading"><p className="eyebrow">THÔNG TIN CẦN CÓ KHI GỬI TÀI LIỆU</p><h2 id="preparation-title">Bạn cần chuẩn bị gì?</h2><p>Chuẩn bị những thông tin sau để tài liệu dễ được xem xét và tìm thấy.</p></div>
-      <ul className="contribute-preparation-list">{preparation.map(({ icon: Icon, title, text }) => <li key={title}><span className="contribute-icon"><Icon aria-hidden="true" /></span><h3>{title}</h3><p>{text}</p></li>)}</ul>
     </div></section>
     <section className="contribute-criteria" aria-labelledby="criteria-title"><div className="contribute-inner contribute-criteria-layout">
       <img src="/mascot.png" alt="" width="1254" height="1254" loading="lazy" /><div><p className="eyebrow">TIÊU CHÍ KIỂM DUYỆT</p><h2 id="criteria-title">Tiêu chí tài liệu được duyệt</h2><ul>{criteria.map((item) => <li key={item}><CheckCircle2 aria-hidden="true" />{item}</li>)}</ul></div>

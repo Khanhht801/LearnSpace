@@ -76,8 +76,9 @@ export default function Contribute() {
       <img src="/mascot.png" alt="" width="1254" height="1254" loading="lazy" /><div><p className="eyebrow">TIÊU CHÍ KIỂM DUYỆT</p><h2 id="criteria-title">Tiêu chí tài liệu được duyệt</h2><ul>{criteria.map((item) => <li key={item}><CheckCircle2 aria-hidden="true" />{item}</li>)}</ul></div>
     </div></section>
     <section className="contribute-benefits" aria-labelledby="benefits-title"><div className="contribute-inner">
-      <div className="contribute-section-heading"><p className="eyebrow">VÌ SAO NÊN ĐÓNG GÓP?</p><h2 id="benefits-title">Những lợi ích khi chia sẻ tài liệu</h2></div>
-      <ul className="contribute-benefits-list">{benefits.map(({ icon: Icon, title, text }) => <li key={title}><span className="contribute-icon"><Icon aria-hidden="true" /></span><div><h3>{title}</h3><p>{text}</p></div></li>)}</ul>
+      <div className="contribute-benefits-copy"><div className="contribute-benefits-heading"><p className="eyebrow">GIÁ TRỊ BẠN NHẬN ĐƯỢC</p><h2 id="benefits-title">Đóng góp hôm nay<br />Nhận lại nhiều giá trị thiết thực</h2></div>
+      <ul className="contribute-benefits-list">{benefits.map(({ icon: Icon, title, text }) => <li key={title}><span className="contribute-icon"><Icon aria-hidden="true" /></span><div><h3>{title}</h3><p>{text}</p></div></li>)}</ul></div>
+      <div className="contribute-benefits-action"><a className="button-link" href="#gui-tai-lieu"><UploadCloud size={20} aria-hidden="true" /> Gửi tài liệu ngay <span aria-hidden="true">→</span></a></div>
     </div></section>
     <section className="contribute-workspace" id="gui-tai-lieu" aria-labelledby="contribute-form-title"><div className="contribute-inner">
       <div className="contribute-workspace-heading"><div><p className="eyebrow">CÙNG LEARNSPACE HỌC HỎI</p><h2 id="contribute-form-title">Sẵn sàng chia sẻ?<br /><span>Gửi tài liệu của bạn ngay!</span></h2><p>Đóng góp tài liệu để cùng LearnSpace xây dựng cộng đồng học tập hữu ích.</p></div><div className="contribute-cta"><UploadCloud size={32} aria-hidden="true" /><p>Chia sẻ file PDF tối đa 10 MB</p>

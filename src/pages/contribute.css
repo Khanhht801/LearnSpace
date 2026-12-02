@@ -164,3 +164,27 @@
   .contribute-hero-highlights li { padding-inline: 10px; }
   .contribute-hero-highlights svg { width: 24px; height: 24px; }
 }
+
+/* Benefits section: community photograph and two-column benefit cards. */
+.contribute-page .contribute-benefits { position: relative; isolation: isolate; overflow: hidden; padding: 56px 0 80px; background: linear-gradient(90deg, #fff5f5 0%, #fff5f5f5 35%, #fff5f5a8 53%, #fff5f520 75%), url('/contribution-community.png') center right / cover no-repeat; }
+.contribute-benefits::before, .contribute-benefits::after { content: ''; position: absolute; z-index: -1; bottom: -150px; width: 60%; height: 190px; border-radius: 50% 50% 0 0; background: #d5000d; pointer-events: none; }
+.contribute-benefits::before { left: -12%; transform: rotate(8deg); }
+.contribute-benefits::after { right: -12%; transform: rotate(-8deg); }
+.contribute-benefits-copy { max-width: 650px; }
+.contribute-benefits-heading .eyebrow { display: inline-block; margin-bottom: 12px; padding: 5px 12px; border-radius: 999px; background: #ffe1e4; }
+.contribute-benefits-heading h2 { font-size: clamp(1.8rem, 2.8vw, 2.5rem); line-height: 1.2; }
+.contribute-benefits .contribute-benefits-list { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 24px; }
+.contribute-benefits-list li { align-items: center; min-height: 108px; padding: 20px; background: #fffffff2; }
+.contribute-benefits-list .contribute-icon { width: 52px; height: 52px; }
+.contribute-benefits-list li:nth-child(1) .contribute-icon, .contribute-benefits-list li:nth-child(3) .contribute-icon { color: #a56600; background: #fff3db; }
+.contribute-benefits-list li:nth-child(4) .contribute-icon { color: #287d35; background: #e9f8eb; }
+.contribute-benefits-action { position: relative; z-index: 1; display: flex; justify-content: center; margin-top: 40px; }
+.contribute-benefits-action .button-link { min-width: 260px; border-radius: 999px; }
+@media (max-width: 800px) {
+  .contribute-page .contribute-benefits { padding-block: 48px 72px; background: linear-gradient(90deg, #fff5f5f7, #fff5f5de 60%, #fff5f59e), url('/contribution-community.png') 65% center / cover no-repeat; }
+}
+@media (max-width: 600px) {
+  .contribute-benefits .contribute-benefits-list { grid-template-columns: minmax(0, 1fr); }
+  .contribute-benefits-list li { min-height: 0; }
+  .contribute-benefits-action { margin-top: 28px; }
+}

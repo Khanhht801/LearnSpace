@@ -93,13 +93,6 @@
 .contribute-journey-list h3, .contribute-benefits-list h3 { margin: 8px 0; font-size: var(--text-body); font-weight: 800; }
 .contribute-journey-list p, .contribute-benefits-list p { margin: 0; color: var(--muted); font-size: var(--text-small); line-height: 1.5; }
 .contribute-benefits { background: #fff3f5; }
-.contribute-criteria { background: #fff; }
-.contribute-criteria-layout { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1fr); gap: 56px; align-items: center; max-width: 900px; }
-.contribute-criteria-layout > img { width: 100%; max-width: 300px; height: auto; margin: auto; }
-.contribute-criteria-layout > div { padding-left: 48px; border-left: 1px solid #efc7c9; }
-.contribute-criteria-layout ul { list-style: none; padding: 0; margin: 20px 0 0; }
-.contribute-criteria-layout li { display: flex; align-items: flex-start; gap: 12px; margin: 10px 0; }
-.contribute-criteria-layout li svg { width: 20px; height: 20px; flex: 0 0 auto; color: #18843b; margin-top: 3px; }
 .contribute-benefits-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .contribute-benefits-list li { display: flex; gap: 12px; padding: 16px; }
 .contribute-benefits-list h3 { margin-top: 0; }
@@ -114,6 +107,8 @@
 .contribute-faq { max-width: 900px; margin: 24px auto 0; border: 0; }
 .contribute-faq details { margin-bottom: 8px; padding: 0 16px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
 .contribute-faq summary { padding: 12px 0; }
+.contribute-faq ul { margin: 0 0 16px; padding-left: 24px; color: var(--muted); }
+.contribute-faq li + li { margin-top: 6px; }
 @media (max-width: 1000px) {
   .contribute-journey-list, .contribute-benefits-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .contribute-workspace-heading { grid-template-columns: 1fr 1fr; }
@@ -123,10 +118,7 @@
   .contribute-page section { padding-block: 40px; }
   .contribute-hero { padding-top: 40px !important; }
   .contribute-inner { width: calc(100% - 40px); }
-  .contribute-journey-list, .contribute-benefits-list, .contribute-criteria-layout, .contribute-workspace-heading { grid-template-columns: minmax(0, 1fr); }
-  .contribute-criteria-layout { gap: 20px; }
-  .contribute-criteria-layout > img { max-width: 220px; }
-  .contribute-criteria-layout > div { padding-left: 0; border-left: 0; }
+  .contribute-journey-list, .contribute-benefits-list, .contribute-workspace-heading { grid-template-columns: minmax(0, 1fr); }
   .contribute-workspace-heading { padding: 24px 20px; }
   .contribute-workspace-heading > img { display: block; max-width: 180px; }
 }

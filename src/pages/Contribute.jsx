@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { UploadCloud, Pencil, ShieldCheck, Users, FileText, BookOpen, Sprout, Award, BarChart3, CheckCircle2 } from 'lucide-react';
+import { UploadCloud, Pencil, ShieldCheck, Users, FileText, BookOpen, Sprout, Award, BarChart3 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
 import { LibraryBoundary } from '../hooks/LibraryProvider.jsx';
 import { useLibrary } from '../hooks/useLibrary.js';
@@ -80,15 +80,12 @@ export default function Contribute() {
       </form></LibraryBoundary>}
     </div>
     </div></section>
-    <section className="contribute-criteria" aria-labelledby="criteria-title"><div className="contribute-inner contribute-criteria-layout">
-      <img src="/mascot.png" alt="" width="1254" height="1254" loading="lazy" /><div><p className="eyebrow">TIÊU CHÍ KIỂM DUYỆT</p><h2 id="criteria-title">Tiêu chí tài liệu được duyệt</h2><ul>{criteria.map((item) => <li key={item}><CheckCircle2 aria-hidden="true" />{item}</li>)}</ul></div>
-    </div></section>
     <section className="contribute-benefits" aria-labelledby="benefits-title"><div className="contribute-inner">
       <div className="contribute-benefits-copy"><div className="contribute-benefits-heading"><p className="eyebrow">GIÁ TRỊ BẠN NHẬN ĐƯỢC</p><h2 id="benefits-title">Đóng góp hôm nay<br />Nhận lại nhiều giá trị thiết thực</h2></div>
       <ul className="contribute-benefits-list">{benefits.map(({ icon: Icon, title, text }) => <li key={title}><span className="contribute-icon"><Icon aria-hidden="true" /></span><div><h3>{title}</h3><p>{text}</p></div></li>)}</ul></div>
       <div className="contribute-benefits-action"><a className="button-link" href="#gui-tai-lieu"><UploadCloud size={20} aria-hidden="true" /> Gửi tài liệu ngay <span aria-hidden="true">→</span></a></div>
     </div></section>
-    <section className="contribute-after" aria-labelledby="contribute-after-title"><div className="contribute-inner"><div className="contribute-section-heading"><p className="eyebrow">CÂU HỎI THƯỜNG GẶP</p><h2 id="contribute-after-title">Giải đáp thắc mắc về đóng góp</h2></div><div className="contribute-faq"><details><summary>Tài liệu được duyệt khi nào?</summary><p>Quản trị viên sẽ kiểm tra trước khi tài liệu xuất hiện trong thư viện. Bạn có thể xem trạng thái trong tài khoản.</p></details><details><summary>Tôi có thể gửi những loại tài liệu nào?</summary><p>Hiện tại LearnSpace nhận file PDF tối đa 10 MB.</p></details><details><summary>Nếu gửi file chưa hoàn tất thì sao?</summary><p>Vào <Link to="/my-contributions">Tài liệu đã gửi</Link> để kiểm tra và thử hoàn tất lại lượt gửi.</p></details><details><summary>Tôi có cần là tác giả tài liệu không?</summary><p>Bạn có thể gửi tài liệu của mình hoặc tài liệu bạn có quyền chia sẻ; hãy ghi rõ tác giả, nguồn và điều kiện sử dụng.</p></details><details><summary>Làm sao theo dõi trạng thái đóng góp?</summary><p>Mở <Link to="/my-contributions">Tài liệu đã gửi</Link> để xem trạng thái và phản hồi.</p></details></div></div></section>
+    <section className="contribute-after" aria-labelledby="contribute-after-title"><div className="contribute-inner"><div className="contribute-section-heading"><p className="eyebrow">CÂU HỎI THƯỜNG GẶP</p><h2 id="contribute-after-title">Giải đáp thắc mắc về đóng góp</h2></div><div className="contribute-faq"><details><summary>Tiêu chí kiểm duyệt là gì?</summary><ul>{criteria.map((item) => <li key={item}>{item}</li>)}</ul></details><details><summary>Tài liệu được duyệt khi nào?</summary><p>Quản trị viên sẽ kiểm tra trước khi tài liệu xuất hiện trong thư viện. Bạn có thể xem trạng thái trong tài khoản.</p></details><details><summary>Tôi có thể gửi những loại tài liệu nào?</summary><p>Hiện tại LearnSpace nhận file PDF tối đa 10 MB.</p></details><details><summary>Nếu gửi file chưa hoàn tất thì sao?</summary><p>Vào <Link to="/my-contributions">Tài liệu đã gửi</Link> để kiểm tra và thử hoàn tất lại lượt gửi.</p></details><details><summary>Tôi có cần là tác giả tài liệu không?</summary><p>Bạn có thể gửi tài liệu của mình hoặc tài liệu bạn có quyền chia sẻ; hãy ghi rõ tác giả, nguồn và điều kiện sử dụng.</p></details><details><summary>Làm sao theo dõi trạng thái đóng góp?</summary><p>Mở <Link to="/my-contributions">Tài liệu đã gửi</Link> để xem trạng thái và phản hồi.</p></details></div></div></section>
     <Footer topId="contribute-top" />
   </div>;
 }

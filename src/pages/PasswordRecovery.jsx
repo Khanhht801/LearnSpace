@@ -27,7 +27,7 @@ export default function PasswordRecovery({ reset = false }) {
       } else {
         const { error: resetError } = await requestPasswordReset(supabase, form.elements.email.value, window.location.origin);
         if (resetError) throw resetError;
-        setMessage('Nếu email có tài khoản, hãy kiểm tra hộp thư và thư rác để đặt lại mật khẩu.');
+        setMessage('Kiểm tra email để đặt lại mật khẩu.');
       }
     } catch (reason) {
       setError(reason.message === 'Mật khẩu xác nhận chưa khớp.' ? reason.message : 'Không thể hoàn tất yêu cầu. Vui lòng kiểm tra liên kết hoặc thử lại sau.');

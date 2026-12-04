@@ -1,14 +1,26 @@
-﻿import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import { Bookmark, FileText, LogOut, UserRound } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
 import { supabase } from '../../utils/supabase.js';
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef(null);
+  const accountButtonRef = useRef(null);
   const location = useLocation();
   const { session, loading, profile } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
   const [authError, setAuthError] = useState('');
+  useEffect(() => {
+    if (!accountOpen) return;
+    function closeOnOutside(event) {
+      if (!accountRef.current?.contains(event.target)) setAccountOpen(false);
+    }
+    document.addEventListener('pointerdown', closeOnOutside);
+    return () => document.removeEventListener('pointerdown', closeOnOutside);
+  }, [accountOpen]);
   async function handleSignOut() {
     setSigningOut(true);
     setAuthError('');
@@ -16,6 +28,7 @@ export default function Header() {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       closeMenu();
+      setAccountOpen(false);
     } catch {
       setAuthError('Chưa thể đăng xuất. Vui lòng thử lại.');
     } finally { setSigningOut(false); }
@@ -25,8 +38,13 @@ export default function Header() {
   return (
     <header className="site-header" onKeyDown={(event) => {
       if (event.key === 'Escape') {
-        setMenuOpen(false);
-        event.currentTarget.querySelector('.menu-toggle')?.focus();
+        if (accountOpen) {
+          setAccountOpen(false);
+          accountButtonRef.current?.focus();
+        } else if (menuOpen) {
+          setMenuOpen(false);
+          event.currentTarget.querySelector('.menu-toggle')?.focus();
+        }
       }
     }}>
       <NavLink className="brand" to="/#hero" onClick={() => { closeMenu(); if (location.pathname === '/') window.scrollTo({ top: 0 }); }} aria-label="LearnSpace — Trang chủ">
@@ -44,10 +62,24 @@ export default function Header() {
         <NavLink to="/contribute" onClick={closeMenu}>Đóng góp</NavLink>
         {session?.user.app_metadata?.learnspace_role === 'admin' && <NavLink to="/moderation" onClick={closeMenu}>Kiểm duyệt</NavLink>}
       </nav>
-      {session ? <div className="header-account">
-        <span className="header-account-name" title={profile?.display_name || session.user.email}>{profile?.display_name || 'Đã đăng nhập'}</span>
-        <button className="login-button" type="button" disabled={signingOut} onClick={handleSignOut}>{signingOut ? 'Đang thoát…' : 'Đăng xuất'}</button>
-        {authError && <span role="alert">{authError}</span>}
+      {session ? <div className="header-account" ref={accountRef}>
+        <button ref={accountButtonRef} className="account-toggle" type="button" aria-label="Tài khoản" aria-expanded={accountOpen} aria-controls="account-panel" onClick={() => setAccountOpen((open) => !open)}>
+          <UserRound size={23} aria-hidden="true" />
+        </button>
+        {accountOpen && <div className="account-panel" id="account-panel">
+          <div className="account-identity">
+            <strong>{profile?.display_name || 'Tài khoản LearnSpace'}</strong>
+            <span>{session.user.email}</span>
+          </div>
+          <div className="account-links">
+            <NavLink to="/saved" onClick={() => setAccountOpen(false)}><Bookmark size={18} aria-hidden="true" /> Tài liệu đã lưu</NavLink>
+            <NavLink to="/my-contributions" onClick={() => setAccountOpen(false)}><FileText size={18} aria-hidden="true" /> Tài liệu đã gửi</NavLink>
+          </div>
+          <div className="account-actions">
+            <button type="button" disabled={signingOut} onClick={handleSignOut}><LogOut size={18} aria-hidden="true" /> {signingOut ? 'Đang thoát…' : 'Đăng xuất'}</button>
+            {authError && <p role="alert">{authError}</p>}
+          </div>
+        </div>}
       </div> : <NavLink className="login-button" to="/auth/login" onClick={closeMenu}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.6" /><path d="M4 21v-2a8 8 0 0 1 16 0v2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
         <span>{loading ? 'Đang tải…' : 'Đăng nhập'}</span>

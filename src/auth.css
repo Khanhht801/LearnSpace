@@ -1,9 +1,18 @@
 .login-button { text-decoration: none; }
-.header-account { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: var(--text-caption); }
-.header-account-name { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.header-account > [role='alert'] { flex-basis: 100%; }
+.header-account { position: relative; flex-shrink: 0; }
+.account-toggle { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid #efd2d2; border-radius: 50%; background: #fff8f8; color: var(--primary-dark); cursor: pointer; }
+.account-toggle:hover, .account-toggle[aria-expanded='true'] { border-color: var(--primary); background: #fff0f0; }
+.account-panel { position: absolute; z-index: 20; top: calc(100% + 10px); right: 0; width: min(300px, calc(100vw - 32px)); overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: #fff; box-shadow: 0 14px 38px #3a161224; color: #292424; }
+.account-identity { display: grid; gap: 3px; padding: 17px 18px; }
+.account-identity strong, .account-identity span { overflow-wrap: anywhere; }
+.account-identity span { color: #766969; font-size: var(--text-caption); }
+.account-links, .account-actions { padding: 7px; border-top: 1px solid var(--border); }
+.account-links a, .account-actions button { display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px 11px; border: 0; border-radius: 8px; background: transparent; color: #514747; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.account-links a:hover, .account-actions button:hover { background: #fff2f2; color: var(--primary-dark); }
+.account-actions button:disabled { opacity: .65; cursor: wait; }
+.account-actions p { margin: 6px 11px; color: var(--primary-dark); font-size: var(--text-caption); }
+@media (max-width: 1200px) { .account-panel { right: -52px; } }
 .auth-submit:disabled, .login-button:disabled { opacity: .65; cursor: wait; }
-@media (max-width: 480px) { .header-account > span:first-child { display: none; } }
 .main-content:has(> .auth-page) { display: grid; align-items: center; width: min(1080px, calc(100% - 32px)); min-height: 100dvh; margin: 0 auto; padding-block: 16px; }
 .main-content > .auth-page { display: grid; grid-template-columns: 1fr 1.1fr; padding: 0; overflow: hidden; max-width: 1080px; margin-inline: auto; }
 .auth-story { display: flex; flex-direction: column; align-items: flex-start; min-height: 0; padding: 32px; background: var(--brand-gradient); color: #fff; }

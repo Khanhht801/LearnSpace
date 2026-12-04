@@ -392,7 +392,7 @@
 .saved-empty-icon { display: block; font-size: 44px; color: var(--primary); }
 .saved-empty h3 { font-size: var(--text-h3); margin: 8px 0 12px; line-height: 1.4; }
 .saved-empty p { color: var(--muted); max-width: 500px; margin: 0 auto 24px; }
-.landing-footer { padding: 72px 24px 0; background: radial-gradient(ellipse at 100% 0, #4b1b26 0, transparent 38%), #141215; color: white; }
+.landing-footer { padding: 72px 24px 0; background: #231f20; color: white; }
 .footer-grid { display: grid; grid-template-columns: 1.6fr .85fr 1fr; gap: 64px; }
 .footer-brand > a { display: inline-block; max-width: 100%; padding: 4px 9px; border-radius: 8px; background: white; }
 .footer-logo { display: block; width: 180px; max-width: 100%; height: auto; }

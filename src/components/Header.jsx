@@ -63,6 +63,7 @@ export default function Header() {
         {session?.user.app_metadata?.learnspace_role === 'admin' && <NavLink to="/moderation" onClick={closeMenu}>Kiểm duyệt</NavLink>}
       </nav>
       {session ? <div className="header-account" ref={accountRef}>
+        {profile?.display_name?.trim() && <span className="account-short-name" title={profile.display_name}>{profile.display_name.trim().split(/\s+/).slice(-2).join(' ')}</span>}
         <button ref={accountButtonRef} className="account-toggle" type="button" aria-label="Tài khoản" aria-expanded={accountOpen} aria-controls="account-panel" onClick={() => setAccountOpen((open) => !open)}>
           <UserRound size={23} aria-hidden="true" />
         </button>

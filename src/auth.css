@@ -1,6 +1,7 @@
 .login-button { text-decoration: none; }
-.header-account { position: relative; flex-shrink: 0; }
-.account-toggle { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid #efd2d2; border-radius: 50%; background: #fff8f8; color: var(--primary-dark); cursor: pointer; }
+.header-account { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.account-short-name { max-width: clamp(70px, 12vw, 150px); overflow: hidden; color: #454040; font-size: var(--text-caption); text-overflow: ellipsis; white-space: nowrap; }
+.account-toggle { display: grid; flex-shrink: 0; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid #efd2d2; border-radius: 50%; background: #fff8f8; color: var(--primary-dark); cursor: pointer; }
 .account-toggle:hover, .account-toggle[aria-expanded='true'] { border-color: var(--primary); background: #fff0f0; color: var(--primary-dark); }
 .account-panel { position: absolute; z-index: 20; top: calc(100% + 10px); right: 0; width: min(300px, calc(100vw - 32px)); overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: #fff; box-shadow: 0 14px 38px #3a161224; color: #292424; }
 .account-identity { display: grid; gap: 3px; padding: 17px 18px; }

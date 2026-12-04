@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { CONTRIBUTION_FORMAT_LABEL } from '../lib/contributionValidation.js';
 
 export default function ContributionSection({ detailed = false }) {
   const Title = detailed ? 'h1' : 'h2';
@@ -14,7 +15,7 @@ export default function ContributionSection({ detailed = false }) {
         <div className="contribution-panel">
           <div className="contribution-options">
             <h3>Cùng xây dựng thư viện</h3>
-            <p>Gửi file PDF tối đa 10 MB, ghi rõ tác giả, nguồn và điều kiện sử dụng. Bạn có thể theo dõi kết quả duyệt trong tài khoản.</p>
+            <p>Gửi {CONTRIBUTION_FORMAT_LABEL} tối đa 10 MB/file, ghi rõ tác giả, nguồn và điều kiện sử dụng. Bạn có thể theo dõi kết quả duyệt trong tài khoản.</p>
             <Link to="/my-contributions">Xem tài liệu đã gửi <span aria-hidden="true">→</span></Link>
           </div>
           <div className="contribution-mascot" aria-hidden="true"><div className="contribution-books"><span /><span /></div><img src="/mascot.png" alt="" width="1254" height="1254" loading="lazy" /></div>

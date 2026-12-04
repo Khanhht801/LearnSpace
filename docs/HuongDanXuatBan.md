@@ -20,12 +20,20 @@ Các file từng được lưu bởi API cộng đồng cũ vẫn ở máy chủ
 
 ## Duyệt đóng góp cộng đồng
 
-- Thành viên đăng nhập vào `/contribute`, gửi file PDF tối đa 10 MB kèm tác giả, nguồn, điều kiện sử dụng và xác nhận quyền chia sẻ. Trang `/my-contributions` hiển thị trạng thái và phản hồi; mục chưa tải xong có thể được gửi lại tại đây.
+- Thành viên đăng nhập vào `/contribute`, gửi PDF, DOCX, PPTX, XLSX, MD, TXT, CSV tối đa 10 MB/file kèm tác giả, nguồn, điều kiện sử dụng và xác nhận quyền chia sẻ. Trang `/my-contributions` hiển thị trạng thái và phản hồi; mục chưa tải xong có thể được gửi lại tại đây.
 - Quản trị viên đăng nhập vào `/moderation`. Tải file bằng liên kết ngắn hạn, kiểm tra nguồn và quyền chia sẻ, quét mã độc bằng công cụ tin cậy, sau đó xác nhận và duyệt hoặc nhập lý do từ chối. File chưa được quét mã độc tự động và thông tin MIME có thể bị giả mạo.
 - Duyệt sẽ tạo tài liệu công khai trong bảng `document`, với `storage_bucket = contributions`; file vẫn nằm trong bucket riêng tư `contributions`. Sau khi tài liệu được xuất bản, người dùng đăng nhập có thể mở file theo chính sách Storage. Link có chữ ký đã cấp vẫn còn hiệu lực tới khi hết hạn.
 - Tại mục báo cáo, quản trị viên có thể đánh dấu đã xem hoặc ẩn tài liệu. Khi ẩn, metadata và file không còn được cung cấp cho người học khác; người đóng góp vẫn có thể truy cập file của chính mình.
 - File bị từ chối và bản tải dở vẫn lưu trong bucket riêng. Kiểm tra định kỳ và xóa file không cần giữ bằng Dashboard hoặc Storage API theo chính sách lưu trữ; không xóa trực tiếp từ `storage.objects`. Chưa có hạn mức chống spam theo tài khoản.
 - Quyền quản trị dựa trên `learnspace_role: admin` trong `app_metadata` do quản trị viên hệ thống thiết lập, không dùng thông tin hồ sơ người dùng tự sửa. Sau khi được cấp quyền, người dùng cần đăng xuất và đăng nhập lại để nhận phiên mới.
+
+## Triển khai hỗ trợ nhiều định dạng
+
+1. Sao lưu và áp dụng migration `supabase/migrations/20261203094856_contribution_file_formats.sql` sau các migration hiện có, trước khi phát hành frontend mới. Migration bổ sung `contributions.file_type`, giữ mặc định PDF cho dữ liệu cũ, đồng bộ đường dẫn, danh sách MIME của bucket và định dạng tài liệu được duyệt.
+2. Chạy `supabase/tests/community_contributions.sql` và `supabase/tests/contribution_file_formats.sql` bằng vai trò quản trị trên môi trường thử có ít nhất hai tài khoản và một chủ đề. Các fixture tự hoàn tác; việc chèn `storage.objects` trong SQL test chỉ mô phỏng metadata, không tải file thật.
+3. Thử tải file thật thuộc cả bảy định dạng qua website, gửi lại lượt tải dở, duyệt và tải xuống bằng tài khoản khác. Kiểm tra file trên 10 MB và định dạng ngoài danh sách bị từ chối. PDF có xem trước; các định dạng khác tải về để mở bằng ứng dụng phù hợp.
+
+File MD, TXT và CSV cần mã hóa UTF-8. Trình duyệt kiểm tra chữ ký PDF, cấu trúc gói Office cơ bản và văn bản UTF-8; từ chối Office chứa macro hoặc đối tượng nhúng được nhận diện. Đây không phải quét mã độc và có thể bị bỏ qua bằng API trực tiếp; quản trị viên vẫn cần kiểm tra và quét file trước khi duyệt. Bucket giới hạn MIME và dung lượng, database giới hạn định dạng và đường dẫn.
 
 ## Kiểm tra cấu hình
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase.js';
 import { finishContribution, uploadContribution } from '../lib/contributions.js';
+import { contributionExtension } from '../lib/contributionValidation.js';
 import { useAuth } from '../hooks/useAuth.js';
 import './community.css';
 
@@ -30,8 +31,8 @@ export default function MyContributions() {
       else await finishContribution(item.id);
       setRevision((value) => value + 1);
       setNotice('Đã gửi tài liệu để xét duyệt.');
-    } catch {
-      setNotice('Chưa thể hoàn tất. Nếu file chưa được tải lên, hãy chọn file PDF và thử lại; nếu đã tải, thử gửi lại không chọn file.');
+    } catch (error) {
+      setNotice(error instanceof Error && /^(Chọn file|File không)/.test(error.message) ? error.message : 'Chưa thể hoàn tất. Nếu file chưa được tải lên, hãy chọn lại file cùng định dạng ban đầu; nếu đã tải, thử gửi lại không chọn file.');
     } finally { setBusy(''); }
   }
 
@@ -42,7 +43,7 @@ export default function MyContributions() {
       <h2>{item.title}</h2><p>Trạng thái: <strong>{labels[item.status] || item.status}</strong></p>
       {item.review_note && <p>Phản hồi: {item.review_note}</p>}
       {item.status === 'approved' && item.document_id && <Link to={`/courses/${item.document_id}`}>Mở tài liệu →</Link>}
-      {item.status === 'uploading' && <form onSubmit={(event) => { event.preventDefault(); retry(item, new FormData(event.currentTarget).get('file')); }}><p>Nếu file đã tải xong, gửi lại không cần chọn file. Nếu chưa, chọn PDF để tải lại.</p><label htmlFor={`file-${item.id}`}>File PDF (tùy chọn)</label><input id={`file-${item.id}`} name="file" type="file" accept=".pdf,application/pdf" /><button disabled={Boolean(busy)} type="submit">{busy === item.id ? 'Đang xử lý…' : 'Hoàn tất gửi tài liệu'}</button></form>}
+      {item.status === 'uploading' && <form onSubmit={(event) => { event.preventDefault(); retry(item, new FormData(event.currentTarget).get('file')); }}><p>Nếu file đã tải xong, gửi lại không cần chọn file. Nếu chưa, chọn file {contributionExtension(item.file_path).toUpperCase()} để tải lại (tối đa 10 MB).</p><label htmlFor={`file-${item.id}`}>Tài liệu (tùy chọn)</label><input id={`file-${item.id}`} name="file" type="file" accept={`.${contributionExtension(item.file_path)}`} /><button disabled={Boolean(busy)} type="submit">{busy === item.id ? 'Đang xử lý…' : 'Hoàn tất gửi tài liệu'}</button></form>}
     </article>)}
   </div></div>;
 }

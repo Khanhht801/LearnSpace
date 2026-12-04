@@ -79,7 +79,7 @@ export default function CourseDetail({ favoriteIds, onToggleFavorite }) {
     </dl>
     <div className="document-actions"><button aria-pressed={isFavorite} type="button" onClick={() => onToggleFavorite(course.id)}>{isFavorite ? 'Bỏ lưu' : 'Lưu tài liệu'}</button>
       <button type="button" onClick={shareDocument}>Chia sẻ liên kết</button>
-      {detail.readUrl && <><a className="button-link" href={detail.readUrl} target="_blank" rel="noopener noreferrer">Mở tài liệu</a><a className="button-link" href={detail.downloadUrl}>Tải tài liệu</a></>}
+      {detail.readUrl && <>{course.file_type?.toLowerCase() === 'pdf' && <a className="button-link" href={detail.readUrl} target="_blank" rel="noopener noreferrer">Mở tài liệu</a>}<a className="button-link" href={detail.downloadUrl}>Tải tài liệu</a></>}
     </div>
     {shareStatus.courseId === course.id && shareStatus.result === 'success' && <p role="status">Đã sao chép liên kết tài liệu.</p>}
     {shareStatus.courseId === course.id && shareStatus.result === 'manual' && <div role="status"><label htmlFor="share-document-link">Sao chép liên kết tài liệu:</label><input id="share-document-link" className="document-share-url" readOnly value={new URL(`/courses/${course.id}`, window.location.origin).href} onFocus={(event) => event.target.select()} /></div>}
@@ -87,6 +87,7 @@ export default function CourseDetail({ favoriteIds, onToggleFavorite }) {
     {detail.error && <div role="alert"><p>Không thể tải thông tin tài liệu. Vui lòng thử lại.</p><button type="button" onClick={() => setAttempt((value) => value + 1)}>Thử lại</button></div>}
     {!detail.loading && !detail.error && detail.document && !detail.readUrl && <div role="status"><p>Không thể mở file. File có thể chưa sẵn sàng hoặc phiên đăng nhập đã hết hạn.</p><button type="button" onClick={() => setAttempt((value) => value + 1)}>Thử lại</button></div>}
     {detail.readUrl && course.file_type?.toLowerCase() === 'pdf' && <iframe className="document-preview" src={detail.readUrl} title={`Xem trước ${course.title}`} />}
+    {detail.downloadUrl && course.file_type?.toLowerCase() !== 'pdf' && <p>Tải tài liệu để mở bằng ứng dụng phù hợp. Định dạng này chưa hỗ trợ xem trước trên website.</p>}
     <ReportDocument key={course.id} documentId={course.id} />
     <p><Link to="/courses">Quay lại thư viện</Link></p>
   </article><Footer topId="document-top" /></>;

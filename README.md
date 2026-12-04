@@ -31,7 +31,8 @@ Nếu trang trắng và console báo `supabaseUrl is required`, bản build đan
 
 ### Đóng góp cộng đồng
 
-- Người dùng đăng nhập gửi PDF qua `/contribute` và xem trạng thái tại `/my-contributions`. Chỉ tài liệu được duyệt mới xuất hiện trong thư viện.
+- Người dùng đăng nhập gửi PDF, DOCX, PPTX, XLSX, MD, TXT, CSV (tối đa 10 MB/file) qua `/contribute` và xem trạng thái tại `/my-contributions`. Chỉ tài liệu được duyệt mới xuất hiện trong thư viện.
+- Trước khi phát hành frontend mới, áp dụng migration `supabase/migrations/20261203094856_contribution_file_formats.sql` để cập nhật định dạng, đường dẫn và MIME của bucket. Xem hướng dẫn triển khai trong [hướng dẫn xuất bản](docs/HuongDanXuatBan.md).
 - Quản trị viên dùng `/moderation` để duyệt, từ chối và xử lý báo cáo. Quy trình kiểm tra nguồn, bản quyền, quét file thủ công và các giới hạn hiện tại được mô tả trong [hướng dẫn xuất bản](docs/HuongDanXuatBan.md).
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.

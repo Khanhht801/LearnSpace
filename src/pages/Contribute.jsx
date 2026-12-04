@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { UploadCloud, Pencil, ShieldCheck, Users, FileText, BookOpen, Sprout, Award, BarChart3 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
 import { LibraryBoundary } from '../hooks/LibraryProvider.jsx';
@@ -26,7 +26,9 @@ const benefits = [
 
 export default function Contribute() {
   const { session, loading: authLoading, error: authError } = useAuth();
-  const { search } = useLocation();
+  const { search, pathname, hash } = useLocation();
+  const navigate = useNavigate();
+  const dialogRef = useRef(null);
   const { topics } = useLibrary();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -34,6 +36,28 @@ export default function Contribute() {
   const [fileName, setFileName] = useState('');
   const [opened, setOpened] = useState(false);
   const formOpen = opened || new URLSearchParams(search).get('share') === '1';
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (session && formOpen && dialog) {
+      dialog.showModal();
+      return () => dialog.close();
+    }
+  }, [session, formOpen]);
+
+  function closeForm() {
+    if (busy) return;
+    setOpened(false);
+    setError('');
+    setSent(false);
+    setFileName('');
+    const params = new URLSearchParams(search);
+    if (params.has('share')) {
+      params.delete('share');
+      const remaining = params.toString();
+      navigate({ pathname, search: remaining ? `?${remaining}` : '', hash }, { replace: true });
+    }
+  }
 
   async function submit(event) {
     event.preventDefault();
@@ -63,9 +87,11 @@ export default function Contribute() {
       <ol className="contribute-journey-list">{contributionSteps.map(({ icon: Icon, title, text }, index) => <li key={title}><span className="contribute-icon"><Icon aria-hidden="true" /></span><div><span className="contribute-step-label">Bước {index + 1}</span><h3>{title}</h3><p>{text}</p></div></li>)}</ol>
     <div className="contribute-workspace" id="gui-tai-lieu">
       <div className="contribute-workspace-heading"><div><p className="eyebrow">CÙNG LEARNSPACE HỌC HỎI</p><h2 id="contribute-form-title">Sẵn sàng chia sẻ?<br /><span>Gửi tài liệu của bạn ngay!</span></h2><p>Đóng góp tài liệu để cùng LearnSpace xây dựng cộng đồng học tập hữu ích.</p></div><div className="contribute-cta"><UploadCloud size={32} aria-hidden="true" /><p>{CONTRIBUTION_FORMAT_LABEL}, tối đa 10 MB/file</p>
-        {authLoading ? <p role="status">Đang kiểm tra phiên đăng nhập…</p> : authError ? <p role="alert">Không thể kiểm tra phiên đăng nhập. Vui lòng tải lại trang và thử lại.</p> : session ? <button type="button" aria-expanded={formOpen} aria-controls="contribution-form" onClick={() => setOpened(true)} disabled={formOpen}>Chia sẻ tài liệu <span aria-hidden="true">→</span></button> : <Link className="button-link" to="/auth/login" state={{ from: '/contribute?share=1#gui-tai-lieu' }}>Chia sẻ tài liệu <span aria-hidden="true">→</span></Link>}
+        {authLoading ? <p role="status">Đang kiểm tra phiên đăng nhập…</p> : authError ? <p role="alert">Không thể kiểm tra phiên đăng nhập. Vui lòng tải lại trang và thử lại.</p> : session ? <button type="button" aria-haspopup="dialog" aria-controls="contribution-dialog" onClick={() => setOpened(true)}>Chia sẻ tài liệu <span aria-hidden="true">→</span></button> : <Link className="button-link" to="/auth/login" state={{ from: '/contribute?share=1#gui-tai-lieu' }}>Chia sẻ tài liệu <span aria-hidden="true">→</span></Link>}
       </div><img src="/mascot.png" alt="" width="1254" height="1254" loading="lazy" /></div>
-      {session && formOpen && <LibraryBoundary><form id="contribution-form" className="contribute-form" onSubmit={submit} aria-busy={busy}>
+      {session && formOpen && <dialog ref={dialogRef} id="contribution-dialog" className="contribute-dialog" aria-labelledby="contribution-dialog-title" onCancel={(event) => { event.preventDefault(); closeForm(); }}>
+        <div className="contribute-dialog-header"><div><p className="eyebrow">CÙNG LEARNSPACE HỌC HỎI</p><h2 id="contribution-dialog-title">Chia sẻ tài liệu</h2><p>Điền thông tin để gửi tài liệu xét duyệt.</p></div><button type="button" className="contribute-dialog-close" onClick={closeForm} disabled={busy} aria-label="Đóng hộp thoại">×</button></div>
+        <LibraryBoundary><form id="contribution-form" className="contribute-form" onSubmit={submit} aria-busy={busy}>
         <fieldset disabled={busy || !session || authLoading || Boolean(authError)} className="contribute-form-layout">
           <div className="contribute-upload"><div className="contribute-upload-icon" aria-hidden="true">↥</div><h3>Đặt tài liệu của bạn ở đây</h3><p id="contribution-file-help">{CONTRIBUTION_FORMAT_LABEL}, tối đa 10 MB/file. File văn bản dùng UTF-8; file Office không chứa macro hoặc đối tượng nhúng.</p><label htmlFor="contribution-file">Chọn tài liệu</label><input id="contribution-file" name="file" type="file" accept={CONTRIBUTION_ACCEPT} required aria-describedby="contribution-file-help contribution-file-status" onChange={(event) => setFileName(event.target.files?.[0]?.name || '')} /><p id="contribution-file-status" className="contribute-file-name" aria-live="polite">{fileName || 'Chưa có file nào được chọn'}</p></div>
           <div className="contribute-fields"><h3>Giới thiệu tài liệu</h3><div className="contribute-field"><label htmlFor="contribution-title">Tiêu đề</label><input id="contribution-title" name="title" minLength={3} maxLength={120} required placeholder="Ví dụ: Ôn tập kiến thức Toán cơ bản" /></div>
@@ -78,7 +104,7 @@ export default function Contribute() {
         </fieldset>
         {error && <p className="community-error" role="alert">{error} <Link to="/my-contributions">Tài liệu đã gửi</Link></p>}
         {sent && <p className="contribute-success" role="status">Đã gửi tài liệu để xét duyệt. <Link to="/my-contributions">Xem trạng thái</Link></p>}
-      </form></LibraryBoundary>}
+      </form></LibraryBoundary></dialog>}
     </div>
     </div></section>
     <ContributionFaq />

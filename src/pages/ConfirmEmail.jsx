@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase.js';
 import { confirmationErrorKind, confirmSignup } from '../lib/auth.js';
-import ResendConfirmation from '../components/ResendConfirmation.jsx';
 import '../auth.css';
 
 export default function ConfirmEmail() {
@@ -43,14 +42,12 @@ export default function ConfirmEmail() {
         <Link className="button-link auth-submit" to="/">Về trang chủ</Link>
       </div>}
       {status === 'invalid' && <>
-        <p className="auth-notice" role="alert">Liên kết không còn hiệu lực hoặc đã được sử dụng. Nếu bạn đã xác nhận, hãy đăng nhập; nếu chưa, hãy yêu cầu email mới.</p>
+        <p className="auth-notice" role="alert">Liên kết không còn hiệu lực hoặc đã được sử dụng. Nếu bạn đã xác nhận, hãy đăng nhập; nếu chưa, hãy thử đăng ký lại.</p>
         <Link className="button-link auth-submit" to="/auth/login">Đăng nhập</Link>
-        <ResendConfirmation />
       </>}
       {status === 'error' && <>
-        <p className="auth-notice" role="alert">Chưa thể xác nhận email. Vui lòng kiểm tra kết nối và thử lại. Nếu vẫn không được, hãy yêu cầu email mới.</p>
+        <p className="auth-notice" role="alert">Chưa thể xác nhận email. Vui lòng kiểm tra kết nối và thử lại.</p>
         <button className="auth-submit" type="button" onClick={() => { setStatus('ready'); }}>Quay lại xác nhận</button>
-        <ResendConfirmation />
       </>}
     </div>
   </section>;

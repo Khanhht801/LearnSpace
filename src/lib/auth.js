@@ -8,13 +8,6 @@ export function authenticate(client, { register, email, password, name, origin }
     : client.auth.signInWithPassword(credentials);
 }
 
-export function resendConfirmation(client, email, origin) {
-  return client.auth.resend({
-    type: 'signup', email: email.trim(),
-    options: { emailRedirectTo: new URL('/auth', origin).href },
-  });
-}
-
 export function signupResult(data) {
   if (data?.session) return 'signed_in';
   if (Array.isArray(data?.user?.identities) && data.user.identities.length === 0) return 'existing';

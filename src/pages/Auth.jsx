@@ -5,7 +5,6 @@ import { useAuth } from '../hooks/useAuth.js';
 import { authenticate, authFailureDetails, documentDestination, signupResult } from '../lib/auth.js';
 import { ArrowLeft, ArrowRight, BookOpen, Eye, EyeOff } from 'lucide-react';
 import '../auth.css';
-import ResendConfirmation from '../components/ResendConfirmation.jsx';
 
 export default function Auth({ register = false }) {
   const location = useLocation();
@@ -14,14 +13,12 @@ export default function Auth({ register = false }) {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [needsConfirmation, setNeedsConfirmation] = useState(false);
-  const [confirmationEmail, setConfirmationEmail] = useState('');
   const { session, loading, error: sessionError } = useAuth();
   const [callbackError, setCallbackError] = useState(() => {
     const query = new URLSearchParams(window.location.search);
     const hash = new URLSearchParams(window.location.hash.slice(1));
     return query.has('error') || query.has('error_code') || hash.has('error') || hash.has('error_code')
-      ? 'Không thể hoàn tất xác thực từ liên kết. Nếu bạn đã xác nhận email, hãy đăng nhập; nếu chưa, hãy yêu cầu email mới bên dưới.' : '';
+      ? 'Không thể hoàn tất xác thực từ liên kết. Hãy kiểm tra email hoặc đăng nhập nếu tài khoản đã được xác nhận.' : '';
   });
 
   async function handleSubmit(event) {
@@ -29,13 +26,11 @@ export default function Auth({ register = false }) {
     if (submitting || loading) return;
     const form = event.currentTarget;
     const email = form.elements.email.value.trim();
-    setConfirmationEmail(email);
     const password = form.elements.password.value;
     setSubmitting(true);
     setError('');
     setNotice('');
     setCallbackError('');
-    setNeedsConfirmation(false);
     try {
       const result = await authenticate(supabase, {
         register, email, password, name: register ? form.elements.name.value : '', origin: window.location.origin,
@@ -45,13 +40,11 @@ export default function Auth({ register = false }) {
         if (signupResult(result.data) === 'existing') {
           setError('Email này đã được đăng ký hoặc có lời mời đang chờ. Hãy đăng nhập bằng tài khoản hiện có hoặc kiểm tra email mời.');
         } else {
-          setNeedsConfirmation(true);
-          setNotice('Nếu email cần xác nhận, hãy kiểm tra hộp thư và thư rác. Nếu đã đăng ký trước đó, hãy dùng mật khẩu đã tạo ban đầu để đăng nhập.');
+          setNotice('Hãy kiểm tra email để tạo tài khoản.');
           form.reset();
         }
       }
     } catch (authError) {
-      if (authError.code === 'email_not_confirmed') setNeedsConfirmation(true);
       console.error('[LearnSpace Auth] Đăng ký/đăng nhập thất bại:', authFailureDetails(authError));
       const messages = {
         invalid_credentials: 'Email hoặc mật khẩu chưa đúng.',
@@ -120,7 +113,6 @@ export default function Auth({ register = false }) {
           {notice && <p className="auth-notice" role="status">{notice}</p>}
           <button className="auth-submit" type="submit" disabled={loading || submitting} aria-busy={submitting}>{submitting ? 'Đang xử lý…' : register ? 'Tạo tài khoản' : 'Đăng nhập'}<ArrowRight size={19} /></button>
         </form>
-        {(callbackError || needsConfirmation) && <ResendConfirmation key={confirmationEmail} initialEmail={confirmationEmail} />}
         <p className="auth-switch">{register ? 'Bạn đã có tài khoản?' : 'Bạn chưa có tài khoản?'} <Link to={register ? '/auth/login' : '/auth/register'} state={location.state}>{register ? 'Đăng nhập' : 'Đăng ký ngay'}</Link></p>
       </div>
     </section>

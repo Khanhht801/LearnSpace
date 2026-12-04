@@ -37,6 +37,8 @@ File MD, TXT và CSV cần mã hóa UTF-8. Trình duyệt kiểm tra chữ ký P
 
 ## Kiểm tra cấu hình
 
+- Để gửi email đăng ký qua Resend, xác minh domain gửi trong Resend và cấu hình Custom SMTP của Supabase Auth bằng thông tin SMTP của Resend. Bật xác nhận email trong cấu hình đăng nhập email. Không đưa khóa Resend vào mã frontend hoặc Git. Xem [hướng dẫn SMTP của Supabase](https://supabase.com/docs/guides/auth/auth-smtp).
+- Đặt Site URL của Supabase Auth thành URL chính thức của website và cài nội dung `supabase/templates/confirm-signup.html` vào mẫu Confirm signup trên Dashboard. Trang đích `/auth/confirm` cố định theo Site URL; token trong liên kết là riêng cho từng yêu cầu và có thời hạn. Kiểm tra đăng ký, nhận email, xác nhận và đăng nhập bằng tài khoản thử thực tế sau khi cấu hình.
 - Cấu hình Supabase Auth cho phép URL `/auth/reset-password` trên từng origin trong Authentication → URL Configuration; kiểm tra mẫu email và luồng khôi phục bằng tài khoản thử.
 - Chỉ dùng publishable key trên frontend; không đưa mật khẩu database hoặc service role key vào frontend hay Git.
 - Với SQL test, chạy `supabase/tests/library_phase2.sql` trên môi trường phù hợp; các bản ghi kiểm thử được hoàn tác. Kiểm tra `supabase migration list` và `supabase db advisors` sau khi áp dụng migration.

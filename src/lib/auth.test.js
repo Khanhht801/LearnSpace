@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { authenticate, authFailureDetails, confirmationErrorKind, confirmSignup, documentDestination, requestPasswordReset, resendConfirmation, signupResult } from './auth.js';
+import { authenticate, authFailureDetails, confirmationErrorKind, confirmSignup, documentDestination, requestPasswordReset, signupResult } from './auth.js';
 
 test('login destination accepts only an internal document route', () => {
   assert.equal(documentDestination('/courses/12?q=react#content'), '/courses/12?q=react#content');
@@ -60,17 +60,6 @@ test('diagnostics preserve the server failure reason without logging credentials
   assert.deepEqual(authFailureDetails(null), {
     status: null, code: 'unknown', message: 'Unknown authentication error',
   });
-});
-
-test('resending confirmation uses signup flow and the current site callback', async () => {
-  const client = { auth: { resend: async (params) => {
-    assert.deepEqual(params, {
-      type: 'signup', email: 'student@example.com',
-      options: { emailRedirectTo: 'https://learn-space.khanhht.tech/auth' },
-    });
-    return { error: null };
-  } } };
-  assert.deepEqual(await resendConfirmation(client, ' student@example.com ', 'https://learn-space.khanhht.tech'), { error: null });
 });
 
 test('confirmation sends the email token to Supabase only when requested', async () => {

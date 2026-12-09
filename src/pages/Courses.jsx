@@ -14,7 +14,8 @@ export default function Courses({ favoriteIds, onToggleFavorite, savedOnly = fal
   const sort = searchParams.get('sort') === 'title' ? 'title' : 'newest';
   const pageValue = Number(searchParams.get('page'));
   const page = Number.isSafeInteger(pageValue) && pageValue > 0 ? Math.min(pageValue, 100000) : 1;
-  const catalog = useCatalog({ keyword, categoryId: selectedTopic?.categoryId, sort, page, enabled: !savedOnly && !loading && !error });
+  // Unfiltered documents can load alongside topics; topic links need the resolved category ID.
+  const catalog = useCatalog({ keyword, categoryId: selectedTopic?.categoryId, sort, page, enabled: !savedOnly && (!searchParams.get('topic') || (!loading && !error)) });
   const hasFilters = Boolean(keyword || selectedTopic);
   const savedCount = savedOnly ? courses.filter((course) => favoriteIds.includes(course.id)).length : favoriteIds.length;
   function updateFilter(key, value) {
@@ -58,8 +59,7 @@ export default function Courses({ favoriteIds, onToggleFavorite, savedOnly = fal
       </section>
       <section className="library-catalog" id="library-catalog" aria-labelledby="library-catalog-title">
         <div className="library-inner">
-          <LibraryBoundary>
-            <p className="sr-only" role="status" aria-atomic="true">{!savedOnly && catalog.loading ? 'Đang tải tài liệu' : `Tìm thấy ${total} tài liệu`}</p>
+            <p className="sr-only" role="status" aria-atomic="true">{loading || (!savedOnly && catalog.loading) || (savedOnly && savedLoading) ? 'Đang chuẩn bị thư viện' : `Tìm thấy ${total} tài liệu`}</p>
             <div className="library-catalog-heading"><div><p className="eyebrow">{savedOnly ? 'ĐÃ CHỌN CHO RIÊNG MÌNH' : 'ĐỌC, HIỂU VÀ KHÁM PHÁ'}</p><h2 id="library-catalog-title">{savedOnly ? 'Những tài liệu bạn muốn đọc lại' : 'Một tài liệu hay. Một bước tiến mới.'}</h2></div><span className="library-catalog-label">Học theo nhịp của bạn</span></div>
             <div className="catalog-filters">
               <div className="catalog-filter"><label htmlFor="category-filter">Chủ đề</label>
@@ -70,7 +70,8 @@ export default function Courses({ favoriteIds, onToggleFavorite, savedOnly = fal
               </div>
               {!savedOnly && <div className="catalog-filter"><label htmlFor="catalog-sort">Sắp xếp</label><select id="catalog-sort" value={sort} onChange={(event) => updateFilter('sort', event.target.value === 'newest' ? '' : event.target.value)}><option value="newest">Mới nhất</option><option value="title">Tên tài liệu</option></select></div>}
             </div>
-            {savedOnly && savedLoading ? <p role="status">Đang tải tài liệu đã lưu…</p> : savedOnly && !savedReady ? <p>Chưa thể tải danh sách đã lưu. Vui lòng thử lại ở thông báo phía trên.</p> : !savedOnly && catalog.loading ? <p role="status">Đang tải tài liệu…</p> : !savedOnly && catalog.error ? <div role="alert"><p>Không thể tải danh sách tài liệu.</p><button type="button" onClick={catalog.retry}>Thử lại</button></div> : filteredCourses.length > 0 ? <div className="library-grid">{filteredCourses.map((course) => {
+          <LibraryBoundary loadingFallback={<CatalogSkeleton />}>
+            {savedOnly && savedLoading ? <CatalogSkeleton /> : savedOnly && !savedReady ? <p>Chưa thể tải danh sách đã lưu. Vui lòng thử lại ở thông báo phía trên.</p> : !savedOnly && catalog.loading ? <CatalogSkeleton /> : !savedOnly && catalog.error ? <div role="alert"><p>Không thể tải danh sách tài liệu.</p><button type="button" onClick={catalog.retry}>Thử lại</button></div> : filteredCourses.length > 0 ? <div className="library-grid">{filteredCourses.map((course) => {
               const topic = topics.find((item) => item.categoryId === course.category_id);
               const saved = favoriteIds.includes(course.id);
               return <article className="library-card" key={course.id}><div className={`library-card-cover${course.thumbnail_url ? '' : ' library-card-cover--placeholder'}`}><img src={course.coverImage} alt="" width="960" height="520" loading="lazy" decoding="async" /></div><div className="library-card-body"><div className="library-card-meta"><span>{topic?.title || 'Kiến thức'}</span><span>{course.file_type?.toUpperCase()}</span></div><h3><Link to={`/courses/${course.id}`}>{course.title}</Link></h3><p>{course.description}</p><div className="library-card-actions"><Link to={`/courses/${course.id}`}>Xem tài liệu <span aria-hidden="true">→</span></Link><button type="button" aria-pressed={saved} aria-label={`${saved ? 'Bỏ lưu' : 'Lưu'} ${course.title}`} onClick={() => onToggleFavorite(course.id)}><Bookmark filled={saved} />{saved ? 'Đã lưu' : 'Lưu'}</button></div></div></article>;
@@ -89,6 +90,10 @@ export default function Courses({ favoriteIds, onToggleFavorite, savedOnly = fal
       <Footer topId="library-top" />
     </div>
   );
+}
+
+function CatalogSkeleton() {
+  return <div className="library-grid" aria-hidden="true">{Array.from({ length: PAGE_SIZE }, (_, index) => <div className="library-card catalog-skeleton" key={index}><div className="library-card-cover" /><div className="library-card-body"><div className="catalog-skeleton-line catalog-skeleton-meta" /><div className="catalog-skeleton-line" /><div className="catalog-skeleton-line" /><div className="catalog-skeleton-line catalog-skeleton-meta" /></div></div>)}</div>;
 }
 
 function Bookmark({ filled = false }) {

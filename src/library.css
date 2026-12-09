@@ -60,6 +60,9 @@
 .catalog-pagination button:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
 .library-page .library-card-cover--placeholder img { object-fit: contain; }
 .library-page .library-card { box-shadow: none; }
+.catalog-skeleton .library-card-cover, .catalog-skeleton-line { background: #f1e7e7; }
+.catalog-skeleton-line { height: 20px; margin-bottom: 18px; border-radius: 6px; }
+.catalog-skeleton-meta { width: 55%; height: 14px; }
 .library-page .library-card h3 { font-size: var(--text-h3); }
 .library-page .library-card-body > p { font-size: var(--text-body); }
 .library-page .library-card-meta { align-items: center; font-size: var(--text-small); }

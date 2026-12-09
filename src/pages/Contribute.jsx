@@ -93,7 +93,16 @@ export default function Contribute() {
         <div className="contribute-dialog-header"><div><p className="eyebrow">CÙNG LEARNSPACE HỌC HỎI</p><h2 id="contribution-dialog-title">Chia sẻ tài liệu</h2><p>Điền thông tin để gửi tài liệu xét duyệt.</p></div><button type="button" className="contribute-dialog-close" onClick={closeForm} disabled={busy} aria-label="Đóng hộp thoại">×</button></div>
         <LibraryBoundary><form id="contribution-form" className="contribute-form" onSubmit={submit} aria-busy={busy}>
         <fieldset disabled={busy || !session || authLoading || Boolean(authError)} className="contribute-form-layout">
-          <div className="contribute-upload"><div className="contribute-upload-icon" aria-hidden="true">↥</div><h3>Đặt tài liệu của bạn ở đây</h3><p id="contribution-file-help">{CONTRIBUTION_FORMAT_LABEL}, tối đa 10 MB/file. File văn bản dùng UTF-8; file Office không chứa macro hoặc đối tượng nhúng.</p><label htmlFor="contribution-file">Chọn tài liệu</label><input id="contribution-file" name="file" type="file" accept={CONTRIBUTION_ACCEPT} required aria-describedby="contribution-file-help contribution-file-status" onChange={(event) => setFileName(event.target.files?.[0]?.name || '')} /><p id="contribution-file-status" className="contribute-file-name" aria-live="polite">{fileName || 'Chưa có file nào được chọn'}</p></div>
+          <div className="contribute-upload">
+            <h3>Tải tài liệu lên</h3>
+            <div id="contribution-file-help">
+              <p>Các loại tài liệu cho phép: {CONTRIBUTION_FORMAT_LABEL}.</p>
+              <p>Dung lượng tối đa: 10 MB/tệp. Tệp văn bản dùng UTF-8; tệp Office không chứa macro hoặc đối tượng nhúng.</p>
+            </div>
+            <label htmlFor="contribution-file">Chọn tài liệu</label>
+            <input id="contribution-file" name="file" type="file" accept={CONTRIBUTION_ACCEPT} required aria-describedby="contribution-file-help contribution-file-status" onChange={(event) => setFileName(event.target.files?.[0]?.name || '')} />
+            <p id="contribution-file-status" className="contribute-file-name" aria-live="polite">{fileName || 'Chưa có tài liệu nào được chọn'}</p>
+          </div>
           <div className="contribute-fields"><h3>Giới thiệu tài liệu</h3><div className="contribute-field"><label htmlFor="contribution-title">Tiêu đề</label><input id="contribution-title" name="title" minLength={3} maxLength={120} required placeholder="Ví dụ: Ôn tập kiến thức Toán cơ bản" /></div>
           <div className="contribute-field"><label htmlFor="contribution-category">Chủ đề</label><select id="contribution-category" name="category" defaultValue="" required><option value="" disabled>Chọn chủ đề</option>{topics.map((topic) => <option key={topic.categoryId} value={topic.categoryId}>{topic.title}</option>)}</select></div>
           <div className="contribute-field"><label htmlFor="contribution-description">Mô tả nội dung</label><textarea id="contribution-description" name="description" minLength={20} maxLength={2000} required placeholder="Tài liệu dành cho ai và gồm những nội dung gì?" /></div>

@@ -32,8 +32,7 @@
 .contribute-form { padding: 32px; }
 .contribute-form-layout { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 48px; padding: 0; margin: 0; border: 0; }
 .contribute-upload { align-self: start; padding: 32px 24px; border: 2px dashed #e8bfc0; border-radius: 20px; background: #fff7f7; }
-.contribute-upload-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: #ffe0e0; color: var(--primary-dark); font-size: 32px; }
-.contribute-upload h3 { margin: 20px 0 8px; }
+.contribute-upload h3 { margin: 0 0 8px; }
 .contribute-upload p { color: var(--muted); }
 .contribute-upload input[type='file'] { padding: 10px; background: white; }
 .contribute-upload .contribute-file-name { overflow-wrap: anywhere; margin: 10px 0 0; font-size: var(--text-small); }

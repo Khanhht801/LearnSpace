@@ -97,7 +97,7 @@ export default function Contribute() {
             <h3>Tải tài liệu lên</h3>
             <div id="contribution-file-help">
               <p>Các loại tài liệu cho phép: {CONTRIBUTION_FORMAT_LABEL}.</p>
-              <p>Dung lượng tối đa: 10 MB/tệp. Tệp văn bản dùng UTF-8; tệp Office không chứa macro hoặc đối tượng nhúng.</p>
+              <p>Dung lượng tối đa: 10 MB/tệp.</p>
             </div>
             <label htmlFor="contribution-file">Chọn tài liệu</label>
             <input id="contribution-file" name="file" type="file" accept={CONTRIBUTION_ACCEPT} required aria-describedby="contribution-file-help contribution-file-status" onChange={(event) => setFileName(event.target.files?.[0]?.name || '')} />

@@ -1,15 +1,13 @@
-/* Interactive Pure-CSS 3D Mascot Modal (Seamless 360° Volumetric Billboard + 3D Rig)
-   Colors sampled directly from public/mascot.png:
-   - Comb: #FC2F27 -> #F51D18 -> #CB0904
-   - Head/Body: #FCE785 -> #FDD949 -> #FDCA2E -> #FA9D02
-   - Belly cream: #FAE2C6
-   - Cheeks: #FD998C
-   - Eyes: #FAF8F6 & #200700
-   - Beak: #FDBA07, Mouth: #750901, Tongue: #FC6E67
-   - Scarf: #EC0F16 -> #EA0A13 -> #9D0B0F, Badge L: #FBFBFA
-   - Backpack: #E62012 -> #A80D08, Buckle: #EEE7E5
-   - Feet: #FCC039 -> #FCA502 -> #D97700
-   - Sparks: #FBBB01
+/* Interactive Pure-CSS 3D Mascot Modal — 1:1 Sculpted Fidelity to public/mascot.png
+   Measured directly from public/mascot.png (1254x1254):
+   - Unified plump chick proportions (wide round cheeks flowing seamlessly into wide lower belly)
+   - Large 3-lobed red comb (#FF6A5E -> #FC2F27 -> #F51D18 -> #CB0904) with forehead V-point
+   - Big D-arch glossy eyes (#200700 iris with outer #FAF8F6 crescent & dual catchlights)
+   - Winged smiling open beak (#FDBA07 -> #E88300) with nostrils, #750901 mouth & #FC6E67 tongue
+   - Sleek 3-fingered sculpted wings (hybrid SVG shell + internal 3D billboard core = zero 90° slicing)
+   - Side-slung 3D red backpack (#E62012) + curved shoulder strap + #EEE7E5 buckle on left side
+   - Wide draped red bandana scarf (#EC0F16) with 3D white "L" badge + 12-segment collar + rear knot
+   - Large cream belly oval (#FAE2C6) + wide A-stance 3-toed orange feet (#FCC039 -> #FCA502)
 */
 
 .m3d-backdrop {
@@ -32,8 +30,8 @@
 
 .m3d-dialog {
   position: relative;
-  width: min(100%, 980px);
-  max-height: min(92vh, 760px);
+  width: min(100%, 1000px);
+  max-height: min(92vh, 770px);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
@@ -109,7 +107,7 @@
 
 .m3d-body {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+  grid-template-columns: minmax(0, 1.38fr) minmax(265px, 0.82fr);
   min-height: 0;
   overflow-y: auto;
 }
@@ -120,9 +118,9 @@
   display: flex;
   flex-direction: column;
   background:
-    radial-gradient(circle at 50% 42%, #fffefa 0%, #fff3ed 52%, #fde3de 100%);
+    radial-gradient(circle at 50% 44%, #ffffff 0%, #fff5ef 52%, #fde3de 100%);
   border-right: 1px solid var(--border);
-  min-height: 450px;
+  min-height: 470px;
 }
 
 .m3d-stage-toolbar {
@@ -145,8 +143,8 @@
   gap: 6px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(235, 195, 195, 0.72);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(235, 195, 195, 0.75);
   color: #6b4545;
   font-size: 0.78rem;
   font-weight: 600;
@@ -157,7 +155,7 @@
   pointer-events: auto;
   padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(37, 16, 16, 0.72);
+  background: rgba(37, 16, 16, 0.74);
   color: #fff8f8;
   font-size: 0.75rem;
   font-weight: 700;
@@ -169,23 +167,24 @@
   flex: 1;
   display: grid;
   place-items: center;
-  min-height: 400px;
-  perspective: 1120px;
-  perspective-origin: 50% 47%;
+  min-height: 415px;
+  perspective: 1180px;
+  perspective-origin: 50% 48%;
   cursor: grab;
   user-select: none;
   touch-action: none;
   overflow: hidden;
-  --rx: -8deg;
-  --ry: -20deg;
+  --rx: -4deg;
+  --ry: 12deg;
   --zoom: 1;
   --light-x: 42%;
-  --light-y: 26%;
+  --light-y: 25%;
   --head-rx: 0deg;
   --head-ry: 0deg;
   --eye-x: 0px;
   --eye-y: 0px;
-  /* Inverse camera rotation so spherical volumes stay 100% solid & smooth from EVERY 360° angle */
+  --xy-shell-opacity: 1;
+  /* Exact inverse camera rotations keep spherical cores solid & smooth at ALL 360° angles */
   --inv-world: rotateY(calc(-1 * var(--ry))) rotateX(calc(-1 * var(--rx)));
   --inv-head: rotateY(calc(-1 * var(--head-ry))) rotateX(calc(-1 * var(--head-rx))) rotateY(calc(-1 * var(--ry))) rotateX(calc(-1 * var(--rx)));
 }
@@ -196,13 +195,13 @@
 
 .m3d-studio-ring {
   position: absolute;
-  width: 316px;
-  height: 316px;
+  width: 340px;
+  height: 340px;
   border-radius: 50%;
-  border: 1.5px dashed rgba(219, 31, 31, 0.16);
-  background: radial-gradient(circle, rgba(252, 231, 133, 0.28) 0%, rgba(255, 255, 255, 0) 68%);
+  border: 1.5px dashed rgba(219, 31, 31, 0.15);
+  background: radial-gradient(circle, rgba(252, 231, 133, 0.26) 0%, rgba(255, 255, 255, 0) 68%);
   pointer-events: none;
-  animation: m3d-ring-spin 42s linear infinite;
+  animation: m3d-ring-spin 46s linear infinite;
 }
 
 @keyframes m3d-ring-spin {
@@ -212,8 +211,8 @@
 
 .m3d-speech {
   position: absolute;
-  top: 56px;
-  right: 20px;
+  top: 54px;
+  right: 18px;
   z-index: 7;
   max-width: 215px;
   padding: 10px 14px;
@@ -236,12 +235,12 @@
 .m3d-ref-card {
   position: absolute;
   left: 14px;
-  bottom: 70px;
+  bottom: 68px;
   z-index: 7;
-  width: 108px;
+  width: 112px;
   padding: 7px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.95);
   border: 1px solid #f0d0d0;
   box-shadow: 0 10px 24px rgba(101, 8, 11, 0.14);
   text-align: center;
@@ -270,8 +269,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 12px 14px 16px;
+  gap: 7px;
+  padding: 10px 14px 16px;
 }
 
 .m3d-chip {
@@ -281,7 +280,7 @@
   border: 1px solid #eccaca;
   background: rgba(255, 255, 255, 0.92);
   color: #5c3333;
-  font-size: 0.8rem;
+  font-size: 0.79rem;
   font-weight: 700;
   box-shadow: 0 2px 8px rgba(157, 11, 15, 0.06);
 }
@@ -299,11 +298,11 @@
   border-color: transparent;
 }
 
-/* ==================== 3D CHICKEN WORLD (60FPS CSS VARS) ==================== */
+/* ==================== 3D CHICKEN WORLD (300x320 EXACT PROPORTION RIG) ==================== */
 .m3d-world {
   position: relative;
-  width: 240px;
-  height: 290px;
+  width: 300px;
+  height: 320px;
   transform-style: preserve-3d;
   transform: scale(var(--zoom)) rotateX(var(--rx)) rotateY(var(--ry));
   will-change: transform;
@@ -327,7 +326,7 @@
 
 @keyframes m3d-idle-breathe {
   0%, 100% { transform: translateY(0px) scaleY(1) scaleX(1); }
-  50% { transform: translateY(-4px) scaleY(1.016) scaleX(0.992); }
+  50% { transform: translateY(-4px) scaleY(1.015) scaleX(0.992); }
 }
 
 @keyframes m3d-jump-celebrate {
@@ -352,7 +351,7 @@
 .m3d-particles {
   position: absolute;
   left: 50%;
-  top: 70px;
+  top: 84px;
   width: 1px;
   height: 1px;
   transform-style: preserve-3d;
@@ -375,27 +374,25 @@
 @keyframes m3d-particle-burst {
   0% {
     opacity: 0;
-    transform: translate3d(0, 0, 50px) var(--inv-world) scale(0.35);
+    transform: translate3d(0, 0, 60px) var(--inv-world) scale(0.35);
   }
-  18% {
-    opacity: 1;
-  }
+  18% { opacity: 1; }
   100% {
     opacity: 0;
     transform: translate3d(var(--px), var(--py), var(--pz)) var(--inv-world) scale(1.2) rotate(var(--pr));
   }
 }
 
-/* ==================== 3D PLATFORM & DYNAMIC CONTACT SHADOW ==================== */
+/* ==================== 3D LEARNSPACE PLATFORM & SHADOW ==================== */
 .m3d-platform-wrap {
   position: absolute;
   left: 50%;
-  bottom: 8px;
-  width: 204px;
-  height: 204px;
-  margin-left: -102px;
+  bottom: 2px;
+  width: 236px;
+  height: 236px;
+  margin-left: -118px;
   transform-style: preserve-3d;
-  transform: translateY(98px) rotateX(90deg);
+  transform: translateY(95px) rotateX(90deg);
   pointer-events: none;
 }
 
@@ -430,12 +427,12 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 118px;
-  height: 92px;
-  margin-left: -59px;
-  margin-top: -46px;
+  width: 148px;
+  height: 108px;
+  margin-left: -74px;
+  margin-top: -54px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(107, 12, 10, 0.34) 0%, rgba(107, 12, 10, 0) 72%);
+  background: radial-gradient(circle, rgba(107, 12, 10, 0.36) 0%, rgba(107, 12, 10, 0) 72%);
   transform: translateZ(2px);
   animation: m3d-shadow-breathe 3.4s ease-in-out infinite;
 }
@@ -456,59 +453,61 @@
   82% { transform: translateZ(2px) scale(1.06); opacity: 0.94; }
 }
 
-/* ==================== SEAMLESS 360° BILLBOARD BODY ==================== */
+/* ==================== UNIFIED PLUMP CHICK TORSO + LARGE CREAM BELLY ==================== */
 .m3d-body-group {
   position: absolute;
   left: 50%;
-  top: 138px;
-  width: 128px;
-  height: 112px;
-  margin-left: -64px;
+  top: 142px;
+  width: 154px;
+  height: 124px;
+  margin-left: -77px;
   transform-style: preserve-3d;
 }
 
 .m3d-body-sphere {
   position: absolute;
   inset: 0;
-  border-radius: 49% 51% 48% 52% / 44% 44% 56% 56%;
+  border-radius: 50% 50% 48% 48% / 44% 44% 56% 56%;
   background: radial-gradient(
-    circle at var(--light-x) var(--light-y),
-    #fff1a8 0%,
-    #fce785 22%,
-    #fdd949 52%,
-    #fdca2e 76%,
-    #fa9d02 100%
+    circle at var(--light-x) 30%,
+    #fce988 0%,
+    #fdd949 38%,
+    #fdca2e 68%,
+    #fa9d02 96%,
+    #e58600 100%
   );
   box-shadow:
-    inset 0 -14px 20px rgba(217, 114, 0, 0.36),
-    inset 8px 8px 16px rgba(255, 250, 210, 0.45);
+    inset 0 -18px 24px rgba(217, 110, 0, 0.38),
+    inset 8px 6px 16px rgba(255, 248, 200, 0.42);
   transform: var(--inv-world);
   will-change: transform;
 }
 
-/* Cream oval belly patch hugging front curve of body */
+/* Large warm cream belly oval matching mascot.png (64% of torso width!) */
 .m3d-belly {
   position: absolute;
   left: 50%;
-  top: 28px;
-  width: 76px;
-  height: 66px;
-  margin-left: -38px;
-  border-radius: 50% 50% 48% 48% / 48% 48% 52% 52%;
-  background: radial-gradient(circle at var(--light-x) 36%, #fff3e4 0%, #fae2c6 62%, #f1cea6 100%);
-  transform: translateZ(56px) rotateX(-7deg);
-  box-shadow: inset 0 -5px 10px rgba(240, 175, 92, 0.24);
+  top: 32px;
+  width: 100px;
+  height: 76px;
+  margin-left: -50px;
+  border-radius: 50% 50% 49% 49% / 46% 46% 54% 54%;
+  background: radial-gradient(circle at var(--light-x) 38%, #fff4e6 0%, #fae2c6 64%, #efc89e 100%);
+  transform: translateZ(66px) rotateX(-10deg);
+  box-shadow:
+    inset 0 -6px 12px rgba(235, 165, 80, 0.25),
+    0 2px 6px rgba(217, 118, 0, 0.16);
   backface-visibility: hidden;
 }
 
-/* ==================== SEAMLESS 360° BILLBOARD HEAD ==================== */
+/* ==================== WIDE CHUBBY CHICK HEAD ==================== */
 .m3d-head-group {
   position: absolute;
   left: 50%;
-  top: 44px;
-  width: 146px;
-  height: 128px;
-  margin-left: -73px;
+  top: 52px;
+  width: 168px;
+  height: 138px;
+  margin-left: -84px;
   transform-style: preserve-3d;
   transform-origin: 50% 82%;
   transform: rotateX(var(--head-rx)) rotateY(var(--head-ry));
@@ -518,116 +517,134 @@
 .m3d-head-sphere {
   position: absolute;
   inset: 0;
-  border-radius: 50% 50% 47% 47% / 53% 53% 46% 46%;
+  /* Chubby lower cheeks & gently rounded crown matching mascot.png */
+  border-radius: 50% 50% 46% 46% / 56% 56% 44% 44%;
   background: radial-gradient(
     circle at var(--light-x) var(--light-y),
-    #fff4b8 0%,
+    #fff5be 0%,
     #fce785 26%,
     #fdd949 56%,
     #fdca2e 82%,
-    #f3a20a 100%
+    #f29f08 100%
   );
   box-shadow:
-    inset 0 -14px 22px rgba(224, 126, 0, 0.28),
-    inset 10px 10px 18px rgba(255, 252, 224, 0.5);
+    inset 0 -16px 24px rgba(224, 126, 0, 0.28),
+    inset 10px 10px 18px rgba(255, 252, 224, 0.52);
   transform: var(--inv-head);
   will-change: transform;
 }
 
-/* ==================== 3-LOBED RED COMB (SEAMLESS 3D BILLBOARD PUFFS) ==================== */
-.m3d-comb {
+/* ==================== LARGE SCULPTED 3-LOBE RED COMB ==================== */
+/* Hybrid: exact mascot.png SVG 3-lobe silhouette front/back + internal billboard spheres for 90° smoothness */
+.m3d-comb-rig {
   position: absolute;
   left: 50%;
-  top: -12px;
-  width: 1px;
-  height: 1px;
+  top: -54px;
+  width: 144px;
+  height: 86px;
+  margin-left: -82px;
   transform-style: preserve-3d;
+  transform: translateZ(4px);
 }
 
-.m3d-comb-puff-anchor {
+.m3d-comb-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: var(--xy-shell-opacity);
+  filter: drop-shadow(0 4px 6px rgba(130, 8, 4, 0.22));
+}
+
+.m3d-comb-svg.front { transform: translateZ(9px); }
+.m3d-comb-svg.mid-a { transform: translateZ(3px); filter: none; }
+.m3d-comb-svg.mid-b { transform: translateZ(-3px); filter: none; }
+.m3d-comb-svg.back { transform: translateZ(-9px); filter: none; }
+
+.m3d-comb-core-anchor {
   position: absolute;
   left: 0;
   top: 0;
   transform-style: preserve-3d;
 }
 
-.m3d-comb-puff {
+.m3d-comb-core-puff {
   position: absolute;
   border-radius: 50%;
   background: radial-gradient(
     circle at 36% 24%,
-    #ff786b 0%,
-    #fc2f27 28%,
-    #f51d18 62%,
-    #cb0904 92%,
-    #9e0704 100%
+    #ff7063 0%,
+    #fc2f27 30%,
+    #f51d18 65%,
+    #cb0904 100%
   );
-  box-shadow:
-    inset 0 -8px 12px rgba(130, 5, 2, 0.34),
-    inset 5px 5px 9px rgba(255, 168, 158, 0.45);
   transform: var(--inv-head);
-  will-change: transform;
 }
 
-/* ==================== EXPRESSIVE LIVING FACE (HUGGING HEAD SPHERE) ==================== */
+/* ==================== EXACT MASCOT.PNG FACE (D-ARCH EYES, WINGED BEAK, CHEEKS) ==================== */
 .m3d-face {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
 }
 
+/* Expressive curved dark-brown eyebrows */
 .m3d-brow {
   position: absolute;
   top: 24px;
-  width: 24px;
-  height: 11px;
-  border-top: 3.5px solid #3b1206;
+  width: 26px;
+  height: 12px;
+  border-top: 4px solid #3b1206;
   border-radius: 50% 50% 0 0;
   backface-visibility: hidden;
   transition: transform 0.25s var(--ease-spring);
 }
 
 .m3d-brow.left {
-  left: 31px;
-  transform: translateZ(56px) rotateY(-18deg) rotateZ(-14deg);
+  left: 33px;
+  transform: translateZ(65px) rotateY(-18deg) rotateZ(-18deg);
 }
 
 .m3d-brow.right {
-  right: 28px;
-  transform: translateZ(56px) rotateY(18deg) rotateZ(14deg);
+  right: 33px;
+  transform: translateZ(65px) rotateY(18deg) rotateZ(16deg);
 }
 
 .m3d-face.is-happy .m3d-brow.left {
-  transform: translateZ(56px) translateY(-3px) rotateY(-18deg) rotateZ(-18deg);
+  transform: translateZ(65px) translateY(-3px) rotateY(-18deg) rotateZ(-22deg);
 }
 
 .m3d-face.is-happy .m3d-brow.right {
-  transform: translateZ(56px) translateY(-3px) rotateY(18deg) rotateZ(18deg);
+  transform: translateZ(65px) translateY(-3px) rotateY(18deg) rotateZ(20deg);
 }
 
+/* Big D-arch glossy Pixar chick eyes with outer white sclera crescent */
 .m3d-eye {
   position: absolute;
   top: 39px;
-  width: 31px;
+  width: 38px;
   height: 36px;
-  border-radius: 50% 50% 46% 46% / 54% 54% 44% 44%;
+  border-radius: 54% 54% 38% 38% / 66% 66% 34% 34%;
   background: #faf8f6;
-  border: 2.5px solid #300c02;
+  border: 2.6px solid #2b0a01;
   overflow: hidden;
-  box-shadow: inset 0 2px 4px rgba(32, 7, 0, 0.14);
+  box-shadow:
+    inset 0 2px 5px rgba(32, 7, 0, 0.16),
+    0 2px 4px rgba(180, 95, 0, 0.15);
   transform-origin: center;
   backface-visibility: hidden;
   transition: clip-path 0.08s ease-out, opacity 0.16s ease;
 }
 
 .m3d-eye.left {
-  left: 29px;
-  transform: translateZ(58px) rotateY(-20deg) rotateZ(-4deg);
+  left: 26px;
+  transform: translateZ(67px) rotateY(-19deg) rotateZ(-6deg);
 }
 
 .m3d-eye.right {
-  right: 27px;
-  transform: translateZ(58px) rotateY(20deg) rotateZ(4deg);
+  right: 26px;
+  transform: translateZ(67px) rotateY(19deg) rotateZ(6deg);
 }
 
 .m3d-eye.is-blinking {
@@ -638,12 +655,50 @@
   opacity: 0;
 }
 
+/* Giant dark cocoa iris positioned inward so outer white crescent shines cleanly! */
+.m3d-pupil {
+  position: absolute;
+  bottom: -2px;
+  width: 29px;
+  height: 31px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 35%, #4a1c0b 0%, #200700 58%, #110300 100%);
+  transform: translate3d(var(--eye-x), var(--eye-y), 0);
+  will-change: transform;
+}
+
+/* Left eye white crescent on outer-left -> iris tucked right; Right eye white crescent on outer-right -> iris tucked left */
+.m3d-eye.left .m3d-pupil { right: -1px; }
+.m3d-eye.right .m3d-pupil { left: 2px; }
+
+.m3d-catchlight-lg {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  width: 10px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ffffff;
+  transform: rotate(-18deg);
+}
+
+.m3d-catchlight-sm {
+  position: absolute;
+  bottom: 6px;
+  right: 5px;
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+/* Happy smiling arc eyes (^_^) matching mascot-reading.png */
 .m3d-eye-happy {
   position: absolute;
   top: 49px;
-  width: 30px;
-  height: 18px;
-  border-top: 5.5px solid #361004;
+  width: 34px;
+  height: 19px;
+  border-top: 6px solid #330e03;
   border-radius: 50% 50% 0 0;
   opacity: 0;
   pointer-events: none;
@@ -652,241 +707,160 @@
 }
 
 .m3d-eye-happy.left {
-  left: 29px;
-  transform: translateZ(59px) rotateY(-20deg) rotateZ(-8deg) scale(0.86);
+  left: 28px;
+  transform: translateZ(68px) rotateY(-19deg) rotateZ(-8deg) scale(0.86);
 }
 
 .m3d-eye-happy.right {
-  right: 27px;
-  transform: translateZ(59px) rotateY(20deg) rotateZ(8deg) scale(0.86);
+  right: 28px;
+  transform: translateZ(68px) rotateY(19deg) rotateZ(8deg) scale(0.86);
 }
 
-.m3d-face.is-happy .m3d-eye-happy {
-  opacity: 1;
-}
+.m3d-face.is-happy .m3d-eye-happy { opacity: 1; }
+.m3d-face.is-happy .m3d-eye-happy.left { transform: translateZ(68px) rotateY(-19deg) rotateZ(-8deg) scale(1); }
+.m3d-face.is-happy .m3d-eye-happy.right { transform: translateZ(68px) rotateY(19deg) rotateZ(8deg) scale(1); }
 
-.m3d-face.is-happy .m3d-eye-happy.left {
-  transform: translateZ(59px) rotateY(-20deg) rotateZ(-8deg) scale(1);
-}
-
-.m3d-face.is-happy .m3d-eye-happy.right {
-  transform: translateZ(59px) rotateY(20deg) rotateZ(8deg) scale(1);
-}
-
-.m3d-pupil {
-  position: absolute;
-  bottom: -1px;
-  width: 23px;
-  height: 27px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 42% 35%, #4b1d0c 0%, #200700 62%, #130300 100%);
-  transform: translate3d(var(--eye-x), var(--eye-y), 0);
-  will-change: transform;
-}
-
-.m3d-eye.left .m3d-pupil { right: 1px; }
-.m3d-eye.right .m3d-pupil { left: 1px; }
-
-.m3d-catchlight-lg {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 8px;
-  height: 9px;
-  border-radius: 50%;
-  background: #ffffff;
-}
-
-.m3d-catchlight-sm {
-  position: absolute;
-  bottom: 5px;
-  right: 4px;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #ffffff;
-}
-
-/* Rosy oval cheeks hugging outer face curve */
+/* Rosy oval cheeks right beneath outer eyes */
 .m3d-cheek {
   position: absolute;
-  top: 73px;
-  width: 25px;
-  height: 17px;
+  top: 75px;
+  width: 30px;
+  height: 20px;
   border-radius: 50%;
-  background: radial-gradient(circle at 45% 40%, #ffaba0 0%, #fd998c 70%, #f58577 100%);
-  opacity: 0.92;
+  background: radial-gradient(circle at 45% 40%, #ffada2 0%, #fd998c 68%, #f48173 100%);
+  opacity: 0.94;
   backface-visibility: hidden;
-  transition: transform 0.25s var(--ease-spring), filter 0.25s ease;
+  transition: filter 0.25s ease;
 }
 
 .m3d-cheek.left {
-  left: 16px;
-  transform: translateZ(51px) rotateY(-34deg) rotateZ(-6deg);
+  left: 14px;
+  transform: translateZ(58px) rotateY(-34deg) rotateZ(-8deg);
 }
 
 .m3d-cheek.right {
-  right: 15px;
-  transform: translateZ(51px) rotateY(34deg) rotateZ(6deg);
+  right: 14px;
+  transform: translateZ(58px) rotateY(34deg) rotateZ(8deg);
 }
 
 .m3d-face.is-happy .m3d-cheek {
-  filter: saturate(1.22);
+  filter: saturate(1.24);
 }
 
-/* 3D Protruding Smiling Beak (looks great at BOTH front 0° and side 90°!) */
+/* Sculpted Winged Smiling Open Beak (SVG front contour + 3D protruding billboard volume for 90° profile) */
 .m3d-beak-group {
   position: absolute;
   left: 50%;
-  top: 56px;
-  width: 40px;
-  height: 42px;
-  margin-left: -20px;
+  top: 52px;
+  width: 54px;
+  height: 54px;
+  margin-left: -27px;
   transform-style: preserve-3d;
-  transform: translateZ(58px);
+  transform: translateZ(67px);
   transition: transform 0.25s var(--ease-spring);
 }
 
 .m3d-face.is-happy .m3d-beak-group {
-  transform: translateZ(59px) scale(1.06);
+  transform: translateZ(68px) scale(1.06);
 }
 
-/* Sculpted 3D billboard dome for upper beak so side profile 90° is plump & protruding */
-.m3d-beak-upper-puff-anchor {
+.m3d-beak-svg {
   position: absolute;
-  left: 20px;
-  top: 9px;
-  transform-style: preserve-3d;
-  transform: translateZ(10px);
-}
-
-.m3d-beak-upper-puff {
-  position: absolute;
-  left: -17px;
-  top: -9px;
-  width: 34px;
-  height: 18px;
-  border-radius: 50% 50% 44% 44% / 70% 70% 34% 34%;
-  background: radial-gradient(circle at 45% 26%, #ffe67a 0%, #fdba07 52%, #e08400 100%);
-  box-shadow: inset 0 -4px 6px rgba(160, 68, 0, 0.3);
-  transform: var(--inv-head);
-}
-
-.m3d-beak-tip-anchor {
-  position: absolute;
-  left: 20px;
-  top: 11px;
-  transform-style: preserve-3d;
-  transform: translateZ(17px);
-}
-
-.m3d-beak-tip-puff {
-  position: absolute;
-  left: -10px;
-  top: -6px;
-  width: 20px;
-  height: 12px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 46% 30%, #ffeb94 0%, #fdba07 62%, #e68c00 100%);
-  transform: var(--inv-head);
-}
-
-.m3d-beak-lower-anchor {
-  position: absolute;
-  left: 20px;
-  top: 30px;
-  transform-style: preserve-3d;
-  transform: translateZ(8px);
-}
-
-.m3d-beak-lower-puff {
-  position: absolute;
-  left: -13px;
-  top: -8px;
-  width: 26px;
-  height: 16px;
-  border-radius: 40% 40% 55% 55%;
-  background: radial-gradient(circle at 50% 35%, #ffc838 0%, #f59c00 68%, #d47700 100%);
-  transform: var(--inv-head);
-}
-
-.m3d-beak-mouth {
-  position: absolute;
-  left: 6px;
-  top: 13px;
-  width: 28px;
-  height: 24px;
-  border-radius: 36% 36% 52% 52% / 26% 26% 74% 74%;
-  background: radial-gradient(circle at 50% 25%, #550500 0%, #750901 65%, #9c160b 100%);
-  border: 2.5px solid #f59c00;
-  overflow: hidden;
-  transform: translateZ(12px);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: translateZ(9px);
   backface-visibility: hidden;
+  filter: drop-shadow(0 3px 5px rgba(140, 62, 0, 0.24));
 }
 
-.m3d-tongue {
+.m3d-beak-core-upper {
   position: absolute;
-  left: 4px;
-  bottom: -4px;
-  width: 19px;
-  height: 16px;
-  border-radius: 50% 50% 42% 42%;
-  background: radial-gradient(circle at 46% 32%, #ff938d 0%, #fc6e67 58%, #e44d46 100%);
+  left: 11px;
+  top: 10px;
+  width: 32px;
+  height: 20px;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 46% 28%, #ffe578 0%, #fdba07 55%, #e28400 100%);
+  transform: translateZ(12px) var(--inv-head);
 }
 
-/* ==================== CURVED 12-SEGMENT RED SCARF & 3D "L" BADGE ==================== */
+.m3d-beak-core-tip {
+  position: absolute;
+  left: 17px;
+  top: 12px;
+  width: 20px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 48% 30%, #ffec94 0%, #fdba07 62%, #e68a00 100%);
+  transform: translateZ(18px) var(--inv-head);
+}
+
+.m3d-beak-core-lower {
+  position: absolute;
+  left: 14px;
+  top: 26px;
+  width: 26px;
+  height: 20px;
+  border-radius: 42% 42% 54% 54%;
+  background: radial-gradient(circle at 50% 35%, #ffc738 0%, #f39600 68%, #cf7100 100%);
+  transform: translateZ(7px) var(--inv-head);
+}
+
+/* ==================== WIDE DRAPED RED SCARF + TILTED 3D "L" + REAR KNOT ==================== */
 .m3d-scarf-group {
   position: absolute;
   left: 50%;
-  top: 146px;
-  width: 124px;
-  height: 64px;
-  margin-left: -62px;
+  top: 158px;
+  width: 152px;
+  height: 76px;
+  margin-left: -76px;
   transform-style: preserve-3d;
 }
 
 .m3d-scarf-ring-seg {
   position: absolute;
   left: 50%;
-  top: 2px;
-  width: 36px;
-  height: 22px;
-  margin-left: -18px;
-  border-radius: 11px;
-  background: linear-gradient(180deg, #f6282f 0%, #ec0f16 55%, #b3080e 100%);
+  top: 0;
+  width: 42px;
+  height: 24px;
+  margin-left: -21px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f72930 0%, #ec0f16 55%, #b3080e 100%);
 }
 
-.m3d-scarf-bib {
+.m3d-scarf-bib-svg {
   position: absolute;
   left: 50%;
-  top: 7px;
-  width: 110px;
-  height: 60px;
-  margin-left: -55px;
-  background: linear-gradient(165deg, #f8252c 0%, #ec0f16 48%, #c50910 85%, #9d0b0f 100%);
-  clip-path: polygon(0 6%, 50% 100%, 100% 6%, 84% 0, 50% 12%, 16% 0);
-  border-radius: 12px;
-  filter: drop-shadow(0 5px 7px rgba(117, 9, 1, 0.24));
-  transform: translateZ(59px) rotateX(-7deg);
+  top: 2px;
+  width: 144px;
+  height: 84px;
+  margin-left: -72px;
+  overflow: visible;
+  opacity: var(--xy-shell-opacity);
+  transform: translateZ(69px) rotateX(-11deg);
+  filter: drop-shadow(0 6px 8px rgba(117, 9, 1, 0.24));
   backface-visibility: hidden;
 }
 
-.m3d-scarf-bib.depth-back {
-  transform: translateZ(57px) rotateX(-7deg);
-  background: #a4080d;
+.m3d-scarf-bib-svg.depth {
+  transform: translateZ(66px) rotateX(-11deg);
   filter: none;
   backface-visibility: visible;
 }
 
+/* Chunky slightly-tilted 3D white "L" badge matching mascot.png */
 .m3d-badge-l {
   position: absolute;
   left: 50%;
-  top: 18px;
-  width: 24px;
-  height: 28px;
-  margin-left: -12px;
+  top: 17px;
+  width: 25px;
+  height: 29px;
+  margin-left: -11px;
   transform-style: preserve-3d;
-  transform: translateZ(60px) rotateX(-7deg);
+  opacity: var(--xy-shell-opacity);
+  transform: translateZ(71px) rotateX(-11deg) rotateZ(-3deg);
 }
 
 .m3d-badge-l-layer {
@@ -900,21 +874,21 @@
   content: '';
   position: absolute;
   background: #fbfbfa;
-  border-radius: 4px;
+  border-radius: 4.5px;
 }
 
 .m3d-badge-l-layer::before {
   left: 2px;
   top: 0;
-  width: 9px;
-  height: 27px;
+  width: 10px;
+  height: 30px;
 }
 
 .m3d-badge-l-layer::after {
   left: 2px;
   bottom: 0;
-  width: 22px;
-  height: 9px;
+  width: 23px;
+  height: 10px;
 }
 
 .m3d-badge-l-layer.depth::before,
@@ -923,26 +897,26 @@
 }
 
 .m3d-badge-l-layer.depth { transform: translateZ(0px); }
-.m3d-badge-l-layer.mid { transform: translateZ(1.5px); }
+.m3d-badge-l-layer.mid { transform: translateZ(1.8px); }
 .m3d-badge-l-layer.front {
-  transform: translateZ(3px);
-  filter: drop-shadow(0 2px 3px rgba(120, 8, 12, 0.28));
+  transform: translateZ(3.5px);
+  filter: drop-shadow(0 2px 4px rgba(120, 8, 12, 0.3));
 }
 
 .m3d-scarf-knot {
   position: absolute;
   left: 50%;
-  top: 5px;
-  width: 46px;
-  height: 38px;
-  margin-left: -23px;
+  top: 4px;
+  width: 48px;
+  height: 40px;
+  margin-left: -24px;
   transform-style: preserve-3d;
-  transform: translateZ(-55px) rotateY(180deg);
+  transform: translateZ(-65px) rotateY(180deg);
 }
 
 .m3d-knot-center {
   position: absolute;
-  left: 13px;
+  left: 14px;
   top: 3px;
   width: 20px;
   height: 19px;
@@ -955,21 +929,14 @@
   position: absolute;
   top: 12px;
   width: 18px;
-  height: 29px;
+  height: 30px;
   border-radius: 42% 42% 52% 52%;
   background: linear-gradient(180deg, #f31f26 0%, #b5080e 100%);
   transform-origin: 50% 10%;
 }
 
-.m3d-knot-tail.left {
-  left: 2px;
-  animation: m3d-tail-sway-l 3.4s ease-in-out infinite;
-}
-
-.m3d-knot-tail.right {
-  right: 2px;
-  animation: m3d-tail-sway-r 3.4s ease-in-out infinite;
-}
+.m3d-knot-tail.left { left: 2px; animation: m3d-tail-sway-l 3.4s ease-in-out infinite; }
+.m3d-knot-tail.right { right: 2px; animation: m3d-tail-sway-r 3.4s ease-in-out infinite; }
 
 @keyframes m3d-tail-sway-l {
   0%, 100% { transform: rotateZ(24deg) translateZ(1px); }
@@ -981,121 +948,163 @@
   50% { transform: rotateZ(-30deg) translateZ(2px); }
 }
 
-/* ==================== PLUMP 3D BILLBOARD WINGS (ZERO PAPER EDGES AT 90°) ==================== */
-.m3d-wing-pivot {
+/* ==================== SLEEK 3-FINGERED SCULPTED WINGS (HYBRID SVG + BILLBOARD CORE) ==================== */
+.m3d-wing-rig {
   position: absolute;
-  width: 1px;
-  height: 1px;
   transform-style: preserve-3d;
 }
 
-.m3d-wing-pivot.left {
-  left: 62px;
-  top: 162px;
+/* Left waving wing sweeping high up-left beside head just like mascot.png */
+.m3d-wing-rig.left {
+  left: 4px;
+  top: 86px;
+  width: 96px;
+  height: 102px;
+  transform-origin: 84% 80%;
   animation: m3d-wing-idle-l 3.4s ease-in-out infinite;
 }
 
-.m3d-wing-pivot.left.is-waving {
+.m3d-wing-rig.left.is-waving {
   animation: m3d-wing-wave 0.4s ease-in-out 4;
 }
 
-.m3d-wing-pivot.right {
-  left: 178px;
-  top: 166px;
-  animation: m3d-wing-idle-r 3.4s ease-in-out 0.35s infinite;
-}
-
-.m3d-wing-pivot.right.is-waving {
-  animation: m3d-wing-cheer 0.4s ease-in-out 4;
-}
-
 @keyframes m3d-wing-idle-l {
-  0%, 100% { transform: translateZ(4px) rotateZ(0deg); }
-  50% { transform: translateZ(5px) rotateZ(6deg); }
+  0%, 100% { transform: translateZ(16px) rotateY(-12deg) rotateZ(0deg); }
+  50% { transform: translateZ(18px) rotateY(-14deg) rotateZ(5deg); }
 }
 
 @keyframes m3d-wing-wave {
-  0%, 100% { transform: translateZ(4px) rotateZ(0deg); }
-  50% { transform: translateZ(10px) rotateZ(24deg); }
+  0%, 100% { transform: translateZ(16px) rotateY(-12deg) rotateZ(0deg); }
+  50% { transform: translateZ(22px) rotateY(-18deg) rotateZ(22deg); }
+}
+
+/* Right extended wing fanning out-right just like mascot.png */
+.m3d-wing-rig.right {
+  right: 2px;
+  top: 146px;
+  width: 88px;
+  height: 68px;
+  transform-origin: 14% 48%;
+  animation: m3d-wing-idle-r 3.4s ease-in-out 0.35s infinite;
+}
+
+.m3d-wing-rig.right.is-waving {
+  animation: m3d-wing-cheer 0.4s ease-in-out 4;
 }
 
 @keyframes m3d-wing-idle-r {
-  0%, 100% { transform: translateZ(4px) rotateZ(0deg); }
-  50% { transform: translateZ(5px) rotateZ(-6deg); }
+  0%, 100% { transform: translateZ(10px) rotateY(12deg) rotateZ(0deg); }
+  50% { transform: translateZ(12px) rotateY(15deg) rotateZ(-5deg); }
 }
 
 @keyframes m3d-wing-cheer {
-  0%, 100% { transform: translateZ(4px) rotateZ(0deg); }
-  50% { transform: translateZ(10px) rotateZ(-24deg); }
+  0%, 100% { transform: translateZ(10px) rotateY(12deg) rotateZ(0deg); }
+  50% { transform: translateZ(16px) rotateY(20deg) rotateZ(-22deg); }
 }
 
-.m3d-wing-puff-anchor {
+.m3d-wing-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: var(--xy-shell-opacity);
+}
+
+.m3d-wing-svg.front {
+  transform: translateZ(7px);
+  filter: drop-shadow(0 4px 6px rgba(180, 96, 0, 0.2));
+}
+
+.m3d-wing-svg.mid {
+  transform: translateZ(0px);
+}
+
+.m3d-wing-svg.back {
+  transform: translateZ(-7px);
+}
+
+.m3d-wing-core-anchor {
   position: absolute;
   left: 0;
   top: 0;
   transform-style: preserve-3d;
 }
 
-.m3d-wing-puff {
+.m3d-wing-core-puff {
   position: absolute;
   border-radius: 50%;
   background: radial-gradient(
-    circle at var(--light-x) 30%,
-    #fff1a6 0%,
-    #fce785 28%,
-    #fdd949 62%,
-    #f2a50c 100%
+    circle at 42% 30%,
+    #fce986 0%,
+    #fdd949 58%,
+    #f2a30a 100%
   );
-  box-shadow: inset 0 -5px 8px rgba(217, 126, 0, 0.28);
   transform: var(--inv-world);
-  will-change: transform;
 }
 
-/* Motion arcs above waving wing */
+/* 2 Golden curved motion arcs above waving left wing */
 .m3d-wave-arcs {
   position: absolute;
-  left: -12px;
-  top: 90px;
-  width: 34px;
-  height: 30px;
-  transform: translateZ(14px) rotateZ(-34deg);
+  left: -4px;
+  top: 72px;
+  width: 40px;
+  height: 36px;
+  transform: translateZ(20px);
   pointer-events: none;
   animation: m3d-arc-bob 2.2s ease-in-out infinite;
 }
 
 @keyframes m3d-arc-bob {
-  0%, 100% { transform: translateZ(14px) rotateZ(-34deg) scale(1); opacity: 0.9; }
-  50% { transform: translateZ(18px) rotateZ(-30deg) scale(1.08); opacity: 1; }
+  0%, 100% { transform: translateZ(20px) scale(1); opacity: 0.92; }
+  50% { transform: translateZ(24px) scale(1.08); opacity: 1; }
 }
 
-.m3d-wave-arcs span {
+/* ==================== SIDE-SLUNG 3D RED BACKPACK + SHOULDER STRAP (MASCOT.PNG) ==================== */
+/* In mascot.png, the red backpack is worn on the chicken's right hip/back (viewer's LEFT) with a bold strap over the left shoulder! */
+.m3d-bp-strap-rig {
   position: absolute;
-  display: block;
-  border-top: 4px solid #fbbb01;
-  border-radius: 50%;
+  left: 62px;
+  top: 150px;
+  width: 34px;
+  height: 82px;
+  transform-style: preserve-3d;
+  transform: translateZ(56px) rotateY(-24deg) rotateZ(12deg);
+  pointer-events: none;
 }
 
-.m3d-wave-arcs span:first-child { left: 0; top: 0; width: 28px; height: 14px; }
-.m3d-wave-arcs span:last-child { left: 5px; top: 10px; width: 22px; height: 12px; }
+.m3d-bp-strap-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: var(--xy-shell-opacity);
+  filter: drop-shadow(0 4px 6px rgba(101, 8, 11, 0.25));
+}
 
-/* ==================== WATERTIGHT SCULPTED 3D RED BACKPACK ==================== */
+.m3d-bp-strap-svg.back {
+  transform: translateZ(-5px);
+  filter: none;
+}
+
 .m3d-backpack {
   position: absolute;
-  left: 50%;
-  top: 152px;
-  width: 76px;
-  height: 80px;
-  margin-left: -46px;
+  left: 24px;
+  top: 162px;
+  width: 78px;
+  height: 84px;
   transform-style: preserve-3d;
-  transform: translateZ(-58px) rotateY(-8deg) rotateZ(2deg);
+  transform: translateZ(-34px) rotateY(-36deg) rotateZ(6deg);
 }
 
 .m3d-bp-face {
   position: absolute;
-  background: linear-gradient(170deg, #f53526 0%, #e62012 52%, #b51008 100%);
-  border-radius: 14px;
+  background: linear-gradient(170deg, #f63728 0%, #e62012 52%, #b51008 100%);
+  border-radius: 16px;
 }
 
+/* Outer face (with flap & white buckle) faces outward-left-back so it peeks in Front/3-4 AND shines from Back! */
 .m3d-bp-front {
   inset: 0;
   transform: translateZ(18px);
@@ -1104,7 +1113,7 @@
 
 .m3d-bp-mid {
   inset: 1px;
-  border-radius: 13px;
+  border-radius: 14px;
   background: #c81309;
   transform: translateZ(0px);
 }
@@ -1119,9 +1128,9 @@
   left: 0;
   top: 2px;
   width: 36px;
-  height: 76px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #dc1c0f 0%, #a50c06 100%);
+  height: 80px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #e52214 0%, #a80c06 100%);
   transform: translateX(-18px) rotateY(-90deg);
 }
 
@@ -1129,8 +1138,8 @@
   right: 0;
   top: 2px;
   width: 36px;
-  height: 76px;
-  border-radius: 12px;
+  height: 80px;
+  border-radius: 13px;
   background: linear-gradient(180deg, #dc1c0f 0%, #a50c06 100%);
   transform: translateX(18px) rotateY(90deg);
 }
@@ -1138,9 +1147,9 @@
 .m3d-bp-top {
   left: 2px;
   top: 0;
-  width: 72px;
+  width: 74px;
   height: 36px;
-  border-radius: 12px;
+  border-radius: 13px;
   background: linear-gradient(180deg, #fa3e2f 0%, #e01d10 100%);
   transform: translateY(-18px) rotateX(90deg);
 }
@@ -1148,71 +1157,88 @@
 .m3d-bp-bottom {
   left: 2px;
   bottom: 0;
-  width: 72px;
+  width: 74px;
   height: 36px;
-  border-radius: 12px;
+  border-radius: 13px;
   background: #9c0c06;
   transform: translateY(18px) rotateX(-90deg);
 }
 
-.m3d-bp-flap {
-  position: absolute;
-  left: 3px;
-  top: 3px;
-  width: 70px;
-  height: 35px;
-  border-radius: 12px 12px 18px 18px;
-  background: linear-gradient(180deg, #fc4334 0%, #e62012 75%, #c51208 100%);
-  box-shadow: 0 5px 8px rgba(96, 6, 4, 0.34), inset 0 2px 4px rgba(255, 195, 185, 0.35);
-  transform: translateZ(-21px) rotateY(180deg);
+/* Flap & white-grey buckle on BOTH outer-left (-90deg side) and outer-back (-18px) or angled outward!
+   Wait: in mascot.png, the backpack's front pocket faces OUTWARD-LEFT-FRONT!
+   Let's put the main pocket flap + #EEE7E5 buckle on the OUTER face (m3d-bp-left / angled front)!
+   Even better: rotating .m3d-backpack by rotateY(-128deg) makes its +Z front face point outward-left-back so the flap & white buckle are visible in BOTH the front/3-4 view (peeking on the left!) AND the back/side views! */
+.m3d-backpack.is-oriented {
+  left: 18px;
+  top: 158px;
+  transform: translateZ(-14px) rotateY(-66deg) rotateX(4deg) rotateZ(-5deg);
 }
 
-.m3d-bp-buckle {
+.m3d-bp-flap-front {
   position: absolute;
-  left: 28px;
+  left: 4px;
+  top: 4px;
+  width: 70px;
+  height: 36px;
+  border-radius: 13px 13px 18px 18px;
+  background: linear-gradient(180deg, #fd4738 0%, #e62012 74%, #c01007 100%);
+  box-shadow: 0 5px 8px rgba(96, 6, 4, 0.34), inset 0 2px 4px rgba(255, 195, 185, 0.38);
+  transform: translateZ(21px);
+}
+
+.m3d-bp-buckle-front {
+  position: absolute;
+  left: 29px;
   top: 24px;
   width: 20px;
   height: 22px;
   border-radius: 5px;
-  background: linear-gradient(180deg, #ffffff 0%, #eee7e5 65%, #d6ccca 100%);
-  box-shadow: 0 3px 6px rgba(96, 6, 4, 0.32);
-  transform: translateZ(-23px) rotateY(180deg);
+  background: linear-gradient(180deg, #ffffff 0%, #eee7e5 65%, #d4cac8 100%);
+  box-shadow: 0 3px 6px rgba(96, 6, 4, 0.34);
+  transform: translateZ(23px);
 }
 
-.m3d-bp-keeper {
+.m3d-bp-keeper-front {
   position: absolute;
-  left: 30px;
-  top: 45px;
+  left: 31px;
+  top: 44px;
   width: 16px;
-  height: 11px;
+  height: 12px;
   border-radius: 0 0 6px 6px;
   background: linear-gradient(180deg, #df1b0e 0%, #a90c06 100%);
-  transform: translateZ(-21px) rotateY(180deg);
+  transform: translateZ(21px);
 }
 
 .m3d-bp-handle {
   position: absolute;
-  left: 21px;
-  top: -15px;
+  left: 22px;
+  top: -16px;
   width: 34px;
-  height: 19px;
-  border: 6px solid #df1c10;
+  height: 20px;
+  border: 6px solid #e21d10;
   border-bottom: 0;
   border-radius: 18px 18px 0 0;
-  transform: translateZ(-2px);
+  transform: translateZ(0px);
 }
 
-/* ==================== CHUBBY 3D BILLBOARD ORANGE FEET (SOLID AT 90°) ==================== */
-.m3d-foot-anchor {
+/* ==================== WIDE A-STANCE LEGS & SPLAYED 3-TOED ORANGE FEET ==================== */
+.m3d-foot-rig {
   position: absolute;
-  top: 236px;
-  width: 1px;
-  height: 1px;
+  top: 244px;
+  width: 78px;
+  height: 52px;
   transform-style: preserve-3d;
 }
 
-.m3d-foot-anchor.left { left: 82px; }
-.m3d-foot-anchor.right { left: 158px; }
+.m3d-foot-rig.left {
+  left: 46px;
+  transform: translateZ(6px);
+}
+
+.m3d-foot-rig.right {
+  right: 46px;
+  transform: translateZ(6px);
+}
 
 .m3d-foot-puff-anchor {
   position: absolute;
@@ -1225,24 +1251,35 @@
   position: absolute;
   border-radius: 50%;
   background: radial-gradient(
-    circle at var(--light-x) 28%,
-    #ffd56e 0%,
+    circle at 42% 28%,
+    #ffd670 0%,
     #fcc039 36%,
     #fca502 72%,
-    #d97700 100%
+    #d87400 100%
   );
-  box-shadow: inset 0 -4px 6px rgba(173, 82, 0, 0.32);
+  box-shadow: inset 0 -4px 7px rgba(173, 82, 0, 0.34);
   transform: var(--inv-world);
-  will-change: transform;
 }
 
-/* ==================== 3 FLOATING ENERGY SPARKS ==================== */
+/* Flat grounded footpad SVG on the floor plane (rotateX(82deg)) for crisp splayed 3-toe silhouette */
+.m3d-foot-pad-svg {
+  position: absolute;
+  left: 4px;
+  top: 16px;
+  width: 70px;
+  height: 36px;
+  overflow: visible;
+  transform: translateZ(10px) rotateX(24deg);
+  filter: drop-shadow(0 3px 4px rgba(120, 45, 0, 0.22));
+}
+
+/* ==================== 3 BOLD GOLDEN ENERGY SPARKS (TOP-RIGHT) ==================== */
 .m3d-sparks {
   position: absolute;
-  right: 6px;
-  top: 26px;
-  width: 54px;
-  height: 58px;
+  right: 12px;
+  top: 16px;
+  width: 64px;
+  height: 68px;
   transform-style: preserve-3d;
   transform: translateZ(16px);
   pointer-events: none;
@@ -1251,7 +1288,7 @@
 
 @keyframes m3d-spark-pulse {
   0%, 100% { transform: translateZ(16px) scale(1); }
-  50% { transform: translateZ(24px) scale(1.09); }
+  50% { transform: translateZ(24px) scale(1.08); }
 }
 
 .m3d-spark-ray {
@@ -1260,9 +1297,9 @@
   border-radius: 999px;
 }
 
-.m3d-spark-ray.r1 { left: 4px; top: 0; width: 12px; height: 34px; transform: rotateZ(22deg); }
-.m3d-spark-ray.r2 { left: 20px; top: 12px; width: 12px; height: 32px; transform: rotateZ(46deg); }
-.m3d-spark-ray.r3 { left: 24px; top: 34px; width: 11px; height: 28px; transform: rotateZ(72deg); }
+.m3d-spark-ray.r1 { left: 4px; top: 0; width: 14px; height: 38px; transform: rotateZ(22deg); }
+.m3d-spark-ray.r2 { left: 22px; top: 14px; width: 14px; height: 38px; transform: rotateZ(46deg); }
+.m3d-spark-ray.r3 { left: 28px; top: 38px; width: 13px; height: 34px; transform: rotateZ(70deg); }
 
 /* ==================== INSPECTOR SIDE PANEL ==================== */
 .m3d-panel {
@@ -1474,7 +1511,7 @@
   .hero-mascot-trigger { right: -2%; }
   .m3d-body { grid-template-columns: 1fr; }
   .m3d-stage-col { border-right: 0; border-bottom: 1px solid var(--border); min-height: 390px; }
-  .m3d-viewport { min-height: 340px; padding-top: 34px; }
+  .m3d-viewport { min-height: 345px; padding-top: 34px; }
   .m3d-ref-card { width: 82px; padding: 5px; bottom: 58px; }
   .m3d-speech { top: 48px; right: 12px; max-width: 175px; font-size: 0.78rem; }
 }

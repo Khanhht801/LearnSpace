@@ -2,51 +2,55 @@ import { useEffect, useRef, useState } from 'react';
 import { Box, Eye, Hand, RotateCw, Sparkles, X } from 'lucide-react';
 import './mascot-3d-modal.css';
 
-// Seamless 360° billboard puff clusters: zero slice stepping at any angle (including 90° side profile)
-const COMB_PUFFS = [
-  // Front-left lobe
-  { x: -36, y: 18, z: 4, w: 34, h: 30 },
-  { x: -24, y: 12, z: 8, w: 42, h: 36 },
-  // Center tallest lobe
-  { x: -14, y: 6, z: 6, w: 44, h: 40 },
-  { x: -6, y: -4, z: 4, w: 54, h: 48 },
-  // Back-right lobe
-  { x: 18, y: 6, z: -6, w: 38, h: 42 },
-  { x: 22, y: 16, z: -10, w: 30, h: 34 },
+// Internal billboard spheres tucked inside sculpted SVG shells so 90° side view stays plump & seamless
+const COMB_INTERNAL_CORES = [
+  { x: 34, y: 54, z: 2, w: 36, h: 32 },
+  { x: 58, y: 46, z: 3, w: 40, h: 36 },
+  { x: 76, y: 26, z: 2, w: 48, h: 44 },
+  { x: 92, y: 50, z: 0, w: 38, h: 36 },
+  { x: 112, y: 38, z: -4, w: 34, h: 34 },
 ];
 
-const LEFT_WING_PUFFS = [
-  { x: -4, y: -4, z: 0, w: 34, h: 32 },
-  { x: -20, y: -18, z: 4, w: 34, h: 30 },
-  { x: -34, y: -38, z: 6, w: 26, h: 24 },
-  { x: -42, y: -24, z: 6, w: 26, h: 24 },
-  { x: -38, y: -10, z: 4, w: 24, h: 22 },
+const LEFT_WING_CORES = [
+  { x: 72, y: 78, z: 0, w: 32, h: 32 },
+  { x: 56, y: 62, z: 1, w: 30, h: 30 },
+  { x: 40, y: 44, z: 2, w: 28, h: 28 },
+  { x: 26, y: 26, z: 2, w: 24, h: 24 },
 ];
 
-const RIGHT_WING_PUFFS = [
-  { x: 4, y: -2, z: 0, w: 34, h: 32 },
-  { x: 22, y: -6, z: 4, w: 34, h: 30 },
-  { x: 38, y: -18, z: 6, w: 25, h: 23 },
-  { x: 44, y: -5, z: 6, w: 26, h: 23 },
-  { x: 38, y: 8, z: 4, w: 24, h: 22 },
+const RIGHT_WING_CORES = [
+  { x: 18, y: 38, z: 0, w: 30, h: 30 },
+  { x: 38, y: 35, z: 1, w: 30, h: 30 },
+  { x: 58, y: 32, z: 2, w: 26, h: 26 },
 ];
 
-const FOOT_PUFFS = [
-  { x: 0, y: -6, z: 2, w: 22, h: 24 },
-  { x: 0, y: 8, z: 6, w: 26, h: 22 },
-  { x: -14, y: 12, z: 16, w: 20, h: 19 },
-  { x: 0, y: 12, z: 22, w: 22, h: 20 },
-  { x: 14, y: 12, z: 16, w: 20, h: 19 },
+// Wide A-stance angled legs & chunky overlapping 3-toed feet matching mascot.png
+const LEFT_FOOT_PUFFS = [
+  { x: 54, y: -2, z: 0, w: 23, h: 23 },
+  { x: 46, y: 10, z: 2, w: 23, h: 23 },
+  { x: 37, y: 22, z: 6, w: 28, h: 24 },
+  { x: 15, y: 30, z: 15, w: 25, h: 23 },
+  { x: 33, y: 33, z: 21, w: 27, h: 24 },
+  { x: 51, y: 31, z: 14, w: 24, h: 22 },
+];
+
+const RIGHT_FOOT_PUFFS = [
+  { x: 24, y: -2, z: 0, w: 23, h: 23 },
+  { x: 32, y: 10, z: 2, w: 23, h: 23 },
+  { x: 41, y: 22, z: 6, w: 28, h: 24 },
+  { x: 27, y: 31, z: 14, w: 24, h: 22 },
+  { x: 45, y: 33, z: 21, w: 27, h: 24 },
+  { x: 63, y: 30, z: 15, w: 25, h: 23 },
 ];
 
 const SCARF_RING_ANGLES = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
 
 const QUICK_VIEWS = [
-  { id: 'front', label: 'Chính diện', rotX: -6, rotY: 0 },
-  { id: 'hero', label: 'Góc 3/4', rotX: -8, rotY: -22 },
-  { id: 'side', label: 'Góc ngang 90°', rotX: -6, rotY: 90 },
-  { id: 'back', label: 'Mặt sau & Ba lô', rotX: -6, rotY: 180 },
-  { id: 'top', label: 'Góc trên', rotX: -28, rotY: -16 },
+  { id: 'hero', label: 'Góc mẫu gốc', rotX: -4, rotY: 12 },
+  { id: 'front', label: 'Chính diện', rotX: -4, rotY: 0 },
+  { id: 'side', label: 'Góc ngang 90°', rotX: -4, rotY: 90 },
+  { id: 'back', label: 'Mặt sau & Ba lô', rotX: -4, rotY: 195 },
+  { id: 'top', label: 'Góc trên', rotX: -26, rotY: 10 },
 ];
 
 const PALETTE_SWATCHES = [
@@ -62,23 +66,133 @@ const PALETTE_SWATCHES = [
 
 const GREETINGS = [
   'Chào bạn! Cùng khám phá LearnSpace nhé!',
+  'Mình đeo ba lô đỏ sẵn sàng đi học cùng bạn nè!',
   'Xoay mình 360° kể cả góc ngang 90° cũng mượt lắm đó!',
-  'Hôm nay bạn muốn học chủ đề nào nào?',
   'Cảm ơn đã vuốt ve mình, học cùng nhau vui lắm!',
 ];
 
 const PARTICLE_PRESETS = [
-  { char: '✦', px: '-68px', py: '-64px', pz: '56px', pr: '-24deg', heart: false },
-  { char: '♥', px: '62px', py: '-74px', pz: '64px', pr: '18deg', heart: true },
-  { char: '★', px: '-12px', py: '-92px', pz: '72px', pr: '28deg', heart: false },
-  { char: '✦', px: '74px', py: '-30px', pz: '48px', pr: '-16deg', heart: false },
-  { char: '♥', px: '-58px', py: '-22px', pz: '52px', pr: '22deg', heart: true },
+  { char: '✦', px: '-74px', py: '-68px', pz: '64px', pr: '-24deg', heart: false },
+  { char: '♥', px: '68px', py: '-78px', pz: '72px', pr: '18deg', heart: true },
+  { char: '★', px: '-12px', py: '-96px', pz: '80px', pr: '28deg', heart: false },
+  { char: '✦', px: '82px', py: '-32px', pz: '56px', pr: '-16deg', heart: false },
+  { char: '♥', px: '-66px', py: '-24px', pz: '60px', pr: '22deg', heart: true },
 ];
 
 function shortestAngleDelta(from, to) {
   let diff = ((to - from + 180) % 360 + 360) % 360 - 180;
   if (diff < -180) diff += 360;
   return diff;
+}
+
+function CombSvg({ className, idSuffix }) {
+  return (
+    <svg className={`m3d-comb-svg ${className}`} viewBox="0 0 144 86" aria-hidden="true">
+      <defs>
+        <radialGradient id={`comb-l1-${idSuffix}`} cx="36%" cy="28%" r="72%">
+          <stop offset="0%" stopColor="#ff6e62" />
+          <stop offset="32%" stopColor="#fc2f27" />
+          <stop offset="72%" stopColor="#e51510" />
+          <stop offset="100%" stopColor="#b00603" />
+        </radialGradient>
+        <radialGradient id={`comb-l2-${idSuffix}`} cx="38%" cy="22%" r="74%">
+          <stop offset="0%" stopColor="#ff766a" />
+          <stop offset="28%" stopColor="#fc2f27" />
+          <stop offset="68%" stopColor="#f01914" />
+          <stop offset="100%" stopColor="#bc0804" />
+        </radialGradient>
+        <radialGradient id={`comb-l3-${idSuffix}`} cx="42%" cy="25%" r="72%">
+          <stop offset="0%" stopColor="#ff6559" />
+          <stop offset="35%" stopColor="#f51d18" />
+          <stop offset="100%" stopColor="#a80603" />
+        </radialGradient>
+      </defs>
+      {/* Back-right tucked lobe */}
+      <path
+        d="M 96 76 C 102 52, 102 22, 114 18 C 127 14, 136 32, 127 54 C 121 68, 109 77, 101 81 Z"
+        fill={`url(#comb-l3-${idSuffix})`}
+      />
+      {/* Bottom-left sweeping teardrop lobe */}
+      <path
+        d="M 97 78 C 68 82, 18 82, 10 60 C 3 41, 26 27, 56 35 C 76 40, 90 58, 100 79 Z"
+        fill={`url(#comb-l1-${idSuffix})`}
+      />
+      {/* Big bold center crown lobe tapering down into neat forehead V-tip */}
+      <path
+        d="M 101 82 C 84 65, 38 42, 42 18 C 46 -3, 86 -2, 106 28 C 116 44, 113 67, 101 82 Z"
+        fill={`url(#comb-l2-${idSuffix})`}
+      />
+    </svg>
+  );
+}
+
+function LeftWingSvg({ className, idSuffix }) {
+  return (
+    <svg className={`m3d-wing-svg ${className}`} viewBox="0 0 96 102" aria-hidden="true">
+      <defs>
+        <linearGradient id={`lw-grad-${idSuffix}`} x1="18%" y1="10%" x2="84%" y2="92%">
+          <stop offset="0%" stopColor="#fce984" />
+          <stop offset="48%" stopColor="#fdd746" />
+          <stop offset="86%" stopColor="#fbbd16" />
+          <stop offset="100%" stopColor="#ef9c03" />
+        </linearGradient>
+      </defs>
+      {/* Sleek 3-fingered waving wing matching mascot.png */}
+      <path
+        d="M 88 68
+           C 78 46, 58 18, 38 7
+           C 25 0, 17 10, 26 23
+           C 12 15, 2 25, 13 40
+           C 2 38, -2 50, 12 61
+           C 28 74, 54 90, 82 95
+           C 92 96, 94 82, 88 68 Z"
+        fill={`url(#lw-grad-${idSuffix})`}
+      />
+      {/* Subtle warm feather finger creases */}
+      <path
+        d="M 26 23 C 33 28, 40 34, 45 40 M 13 40 C 22 45, 30 50, 37 55"
+        stroke="#ea9604"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        opacity="0.45"
+        fill="none"
+      />
+    </svg>
+  );
+}
+
+function RightWingSvg({ className, idSuffix }) {
+  return (
+    <svg className={`m3d-wing-svg ${className}`} viewBox="0 0 88 68" aria-hidden="true">
+      <defs>
+        <linearGradient id={`rw-grad-${idSuffix}`} x1="15%" y1="20%" x2="85%" y2="85%">
+          <stop offset="0%" stopColor="#fce883" />
+          <stop offset="52%" stopColor="#fdd644" />
+          <stop offset="90%" stopColor="#f9b510" />
+          <stop offset="100%" stopColor="#ea9402" />
+        </linearGradient>
+      </defs>
+      {/* Sleek 3-fingered extended right wing matching mascot.png */}
+      <path
+        d="M 6 24
+           C 24 14, 52 6, 70 8
+           C 81 9, 82 20, 70 24
+           C 85 23, 89 36, 73 40
+           C 84 43, 82 55, 67 56
+           C 46 58, 22 58, 6 50
+           C -1 46, -1 30, 6 24 Z"
+        fill={`url(#rw-grad-${idSuffix})`}
+      />
+      <path
+        d="M 70 24 C 61 25, 53 27, 47 29 M 73 40 C 63 41, 55 42, 48 42"
+        stroke="#e89302"
+        strokeWidth="2"
+        strokeLinecap="round"
+        opacity="0.42"
+        fill="none"
+      />
+    </svg>
+  );
 }
 
 export default function Mascot3DModal({ open, onClose }) {
@@ -103,9 +217,10 @@ export default function Mascot3DModal({ open, onClose }) {
   const happyTimerRef = useRef(null);
   const autoRotateRef = useRef(false);
 
+  // Default pose matches mascot.png exact 3/4 right-facing gaze (rotY: 12°, rotX: -4°)
   const physRef = useRef({
-    rx: -8,
-    ry: -22,
+    rx: -4,
+    ry: 12,
     targetRx: null,
     targetRy: null,
     velX: 0,
@@ -194,7 +309,7 @@ export default function Mascot3DModal({ open, onClose }) {
       if (!p.dragging) {
         if (autoRotateRef.current) {
           p.ry += dt * 36;
-          p.rx += (-8 - p.rx) * Math.min(1, dt * 4);
+          p.rx += (-4 - p.rx) * Math.min(1, dt * 4);
           p.velX = 0;
           p.velY = 0;
         } else if (p.targetRx !== null && p.targetRy !== null) {
@@ -230,7 +345,8 @@ export default function Mascot3DModal({ open, onClose }) {
       const yawRad = (p.ry * Math.PI) / 180;
       const pitchRad = (p.rx * Math.PI) / 180;
       const lightX = Math.round(44 - Math.sin(yawRad) * 18);
-      const lightY = Math.round(26 + Math.sin(pitchRad) * 14);
+      const lightY = Math.round(25 + Math.sin(pitchRad) * 14);
+      const xyShellOpacity = Math.min(1, Math.max(0, (Math.abs(Math.cos(yawRad)) - 0.14) / 0.22));
 
       const vp = viewportRef.current;
       if (vp) {
@@ -243,6 +359,7 @@ export default function Mascot3DModal({ open, onClose }) {
         vp.style.setProperty('--head-ry', `${p.headRy.toFixed(2)}deg`);
         vp.style.setProperty('--eye-x', `${p.eyeX.toFixed(2)}px`);
         vp.style.setProperty('--eye-y', `${p.eyeY.toFixed(2)}px`);
+        vp.style.setProperty('--xy-shell-opacity', xyShellOpacity.toFixed(3));
       }
 
       if (anglePillRef.current) {
@@ -354,8 +471,8 @@ export default function Mascot3DModal({ open, onClose }) {
     const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
     p.targetHeadRy = Math.max(-11, Math.min(11, nx * 11));
     p.targetHeadRx = Math.max(-7, Math.min(7, -ny * 7));
-    p.targetEyeX = Math.max(-3.6, Math.min(3.6, nx * 3.6));
-    p.targetEyeY = Math.max(-2.6, Math.min(2.6, ny * 2.6));
+    p.targetEyeX = Math.max(-3.2, Math.min(3.2, nx * 3.2));
+    p.targetEyeY = Math.max(-2.4, Math.min(2.4, ny * 2.4));
   };
 
   const handlePointerUp = () => {
@@ -425,9 +542,9 @@ export default function Mascot3DModal({ open, onClose }) {
           {/* Interactive 3D Viewport */}
           <div className="m3d-stage-col">
             <div className="m3d-stage-toolbar">
-              <span className="m3d-hint-pill">Kéo mượt có quán tính · Chạm vào gà để vuốt ve</span>
+              <span className="m3d-hint-pill">Kéo mượt 360° · Chạm vào gà để vuốt ve</span>
               <span ref={anglePillRef} className="m3d-angle-pill" aria-live="off">
-                Y 338° · X -8°
+                Y 12° · X -4°
               </span>
             </div>
 
@@ -499,21 +616,21 @@ export default function Mascot3DModal({ open, onClose }) {
                     </div>
                   )}
 
-                  {/* 3 Floating Energy Sparks */}
+                  {/* 3 Bold Floating Energy Sparks (Top-Right) */}
                   <div className="m3d-sparks" aria-hidden="true">
                     <span className="m3d-spark-ray r1" />
                     <span className="m3d-spark-ray r2" />
                     <span className="m3d-spark-ray r3" />
                   </div>
 
-                  {/* Waving Motion Arcs */}
-                  <div className="m3d-wave-arcs" aria-hidden="true">
-                    <span />
-                    <span />
-                  </div>
+                  {/* 2 Golden Curved Waving Motion Arcs (Top-Left above waving wing) */}
+                  <svg className="m3d-wave-arcs" viewBox="0 0 40 36" aria-hidden="true">
+                    <path d="M 4 24 C 8 10, 20 4, 34 5" stroke="#fbbb01" strokeWidth="5" strokeLinecap="round" fill="none" />
+                    <path d="M 10 31 C 14 20, 23 15, 35 16" stroke="#fbbb01" strokeWidth="4.5" strokeLinecap="round" fill="none" />
+                  </svg>
 
-                  {/* Watertight Sculpted 3D Red Backpack */}
-                  <div className="m3d-backpack" aria-hidden="true">
+                  {/* Side-Slung 3D Red Backpack (Peeking on viewer's LEFT just like mascot.png!) */}
+                  <div className="m3d-backpack is-oriented" aria-hidden="true">
                     <div className="m3d-bp-handle" />
                     <div className="m3d-bp-face m3d-bp-front" />
                     <div className="m3d-bp-mid" />
@@ -522,33 +639,68 @@ export default function Mascot3DModal({ open, onClose }) {
                     <div className="m3d-bp-face m3d-bp-right" />
                     <div className="m3d-bp-face m3d-bp-top" />
                     <div className="m3d-bp-face m3d-bp-bottom" />
-                    <div className="m3d-bp-flap" />
-                    <div className="m3d-bp-keeper" />
-                    <div className="m3d-bp-buckle" />
+                    <div className="m3d-bp-flap-front" />
+                    <div className="m3d-bp-keeper-front" />
+                    <div className="m3d-bp-buckle-front" />
                   </div>
 
-                  {/* Seamless 360° Billboard Lower Body */}
+                  {/* Curved Red Shoulder Strap looping over left shoulder (signature mascot.png detail) */}
+                  <div className="m3d-bp-strap-rig" aria-hidden="true">
+                    <svg className="m3d-bp-strap-svg back" viewBox="0 0 34 82">
+                      <path d="M 12 2 C 28 12, 32 46, 15 80 L 2 73 C 16 45, 14 18, 1 7 Z" fill="#a80905" />
+                    </svg>
+                    <svg className="m3d-bp-strap-svg" viewBox="0 0 34 82">
+                      <defs>
+                        <linearGradient id="bp-strap-g" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#fc3c32" />
+                          <stop offset="52%" stopColor="#e61c12" />
+                          <stop offset="100%" stopColor="#b30a06" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M 12 2 C 28 12, 32 46, 15 80 L 2 73 C 16 45, 14 18, 1 7 Z" fill="url(#bp-strap-g)" />
+                    </svg>
+                  </div>
+
+                  {/* Unified Plump Lower Torso + Large Warm Cream Belly */}
                   <div className="m3d-body-group" aria-hidden="true">
                     <div className="m3d-body-sphere" />
                     <div className="m3d-belly" />
                   </div>
 
-                  {/* Curved 12-Segment Red Scarf + 3D "L" Badge + Swaying Back Knot */}
+                  {/* Wide Draped Red Bandana Scarf + Tilted 3D "L" + 12-Segment Collar + Rear Knot */}
                   <div className="m3d-scarf-group" aria-hidden="true">
                     {SCARF_RING_ANGLES.map((deg) => (
                       <div
                         key={`ring-${deg}`}
                         className="m3d-scarf-ring-seg"
-                        style={{ transform: `rotateY(${deg}deg) translateZ(54px)` }}
+                        style={{ transform: `rotateY(${deg}deg) translateZ(64px)` }}
                       />
                     ))}
-                    <div className="m3d-scarf-bib depth-back" />
-                    <div className="m3d-scarf-bib" />
+
+                    <svg className="m3d-scarf-bib-svg depth" viewBox="0 0 144 84">
+                      <path d="M 4 6 Q 72 20 140 6 Q 118 48 77 78 Q 72 82 67 78 Q 26 48 4 6 Z" fill="#9e070c" />
+                    </svg>
+
+                    <svg className="m3d-scarf-bib-svg" viewBox="0 0 144 84">
+                      <defs>
+                        <linearGradient id="scarf-bib-g" x1="25%" y1="0%" x2="75%" y2="100%">
+                          <stop offset="0%" stopColor="#fb2c33" />
+                          <stop offset="48%" stopColor="#ec0f16" />
+                          <stop offset="88%" stopColor="#c4080f" />
+                          <stop offset="100%" stopColor="#9d0b0f" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M 4 6 Q 72 20 140 6 Q 118 48 77 78 Q 72 82 67 78 Q 26 48 4 6 Z" fill="url(#scarf-bib-g)" />
+                      {/* Soft fabric fold highlights matching mascot.png */}
+                      <path d="M 18 14 Q 44 26 68 24 M 126 14 Q 100 25 76 24" stroke="#ff5d63" strokeWidth="2.4" strokeLinecap="round" opacity="0.38" fill="none" />
+                    </svg>
+
                     <div className="m3d-badge-l">
                       <span className="m3d-badge-l-layer depth" />
                       <span className="m3d-badge-l-layer mid" />
                       <span className="m3d-badge-l-layer front" />
                     </div>
+
                     <div className="m3d-scarf-knot">
                       <span className="m3d-knot-tail left" />
                       <span className="m3d-knot-tail right" />
@@ -556,74 +708,85 @@ export default function Mascot3DModal({ open, onClose }) {
                     </div>
                   </div>
 
-                  {/* Plump 3D Billboard Wings (Left & Right) */}
+                  {/* Sleek 3-Fingered Waving Left Wing (Hybrid SVG Shell + Hidden Billboard Core) */}
                   <div
-                    className={`m3d-wing-pivot left${isWaving ? ' is-waving' : ''}`}
+                    className={`m3d-wing-rig left${isWaving ? ' is-waving' : ''}`}
                     aria-hidden="true"
                     onAnimationEnd={() => setIsWaving(false)}
                   >
-                    {LEFT_WING_PUFFS.map((pf, idx) => (
+                    <LeftWingSvg className="back" idSuffix="b" />
+                    <LeftWingSvg className="mid" idSuffix="m" />
+                    {LEFT_WING_CORES.map((c, idx) => (
                       <div
-                        key={`lw-${idx}`}
-                        className="m3d-wing-puff-anchor"
-                        style={{ transform: `translate3d(${pf.x}px, ${pf.y}px, ${pf.z}px)` }}
+                        key={`lwc-${idx}`}
+                        className="m3d-wing-core-anchor"
+                        style={{ transform: `translate3d(${c.x}px, ${c.y}px, ${c.z}px)` }}
                       >
                         <span
-                          className="m3d-wing-puff"
+                          className="m3d-wing-core-puff"
                           style={{
-                            width: `${pf.w}px`,
-                            height: `${pf.h}px`,
-                            marginLeft: `${-pf.w / 2}px`,
-                            marginTop: `${-pf.h / 2}px`,
+                            width: `${c.w}px`,
+                            height: `${c.h}px`,
+                            marginLeft: `${-c.w / 2}px`,
+                            marginTop: `${-c.h / 2}px`,
                           }}
                         />
                       </div>
                     ))}
+                    <LeftWingSvg className="front" idSuffix="f" />
                   </div>
 
-                  <div className={`m3d-wing-pivot right${isWaving ? ' is-waving' : ''}`} aria-hidden="true">
-                    {RIGHT_WING_PUFFS.map((pf, idx) => (
+                  {/* Sleek 3-Fingered Extended Right Wing */}
+                  <div className={`m3d-wing-rig right${isWaving ? ' is-waving' : ''}`} aria-hidden="true">
+                    <RightWingSvg className="back" idSuffix="b" />
+                    <RightWingSvg className="mid" idSuffix="m" />
+                    {RIGHT_WING_CORES.map((c, idx) => (
                       <div
-                        key={`rw-${idx}`}
-                        className="m3d-wing-puff-anchor"
-                        style={{ transform: `translate3d(${pf.x}px, ${pf.y}px, ${pf.z}px)` }}
+                        key={`rwc-${idx}`}
+                        className="m3d-wing-core-anchor"
+                        style={{ transform: `translate3d(${c.x}px, ${c.y}px, ${c.z}px)` }}
                       >
                         <span
-                          className="m3d-wing-puff"
+                          className="m3d-wing-core-puff"
                           style={{
-                            width: `${pf.w}px`,
-                            height: `${pf.h}px`,
-                            marginLeft: `${-pf.w / 2}px`,
-                            marginTop: `${-pf.h / 2}px`,
+                            width: `${c.w}px`,
+                            height: `${c.h}px`,
+                            marginLeft: `${-c.w / 2}px`,
+                            marginTop: `${-c.h / 2}px`,
                           }}
                         />
                       </div>
                     ))}
+                    <RightWingSvg className="front" idSuffix="f" />
                   </div>
 
-                  {/* Seamless 360° Billboard Head + 3-Lobed Comb + Living Face */}
+                  {/* Wide Chubby Chick Head + Large Sculpted 3-Lobe Red Comb + Exact Face */}
                   <div className="m3d-head-group" aria-hidden="true">
                     <div className="m3d-head-sphere" />
 
-                    {/* 3-Lobed Red Comb built from seamless 3D billboard puffs */}
-                    <div className="m3d-comb">
-                      {COMB_PUFFS.map((pf, idx) => (
+                    {/* Large 3-Lobed Red Comb (Sculpted SVG Crown + Internal Billboard Spheres) */}
+                    <div className="m3d-comb-rig">
+                      <CombSvg className="back" idSuffix="b" />
+                      <CombSvg className="mid-b" idSuffix="mb" />
+                      {COMB_INTERNAL_CORES.map((c, idx) => (
                         <div
-                          key={`comb-${idx}`}
-                          className="m3d-comb-puff-anchor"
-                          style={{ transform: `translate3d(${pf.x}px, ${pf.y}px, ${pf.z}px)` }}
+                          key={`cc-${idx}`}
+                          className="m3d-comb-core-anchor"
+                          style={{ transform: `translate3d(${c.x}px, ${c.y}px, ${c.z}px)` }}
                         >
                           <span
-                            className="m3d-comb-puff"
+                            className="m3d-comb-core-puff"
                             style={{
-                              width: `${pf.w}px`,
-                              height: `${pf.h}px`,
-                              marginLeft: `${-pf.w / 2}px`,
-                              marginTop: `${-pf.h / 2}px`,
+                              width: `${c.w}px`,
+                              height: `${c.h}px`,
+                              marginLeft: `${-c.w / 2}px`,
+                              marginTop: `${-c.h / 2}px`,
                             }}
                           />
                         </div>
                       ))}
+                      <CombSvg className="mid-a" idSuffix="ma" />
+                      <CombSvg className="front" idSuffix="f" />
                     </div>
 
                     {/* Living Facial Features */}
@@ -650,46 +813,94 @@ export default function Mascot3DModal({ open, onClose }) {
                       <span className="m3d-cheek left" />
                       <span className="m3d-cheek right" />
 
-                      {/* Sculpted 3D Protruding Beak */}
+                      {/* Exact Winged Smiling Open Beak with Nostrils & Coral Tongue */}
                       <div className="m3d-beak-group">
-                        <div className="m3d-beak-lower-anchor">
-                          <span className="m3d-beak-lower-puff" />
-                        </div>
-                        <div className="m3d-beak-mouth">
-                          <span className="m3d-tongue" />
-                        </div>
-                        <div className="m3d-beak-upper-puff-anchor">
-                          <span className="m3d-beak-upper-puff" />
-                        </div>
-                        <div className="m3d-beak-tip-anchor">
-                          <span className="m3d-beak-tip-puff" />
-                        </div>
+                        <span className="m3d-beak-core-lower" />
+                        <span className="m3d-beak-core-upper" />
+                        <span className="m3d-beak-core-tip" />
+                        <svg className="m3d-beak-svg" viewBox="0 0 54 54">
+                          <defs>
+                            <linearGradient id="beak-upper-g" x1="30%" y1="0%" x2="70%" y2="100%">
+                              <stop offset="0%" stopColor="#ffe474" />
+                              <stop offset="48%" stopColor="#fdba07" />
+                              <stop offset="100%" stopColor="#e58300" />
+                            </linearGradient>
+                            <linearGradient id="beak-tongue-g" x1="35%" y1="10%" x2="65%" y2="100%">
+                              <stop offset="0%" stopColor="#ff958f" />
+                              <stop offset="55%" stopColor="#fc6e67" />
+                              <stop offset="100%" stopColor="#df4942" />
+                            </linearGradient>
+                          </defs>
+                          {/* Deep U-shaped open mouth rimmed in golden-orange */}
+                          <path
+                            d="M 11 22 C 12 39, 19 48, 27 48 C 35 48, 42 39, 43 22 Z"
+                            fill="#750901"
+                            stroke="#f39800"
+                            strokeWidth="4.4"
+                            strokeLinejoin="round"
+                          />
+                          {/* Plump pink-coral tongue inside mouth */}
+                          <path
+                            d="M 16 33 C 19 28, 35 28, 38 33 C 38 42, 33 46, 27 46 C 21 46, 16 42, 16 33 Z"
+                            fill="url(#beak-tongue-g)"
+                          />
+                          {/* Winged arched upper beak with upturned smiling corners */}
+                          <path
+                            d="M 4 24
+                               C 9 16, 17 7, 27 7
+                               C 37 7, 45 16, 50 24
+                               C 44 25, 38 20, 27 20
+                               C 16 20, 10 25, 4 24 Z"
+                            fill="url(#beak-upper-g)"
+                          />
+                          {/* Nostrils */}
+                          <circle cx="23.5" cy="13.5" r="1.1" fill="#c76800" opacity="0.7" />
+                          <circle cx="30.5" cy="13.5" r="1.1" fill="#c76800" opacity="0.7" />
+                        </svg>
                       </div>
                     </div>
                   </div>
 
-                  {/* Two Chubby 3-Toed Orange Feet (Billboard 3D spheres) */}
-                  {['left', 'right'].map((side) => (
-                    <div key={side} className={`m3d-foot-anchor ${side}`} aria-hidden="true">
-                      {FOOT_PUFFS.map((pf, idx) => (
-                        <div
-                          key={`${side}-${idx}`}
-                          className="m3d-foot-puff-anchor"
-                          style={{ transform: `translate3d(${pf.x}px, ${pf.y}px, ${pf.z}px)` }}
-                        >
-                          <span
-                            className="m3d-foot-puff"
-                            style={{
-                              width: `${pf.w}px`,
-                              height: `${pf.h}px`,
-                              marginLeft: `${-pf.w / 2}px`,
-                              marginTop: `${-pf.h / 2}px`,
-                            }}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  ))}
+                  {/* Wide A-Stance Angled Legs & Splayed 3-Toed Orange Feet */}
+                  <div className="m3d-foot-rig left" aria-hidden="true">
+                    {LEFT_FOOT_PUFFS.map((pf, idx) => (
+                      <div
+                        key={`lf-${idx}`}
+                        className="m3d-foot-puff-anchor"
+                        style={{ transform: `translate3d(${pf.x}px, ${pf.y}px, ${pf.z}px)` }}
+                      >
+                        <span
+                          className="m3d-foot-puff"
+                          style={{
+                            width: `${pf.w}px`,
+                            height: `${pf.h}px`,
+                            marginLeft: `${-pf.w / 2}px`,
+                            marginTop: `${-pf.h / 2}px`,
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="m3d-foot-rig right" aria-hidden="true">
+                    {RIGHT_FOOT_PUFFS.map((pf, idx) => (
+                      <div
+                        key={`rf-${idx}`}
+                        className="m3d-foot-puff-anchor"
+                        style={{ transform: `translate3d(${pf.x}px, ${pf.y}px, ${pf.z}px)` }}
+                      >
+                        <span
+                          className="m3d-foot-puff"
+                          style={{
+                            width: `${pf.w}px`,
+                            height: `${pf.h}px`,
+                            marginLeft: `${-pf.w / 2}px`,
+                            marginTop: `${-pf.h / 2}px`,
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
@@ -768,11 +979,11 @@ export default function Mascot3DModal({ open, onClose }) {
             </div>
 
             <div>
-              <h3 className="m3d-section-title">Cấu trúc & chuyển động 3D</h3>
+              <h3 className="m3d-section-title">Thiết kế chuẩn bản gốc</h3>
               <ul className="m3d-notes">
-                <li>Khối cầu hướng camera (billboard 3D) cho đầu, thân, mào, cánh và chân — liền khối hoàn toàn ở mọi góc kể cả góc ngang 90°.</li>
-                <li>Quán tính xoay 60fps, ánh sáng động trượt theo góc nhìn, mắt & đầu liếc theo con trỏ chuột.</li>
-                <li>Khăn đỏ 12 đoạn cong ôm cổ, chữ <strong>L</strong> nổi 3D và ba lô đỏ 6 mặt kín khối có khóa <code>#EEE7E5</code>.</li>
+                <li>Tỷ lệ đầu–thân bầu tròn liền khối, mắt chữ D tròng trắng lưỡi liềm, mỏ cánh chim có lỗ mũi & lưỡi san hô.</li>
+                <li>Cánh 3 ngón lông mượt kết hợp lõi cầu 3D bên trong giúp xoay góc ngang 90° vẫn tròn đầy.</li>
+                <li>Ba lô đỏ đeo lệch vai trái kèm quai vòng qua vai và khóa cài <code>#EEE7E5</code> đúng như ảnh gốc.</li>
               </ul>
             </div>
           </aside>

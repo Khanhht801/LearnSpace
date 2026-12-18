@@ -2,29 +2,50 @@ import { useEffect, useRef, useState } from 'react';
 import { Box, Eye, Hand, RotateCw, Sparkles, X } from 'lucide-react';
 import './mascot-3d-modal.css';
 
-// Dense ellipsoid Z-slice generator for velvety-smooth 3D CSS volume
-function buildEllipsoidSlices(count, maxDepth) {
-  const slices = [];
-  for (let i = 0; i < count; i += 1) {
-    const t = count === 1 ? 0 : (i / (count - 1)) * 2 - 1;
-    const z = Math.round(t * maxDepth * 10) / 10;
-    const scale = Math.round(Math.sqrt(Math.max(0.22, 1 - t * t * 0.9)) * 1000) / 1000;
-    slices.push({ z, scale });
-  }
-  return slices;
-}
+// Seamless 360° billboard puff clusters: zero slice stepping at any angle (including 90° side profile)
+const COMB_PUFFS = [
+  // Front-left lobe
+  { x: -36, y: 18, z: 4, w: 34, h: 30 },
+  { x: -24, y: 12, z: 8, w: 42, h: 36 },
+  // Center tallest lobe
+  { x: -14, y: 6, z: 6, w: 44, h: 40 },
+  { x: -6, y: -4, z: 4, w: 54, h: 48 },
+  // Back-right lobe
+  { x: 18, y: 6, z: -6, w: 38, h: 42 },
+  { x: 22, y: 16, z: -10, w: 30, h: 34 },
+];
 
-const HEAD_SLICES = buildEllipsoidSlices(21, 56);
-const BODY_SLICES = buildEllipsoidSlices(21, 48);
-const COMB_SLICES = buildEllipsoidSlices(9, 12);
-const SCARF_RING_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
-const WING_DEPTHS = [-5, -2.5, 0, 2.5, 5];
-const TOE_DEPTHS = [-4, -1.5, 1.5, 4];
+const LEFT_WING_PUFFS = [
+  { x: -4, y: -4, z: 0, w: 34, h: 32 },
+  { x: -20, y: -18, z: 4, w: 34, h: 30 },
+  { x: -34, y: -38, z: 6, w: 26, h: 24 },
+  { x: -42, y: -24, z: 6, w: 26, h: 24 },
+  { x: -38, y: -10, z: 4, w: 24, h: 22 },
+];
+
+const RIGHT_WING_PUFFS = [
+  { x: 4, y: -2, z: 0, w: 34, h: 32 },
+  { x: 22, y: -6, z: 4, w: 34, h: 30 },
+  { x: 38, y: -18, z: 6, w: 25, h: 23 },
+  { x: 44, y: -5, z: 6, w: 26, h: 23 },
+  { x: 38, y: 8, z: 4, w: 24, h: 22 },
+];
+
+const FOOT_PUFFS = [
+  { x: 0, y: -6, z: 2, w: 22, h: 24 },
+  { x: 0, y: 8, z: 6, w: 26, h: 22 },
+  { x: -14, y: 12, z: 16, w: 20, h: 19 },
+  { x: 0, y: 12, z: 22, w: 22, h: 20 },
+  { x: 14, y: 12, z: 16, w: 20, h: 19 },
+];
+
+const SCARF_RING_ANGLES = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
 
 const QUICK_VIEWS = [
   { id: 'front', label: 'Chính diện', rotX: -6, rotY: 0 },
   { id: 'hero', label: 'Góc 3/4', rotX: -8, rotY: -22 },
-  { id: 'back', label: 'Mặt sau & Ba lô', rotX: -6, rotY: 162 },
+  { id: 'side', label: 'Góc ngang 90°', rotX: -6, rotY: 90 },
+  { id: 'back', label: 'Mặt sau & Ba lô', rotX: -6, rotY: 180 },
   { id: 'top', label: 'Góc trên', rotX: -28, rotY: -16 },
 ];
 
@@ -41,7 +62,7 @@ const PALETTE_SWATCHES = [
 
 const GREETINGS = [
   'Chào bạn! Cùng khám phá LearnSpace nhé!',
-  'Xoay mình 360° để xem chiếc ba lô đỏ phía sau nha!',
+  'Xoay mình 360° kể cả góc ngang 90° cũng mượt lắm đó!',
   'Hôm nay bạn muốn học chủ đề nào nào?',
   'Cảm ơn đã vuốt ve mình, học cùng nhau vui lắm!',
 ];
@@ -82,7 +103,6 @@ export default function Mascot3DModal({ open, onClose }) {
   const happyTimerRef = useRef(null);
   const autoRotateRef = useRef(false);
 
-  // Physics state kept in ref for 60fps zero-re-render motion
   const physRef = useRef({
     rx: -8,
     ry: -22,
@@ -110,7 +130,6 @@ export default function Mascot3DModal({ open, onClose }) {
     autoRotateRef.current = autoRotate;
   }, [autoRotate]);
 
-  // Close on Escape + lock body scroll while open
   useEffect(() => {
     if (!open) return undefined;
     const prevOverflow = document.body.style.overflow;
@@ -127,7 +146,6 @@ export default function Mascot3DModal({ open, onClose }) {
     };
   }, [open, onClose]);
 
-  // Natural randomized eye blinking (with occasional double-blink)
   useEffect(() => {
     if (!open) return undefined;
     let blinkTimer = 0;
@@ -163,7 +181,6 @@ export default function Mascot3DModal({ open, onClose }) {
     };
   }, [open]);
 
-  // Unified 60fps physics loop: momentum, spring camera presets, eye/head tracking, dynamic lighting
   useEffect(() => {
     if (!open) return undefined;
     let rafId = 0;
@@ -193,7 +210,6 @@ export default function Mascot3DModal({ open, onClose }) {
             p.targetRy = null;
           }
         } else {
-          // Smooth angular momentum / inertia
           p.ry += p.velY * dt * 60;
           p.rx = Math.max(-42, Math.min(34, p.rx + p.velX * dt * 60));
           const damping = Math.pow(0.91, dt * 60);
@@ -204,7 +220,6 @@ export default function Mascot3DModal({ open, onClose }) {
         }
       }
 
-      // Smooth spring zoom & organic cursor head/eye tracking
       const trackEase = Math.min(1, dt * 10);
       p.zoom += (p.targetZoom - p.zoom) * Math.min(1, dt * 12);
       p.headRx += (p.targetHeadRx - p.headRx) * trackEase;
@@ -212,7 +227,6 @@ export default function Mascot3DModal({ open, onClose }) {
       p.eyeX += (p.targetEyeX - p.eyeX) * Math.min(1, dt * 14);
       p.eyeY += (p.targetEyeY - p.eyeY) * Math.min(1, dt * 14);
 
-      // Compute dynamic studio specular light position based on orbit angle
       const yawRad = (p.ry * Math.PI) / 180;
       const pitchRad = (p.rx * Math.PI) / 180;
       const lightX = Math.round(44 - Math.sin(yawRad) * 18);
@@ -334,11 +348,10 @@ export default function Mascot3DModal({ open, onClose }) {
       return;
     }
 
-    // Subtle organic eye & head tracking when hovering over viewport
     const rect = viewportRef.current?.getBoundingClientRect();
     if (!rect || rect.width === 0 || rect.height === 0) return;
-    const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2; // -1..1
-    const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2; // -1..1
+    const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+    const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
     p.targetHeadRy = Math.max(-11, Math.min(11, nx * 11));
     p.targetHeadRx = Math.max(-7, Math.min(7, -ny * 7));
     p.targetEyeX = Math.max(-3.6, Math.min(3.6, nx * 3.6));
@@ -499,10 +512,11 @@ export default function Mascot3DModal({ open, onClose }) {
                     <span />
                   </div>
 
-                  {/* Sculpted 3D Red Backpack */}
+                  {/* Watertight Sculpted 3D Red Backpack */}
                   <div className="m3d-backpack" aria-hidden="true">
                     <div className="m3d-bp-handle" />
                     <div className="m3d-bp-face m3d-bp-front" />
+                    <div className="m3d-bp-mid" />
                     <div className="m3d-bp-face m3d-bp-back" />
                     <div className="m3d-bp-face m3d-bp-left" />
                     <div className="m3d-bp-face m3d-bp-right" />
@@ -512,30 +526,20 @@ export default function Mascot3DModal({ open, onClose }) {
                     <div className="m3d-bp-keeper" />
                     <div className="m3d-bp-buckle" />
                   </div>
-                  <div className="m3d-bp-strap" aria-hidden="true" />
 
-                  {/* Smooth Volumetric Lower Body */}
+                  {/* Seamless 360° Billboard Lower Body */}
                   <div className="m3d-body-group" aria-hidden="true">
-                    <div className="m3d-body-meridian" />
-                    <div className="m3d-body-meridian m-diag-a" />
-                    <div className="m3d-body-meridian m-diag-b" />
-                    {BODY_SLICES.map((slice, index) => (
-                      <div
-                        key={`body-${index}`}
-                        className="m3d-slice"
-                        style={{ transform: `translateZ(${slice.z}px) scale(${slice.scale})` }}
-                      />
-                    ))}
+                    <div className="m3d-body-sphere" />
                     <div className="m3d-belly" />
                   </div>
 
-                  {/* Curved 8-Segment Red Scarf + 3D "L" Badge + Swaying Back Knot */}
+                  {/* Curved 12-Segment Red Scarf + 3D "L" Badge + Swaying Back Knot */}
                   <div className="m3d-scarf-group" aria-hidden="true">
                     {SCARF_RING_ANGLES.map((deg) => (
                       <div
                         key={`ring-${deg}`}
                         className="m3d-scarf-ring-seg"
-                        style={{ transform: `rotateY(${deg}deg) translateZ(51px)` }}
+                        style={{ transform: `rotateY(${deg}deg) translateZ(54px)` }}
                       />
                     ))}
                     <div className="m3d-scarf-bib depth-back" />
@@ -552,54 +556,72 @@ export default function Mascot3DModal({ open, onClose }) {
                     </div>
                   </div>
 
-                  {/* Left Waving Wing & Right Extended Wing */}
+                  {/* Plump 3D Billboard Wings (Left & Right) */}
                   <div
-                    className={`m3d-wing m3d-wing-left${isWaving ? ' is-waving' : ''}`}
+                    className={`m3d-wing-pivot left${isWaving ? ' is-waving' : ''}`}
                     aria-hidden="true"
                     onAnimationEnd={() => setIsWaving(false)}
                   >
-                    {WING_DEPTHS.map((z) => (
-                      <div key={`wl-${z}`} className="m3d-wing-layer" style={{ transform: `translateZ(${z}px)` }}>
-                        <span className="m3d-feather f1" />
-                        <span className="m3d-feather f2" />
-                        <span className="m3d-feather f3" />
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className={`m3d-wing m3d-wing-right${isWaving ? ' is-waving' : ''}`} aria-hidden="true">
-                    {WING_DEPTHS.map((z) => (
-                      <div key={`wr-${z}`} className="m3d-wing-layer" style={{ transform: `translateZ(${z}px)` }}>
-                        <span className="m3d-feather f1" />
-                        <span className="m3d-feather f2" />
-                        <span className="m3d-feather f3" />
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Smooth Volumetric Head + 3-Lobed Red Comb + Living Face */}
-                  <div className="m3d-head-group" aria-hidden="true">
-                    <div className="m3d-head-meridian" />
-                    <div className="m3d-head-meridian m-diag-a" />
-                    <div className="m3d-head-meridian m-diag-b" />
-                    {HEAD_SLICES.map((slice, index) => (
+                    {LEFT_WING_PUFFS.map((pf, idx) => (
                       <div
-                        key={`head-${index}`}
-                        className="m3d-head-slice"
-                        style={{ transform: `translateZ(${slice.z}px) scale(${slice.scale})` }}
-                      />
+                        key={`lw-${idx}`}
+                        className="m3d-wing-puff-anchor"
+                        style={{ transform: `translate3d(${pf.x}px, ${pf.y}px, ${pf.z}px)` }}
+                      >
+                        <span
+                          className="m3d-wing-puff"
+                          style={{
+                            width: `${pf.w}px`,
+                            height: `${pf.h}px`,
+                            marginLeft: `${-pf.w / 2}px`,
+                            marginTop: `${-pf.h / 2}px`,
+                          }}
+                        />
+                      </div>
                     ))}
+                  </div>
 
-                    {/* 3-Lobed Red Comb */}
+                  <div className={`m3d-wing-pivot right${isWaving ? ' is-waving' : ''}`} aria-hidden="true">
+                    {RIGHT_WING_PUFFS.map((pf, idx) => (
+                      <div
+                        key={`rw-${idx}`}
+                        className="m3d-wing-puff-anchor"
+                        style={{ transform: `translate3d(${pf.x}px, ${pf.y}px, ${pf.z}px)` }}
+                      >
+                        <span
+                          className="m3d-wing-puff"
+                          style={{
+                            width: `${pf.w}px`,
+                            height: `${pf.h}px`,
+                            marginLeft: `${-pf.w / 2}px`,
+                            marginTop: `${-pf.h / 2}px`,
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Seamless 360° Billboard Head + 3-Lobed Comb + Living Face */}
+                  <div className="m3d-head-group" aria-hidden="true">
+                    <div className="m3d-head-sphere" />
+
+                    {/* 3-Lobed Red Comb built from seamless 3D billboard puffs */}
                     <div className="m3d-comb">
-                      {['lobe-1', 'lobe-2', 'lobe-3'].map((lobeClass) => (
-                        <div key={lobeClass} className={`m3d-comb-lobe ${lobeClass}`}>
-                          {COMB_SLICES.map((slice, idx) => (
-                            <span
-                              key={`${lobeClass}-${idx}`}
-                              style={{ transform: `translateZ(${slice.z}px) scale(${slice.scale})` }}
-                            />
-                          ))}
+                      {COMB_PUFFS.map((pf, idx) => (
+                        <div
+                          key={`comb-${idx}`}
+                          className="m3d-comb-puff-anchor"
+                          style={{ transform: `translate3d(${pf.x}px, ${pf.y}px, ${pf.z}px)` }}
+                        >
+                          <span
+                            className="m3d-comb-puff"
+                            style={{
+                              width: `${pf.w}px`,
+                              height: `${pf.h}px`,
+                              marginLeft: `${-pf.w / 2}px`,
+                              marginTop: `${-pf.h / 2}px`,
+                            }}
+                          />
                         </div>
                       ))}
                     </div>
@@ -628,26 +650,42 @@ export default function Mascot3DModal({ open, onClose }) {
                       <span className="m3d-cheek left" />
                       <span className="m3d-cheek right" />
 
+                      {/* Sculpted 3D Protruding Beak */}
                       <div className="m3d-beak-group">
+                        <div className="m3d-beak-lower-anchor">
+                          <span className="m3d-beak-lower-puff" />
+                        </div>
                         <div className="m3d-beak-mouth">
                           <span className="m3d-tongue" />
                         </div>
-                        <div className="m3d-beak-top" />
-                        <div className="m3d-beak-tip" />
+                        <div className="m3d-beak-upper-puff-anchor">
+                          <span className="m3d-beak-upper-puff" />
+                        </div>
+                        <div className="m3d-beak-tip-anchor">
+                          <span className="m3d-beak-tip-puff" />
+                        </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Two 3-Toed Orange Feet */}
+                  {/* Two Chubby 3-Toed Orange Feet (Billboard 3D spheres) */}
                   {['left', 'right'].map((side) => (
-                    <div key={side} className={`m3d-foot ${side}`} aria-hidden="true">
-                      <span className="m3d-leg l-back" />
-                      <span className="m3d-leg l-front" />
-                      {TOE_DEPTHS.map((z) => (
-                        <div key={`${side}-${z}`} className="m3d-toes" style={{ transform: `translateZ(${z}px)` }}>
-                          <span className="m3d-toe t1" />
-                          <span className="m3d-toe t2" />
-                          <span className="m3d-toe t3" />
+                    <div key={side} className={`m3d-foot-anchor ${side}`} aria-hidden="true">
+                      {FOOT_PUFFS.map((pf, idx) => (
+                        <div
+                          key={`${side}-${idx}`}
+                          className="m3d-foot-puff-anchor"
+                          style={{ transform: `translate3d(${pf.x}px, ${pf.y}px, ${pf.z}px)` }}
+                        >
+                          <span
+                            className="m3d-foot-puff"
+                            style={{
+                              width: `${pf.w}px`,
+                              height: `${pf.h}px`,
+                              marginLeft: `${-pf.w / 2}px`,
+                              marginTop: `${-pf.h / 2}px`,
+                            }}
+                          />
                         </div>
                       ))}
                     </div>
@@ -732,9 +770,9 @@ export default function Mascot3DModal({ open, onClose }) {
             <div>
               <h3 className="m3d-section-title">Cấu trúc & chuyển động 3D</h3>
               <ul className="m3d-notes">
-                <li>Khối đầu, thân 21 lớp kèm khung kinh tuyến <code>rotateY</code> mượt 360° và ánh sáng trượt theo góc xoay.</li>
-                <li>Quán tính xoay 60fps, mắt & đầu liếc theo con trỏ chuột, chớp mắt ngẫu nhiên và thở nhịp nhàng.</li>
-                <li>Khăn đỏ 8 đoạn cong ôm cổ, chữ <strong>L</strong> nổi 3D và ba lô đỏ có khóa cài <code>#EEE7E5</code>.</li>
+                <li>Khối cầu hướng camera (billboard 3D) cho đầu, thân, mào, cánh và chân — liền khối hoàn toàn ở mọi góc kể cả góc ngang 90°.</li>
+                <li>Quán tính xoay 60fps, ánh sáng động trượt theo góc nhìn, mắt & đầu liếc theo con trỏ chuột.</li>
+                <li>Khăn đỏ 12 đoạn cong ôm cổ, chữ <strong>L</strong> nổi 3D và ba lô đỏ 6 mặt kín khối có khóa <code>#EEE7E5</code>.</li>
               </ul>
             </div>
           </aside>

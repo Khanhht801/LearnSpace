@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Introduction from '../components/Introduction.jsx';
 import Journey from '../components/Journey.jsx';
@@ -8,8 +9,11 @@ import ContributionSection from '../components/ContributionSection.jsx';
 import SavedSection from '../components/SavedSection.jsx';
 import FeedbackSection from '../components/FeedbackSection.jsx';
 import Footer from '../components/Footer.jsx';
+import Mascot3DModal from '../components/Mascot3DModal.jsx';
 
 export default function Home({ favoriteIds, onToggleFavorite, savedLoading, savedReady }) {
+  const [mascotModalOpen, setMascotModalOpen] = useState(false);
+
   return (
     <>
     <section className="welcome-page" id="hero" aria-labelledby="hero-title">
@@ -38,10 +42,19 @@ export default function Home({ favoriteIds, onToggleFavorite, savedLoading, save
           <div className="sheet-lines" aria-hidden="true"><span /><span /></div>
         </div>
         <div className="mascot-platform" aria-hidden="true" />
-        <img className="hero-mascot" src="/mascot.png" alt="Linh vật LearnSpace: chú gà vàng đeo khăn đỏ và ba lô, vẫy cánh chào bạn" width="1024" height="1024" fetchPriority="high" />
+        <button
+          type="button"
+          className="hero-mascot-trigger"
+          aria-label="Mở mô hình 3D tương tác của linh vật gà LearnSpace"
+          onClick={() => setMascotModalOpen(true)}
+        >
+          <img className="hero-mascot" src="/mascot.png" alt="Linh vật LearnSpace: chú gà vàng đeo khăn đỏ và ba lô, vẫy cánh chào bạn" width="1024" height="1024" fetchPriority="high" />
+          <span className="hero-mascot-3d-pill" aria-hidden="true">✦ Xem 3D</span>
+        </button>
         <div className="floating-bookmark"><span><HeroIcon name="book" /></span><div>Tri thức hay, cùng sẻ chia.<small>Cùng LearnSpace khám phá</small></div></div>
       </div>
     </section>
+    <Mascot3DModal open={mascotModalOpen} onClose={() => setMascotModalOpen(false)} />
     <Introduction />
     <Journey />
     <Topics />

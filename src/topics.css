@@ -42,8 +42,10 @@
 .topic-suggest-layout { display: flex; justify-content: space-between; align-items: center; gap: 32px; }
 .topic-suggest-layout h2 { margin-bottom: 12px; font-size: var(--text-h2); }
 .topic-suggest-layout p:last-child { margin-bottom: 0; color: var(--muted); font-size: var(--text-body); }
-.topic-outline-link { display: inline-flex; justify-content: center; align-items: center; flex-shrink: 0; gap: 28px; min-height: 48px; padding: 12px 22px; border: 1px solid var(--primary); border-radius: 12px; color: var(--primary-dark); font-weight: 700; text-decoration: none; }
-.topic-outline-link:hover { background: #fff2f2; }
+.topic-outline-link { display: inline-flex; justify-content: center; align-items: center; flex-shrink: 0; gap: 28px; min-height: 48px; padding: 12px 22px; border: 1px solid var(--primary); border-radius: 12px; color: var(--primary-dark); font-weight: 700; text-decoration: none; transition: background .2s var(--ease-out), box-shadow .2s var(--ease-out), transform .16s var(--ease-out); }
+.topic-outline-link:hover { background: #fff2f2; box-shadow: 0 8px 20px rgba(157, 11, 15, .08); }
+.topic-outline-link > span { transition: transform .22s var(--ease-out); }
+.topic-outline-link:hover > span { transform: translateX(4px); }
 .topic-detail-page .topics-page-intro { padding-bottom: 56px; }
 .topic-detail-hero { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 48px; }
 .topic-detail-hero h1 { font-size: var(--text-h1); }

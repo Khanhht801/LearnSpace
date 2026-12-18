@@ -88,7 +88,8 @@
 .contribute-icon svg { width: 25px; height: 25px; }
 .contribute-journey-list, .contribute-benefits-list { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 16px; }
 .contribute-journey-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.contribute-journey-list li, .contribute-benefits-list li { min-width: 0; border: 1px solid var(--border); border-radius: 16px; background: #fff; box-shadow: 0 4px 14px #65080b0a; }
+.contribute-journey-list li, .contribute-benefits-list li { min-width: 0; border: 1px solid var(--border); border-radius: 16px; background: #fff; box-shadow: 0 4px 14px #65080b0a; transition: transform .24s var(--ease-out), box-shadow .24s var(--ease-out), border-color .22s var(--ease-out); }
+.contribute-journey-list li:hover, .contribute-benefits-list li:hover { transform: translateY(-4px); border-color: #ebb5b8; box-shadow: var(--shadow-card-hover); }
 .contribute-journey-list li { display: flex; gap: 14px; padding: 20px; }
 .contribute-journey-list li::before { display: none; }
 .contribute-step-label { display: inline-block; padding: 3px 10px; border-radius: 20px; background: #ffe3e5; color: var(--primary-dark); font-size: var(--text-small); font-weight: 700; }

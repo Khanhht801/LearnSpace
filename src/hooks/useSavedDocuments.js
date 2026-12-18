@@ -10,10 +10,25 @@ export function useSavedDocuments() {
   const navigate = useNavigate();
   const location = useLocation();
   const [state, setState] = useState({ userId: null, ids: [], loading: false, ready: false, error: '' });
+  const [notice, setNotice] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const currentUser = useRef(userId);
   const pending = useRef(new Set());
+  const noticeTimer = useRef(null);
   useLayoutEffect(() => { currentUser.current = userId; }, [userId]);
+
+  useEffect(() => () => clearTimeout(noticeTimer.current), []);
+
+  function showNotice(action) {
+    clearTimeout(noticeTimer.current);
+    setNotice({ action, key: Date.now() });
+    noticeTimer.current = setTimeout(() => setNotice(null), 3800);
+  }
+
+  function dismissNotice() {
+    clearTimeout(noticeTimer.current);
+    setNotice(null);
+  }
 
   useEffect(() => {
     if (!userId) return;
@@ -49,7 +64,10 @@ export function useSavedDocuments() {
         : supabase.from('saved_documents').upsert({ user_id: userId, document_id: id }, { onConflict: 'user_id,document_id', ignoreDuplicates: true });
       const { error } = await query;
       if (error) throw error;
-      if (currentUser.current === userId) setState((previous) => previous.userId === userId ? { ...previous, ids: saved ? previous.ids.filter((item) => item !== id) : [...previous.ids, id] } : previous);
+      if (currentUser.current === userId) {
+        setState((previous) => previous.userId === userId ? { ...previous, ids: saved ? previous.ids.filter((item) => item !== id) : [...previous.ids, id] } : previous);
+        showNotice(saved ? 'removed' : 'saved');
+      }
     } catch {
       if (currentUser.current === userId) setState((previous) => previous.userId === userId ? { ...previous, error: 'Không thể cập nhật danh sách đã lưu. Vui lòng thử lại.' } : previous);
     } finally { pending.current.delete(id); }
@@ -60,6 +78,8 @@ export function useSavedDocuments() {
     loading: authLoading || (Boolean(userId) && (state.userId !== userId || state.loading)),
     error: state.userId === userId ? state.error : '',
     ready: !userId || (state.userId === userId && state.ready),
+    notice: userId ? notice : null,
+    dismissNotice,
     retry: () => setAttempt((value) => value + 1),
     toggle,
   };

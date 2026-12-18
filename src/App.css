@@ -1159,3 +1159,226 @@ body:has(.contribution-dialog[open]) { overflow: hidden; }
 
 /* Shared action size across About sections. */
 .about-how-steps a, .about-team-feedback { font-size: var(--text-action); }
+
+/* Phase 1 polish: tactile cards, subtle cover zoom, ambient decorations and save toast. */
+.introduction-benefit,
+.journey-card,
+.library-card,
+.shared-card,
+.contribution-step-list > li,
+.about-how-steps li,
+.saved-section .saved-preview > li {
+  transition: transform .24s var(--ease-out), box-shadow .24s var(--ease-out), border-color .22s var(--ease-out), background-color .22s var(--ease-out);
+}
+.topic-card {
+  transition: transform .24s var(--ease-out), border-color .22s var(--ease-out), box-shadow .24s var(--ease-out);
+}
+.introduction-benefit:hover,
+.journey-card:hover,
+.library-card:hover,
+.topic-card:hover,
+.shared-card:hover,
+.contribution-step-list > li:hover,
+.about-how-steps li:hover,
+.saved-section .saved-preview > li:hover {
+  transform: translateY(-4px);
+  border-color: #ebb5b8;
+  box-shadow: var(--shadow-card-hover);
+}
+.topic-card:hover {
+  border-color: var(--primary);
+}
+.introduction-icon,
+.journey-icon,
+.journey-number,
+.journey-arrow,
+.about-how-icon {
+  transition: transform .26s var(--ease-spring), background .22s var(--ease-out), color .22s var(--ease-out);
+}
+.introduction-benefit:hover .introduction-icon,
+.about-how-steps li:hover .about-how-icon {
+  transform: translateY(-2px) scale(1.06);
+}
+.journey-card:hover .journey-icon {
+  transform: scale(1.06);
+}
+.journey-card:hover .journey-number {
+  transform: translateY(-3px);
+  background: var(--brand-gradient);
+  color: white;
+}
+.journey-card:hover .journey-arrow {
+  transform: translateX(4px);
+  background: var(--primary);
+  color: white;
+}
+@media (max-width: 800px) {
+  .journey-card:hover .journey-arrow {
+    transform: rotate(90deg) translateX(4px);
+  }
+}
+
+.library-card-cover img,
+.topic-card-cover img {
+  transition: transform .42s var(--ease-out);
+}
+.library-card:hover .library-card-cover:not(.library-card-cover--placeholder) img,
+.topic-card:hover .topic-card-cover img {
+  transform: scale(1.045);
+}
+
+.hero-cta,
+.hero-about,
+.hero-topics a,
+.saved-suggestions a,
+.contribution-actions button,
+.contribution-actions .button-link {
+  transition: background .2s var(--ease-out), border-color .2s var(--ease-out), color .2s var(--ease-out), box-shadow .22s var(--ease-out), transform .2s var(--ease-out);
+}
+.hero-cta:hover,
+.contribution-actions button:hover,
+.contribution-actions .button-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(101, 8, 11, .22);
+}
+.hero-topics a:hover,
+.saved-suggestions a:hover {
+  transform: translateY(-2px);
+}
+
+.hero-cta > span,
+.topics-all > span,
+.topic-card-action > span,
+.library-card-actions > a > span,
+.saved-explore > span,
+.shared-view-all > span,
+.about-how-steps a > span,
+.about-secondary-link > span {
+  display: inline-block;
+  transition: transform .22s var(--ease-out);
+}
+.hero-cta:hover > span,
+.topics-all:hover > span,
+.topic-card:hover .topic-card-action > span,
+.library-card-actions > a:hover > span,
+.saved-explore:hover > span,
+.shared-view-all:hover > span,
+.about-how-steps a:hover > span,
+.about-secondary-link:hover > span {
+  transform: translateX(4px);
+}
+
+.sheet-front,
+.sheet-back,
+.hero-mascot {
+  transition: transform .4s var(--ease-out), filter .35s var(--ease-out);
+}
+.hero-visual:hover .sheet-front {
+  transform: rotate(-5.5deg) translateY(-4px);
+}
+.hero-visual:hover .sheet-back {
+  transform: rotate(16deg) translate(4px, -4px);
+}
+.hero-visual:hover .hero-mascot {
+  transform: translateY(-5px) rotate(-1deg);
+  filter: drop-shadow(0 20px 18px rgba(101, 8, 11, .32));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .resource-note { animation: float-gentle 5.2s ease-in-out infinite; }
+  .floating-bookmark { animation: float-gentle-alt 5.8s ease-in-out .6s infinite; }
+  .about-visual-caption { animation: float-gentle 5.4s ease-in-out .3s infinite; }
+  .visual-spark,
+  .journey-spark,
+  .saved-spark,
+  .contribution-spark,
+  .about-visual-spark,
+  .about-story-spark,
+  .message-spark {
+    animation: twinkle-spark 3.6s ease-in-out infinite;
+  }
+  .spark-two,
+  .journey-spark-right,
+  .saved-spark-right,
+  .contribution-spark-two {
+    animation-delay: 1.5s;
+  }
+  .library-card-actions button[aria-pressed='true'] svg,
+  .document-actions button[aria-pressed='true'] svg {
+    animation: bookmark-pop .36s var(--ease-spring);
+  }
+}
+
+/* Save feedback toast */
+.save-toast {
+  position: fixed;
+  z-index: 40;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(400px, calc(100vw - 32px));
+  padding: 12px 14px 12px 16px;
+  border: 1px solid #f0c9cc;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .96);
+  backdrop-filter: blur(10px);
+  color: #252525;
+  box-shadow: 0 16px 40px rgba(58, 22, 18, .16);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .save-toast { animation: toast-in .28s var(--ease-spring); }
+}
+.save-toast-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #fff0f1;
+  color: var(--primary);
+}
+.save-toast-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
+  font-size: var(--text-small);
+}
+.save-toast-body strong {
+  color: #252525;
+  font-weight: 700;
+}
+.save-toast-link {
+  color: var(--primary-dark);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.save-toast-close {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  margin-left: auto;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+}
+.save-toast-close:hover {
+  background: #fff2f2;
+  color: var(--primary-dark);
+  box-shadow: none;
+}
+@media (max-width: 600px) {
+  .save-toast {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    max-width: none;
+  }
+}

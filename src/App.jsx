@@ -3,6 +3,7 @@ import { Navigate, Outlet, Route, Routes, useLocation, useMatch } from 'react-ro
 import { LibraryBoundary, LibraryProvider } from './hooks/LibraryProvider.jsx';
 import './App.css';
 import Header from './components/Header.jsx';
+import SaveToast from './components/SaveToast.jsx';
 import ScrollToLocation from './components/ScrollToLocation.jsx';
 import Home from './pages/Home.jsx';
 import { useAuth } from './hooks/useAuth.js';
@@ -75,6 +76,7 @@ export default function App() {
       <ScrollToLocation />
       {!isAuthPage && !isLoginPage && !isRegisterPage && <Header />}
       {saved.error && <div className="storage-notice" role="alert">{saved.error} <button type="button" onClick={saved.retry}>Thử lại</button></div>}
+      <SaveToast notice={saved.notice} onDismiss={saved.dismissNotice} />
 
       <main className="main-content" id="main-content">
         <LibraryProvider>

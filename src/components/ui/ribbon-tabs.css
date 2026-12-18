@@ -15,6 +15,9 @@
 .ribbon-tab-title { flex: 1; font-size: var(--text-action); line-height: 1.45; font-weight: 700; }
 .ribbon-tab-panel { min-height: 480px; padding: 32px; border: 1px solid var(--border); border-radius: 24px; background: linear-gradient(135deg, #fff, #fff6f7); }
 .ribbon-tab-panel[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .ribbon-tab-panel:not([hidden]) { animation: content-arrive .28s var(--ease-out); }
+}
 .ribbon-panel-label { margin-bottom: 12px; color: var(--primary-dark); font-size: var(--text-small); font-weight: 800; letter-spacing: .03em; }
 .ribbon-tab-panel h3 { margin: 0 0 20px; font-size: var(--text-h3); }
 .ribbon-panel-answer { color: var(--muted); line-height: 1.75; }

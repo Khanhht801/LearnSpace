@@ -2,23 +2,24 @@ import { useEffect, useRef, useState } from 'react';
 import { Box, Eye, Hand, RotateCw, Sparkles, X } from 'lucide-react';
 import './mascot-3d-modal.css';
 
-// Volumetric Z-slice helper: generates concentric ellipsoid slices for true 3D depth in CSS
+// Dense ellipsoid Z-slice generator for velvety-smooth 3D CSS volume
 function buildEllipsoidSlices(count, maxDepth) {
   const slices = [];
   for (let i = 0; i < count; i += 1) {
-    const t = count === 1 ? 0 : (i / (count - 1)) * 2 - 1; // -1 .. +1
+    const t = count === 1 ? 0 : (i / (count - 1)) * 2 - 1;
     const z = Math.round(t * maxDepth * 10) / 10;
-    const scale = Math.round(Math.sqrt(Math.max(0.18, 1 - t * t * 0.88)) * 1000) / 1000;
+    const scale = Math.round(Math.sqrt(Math.max(0.22, 1 - t * t * 0.9)) * 1000) / 1000;
     slices.push({ z, scale });
   }
   return slices;
 }
 
-const HEAD_SLICES = buildEllipsoidSlices(13, 56);
-const BODY_SLICES = buildEllipsoidSlices(13, 48);
-const COMB_SLICES = buildEllipsoidSlices(5, 11);
-const WING_DEPTHS = [-5, 0, 5];
-const TOE_DEPTHS = [-4, 0, 4];
+const HEAD_SLICES = buildEllipsoidSlices(21, 56);
+const BODY_SLICES = buildEllipsoidSlices(21, 48);
+const COMB_SLICES = buildEllipsoidSlices(9, 12);
+const SCARF_RING_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
+const WING_DEPTHS = [-5, -2.5, 0, 2.5, 5];
+const TOE_DEPTHS = [-4, -1.5, 1.5, 4];
 
 const QUICK_VIEWS = [
   { id: 'front', label: 'Chính diện', rotX: -6, rotY: 0 },
@@ -42,26 +43,72 @@ const GREETINGS = [
   'Chào bạn! Cùng khám phá LearnSpace nhé!',
   'Xoay mình 360° để xem chiếc ba lô đỏ phía sau nha!',
   'Hôm nay bạn muốn học chủ đề nào nào?',
-  'Mỗi ngày một tài liệu hay, học nhẹ nhàng hơn!',
+  'Cảm ơn đã vuốt ve mình, học cùng nhau vui lắm!',
 ];
 
+const PARTICLE_PRESETS = [
+  { char: '✦', px: '-68px', py: '-64px', pz: '56px', pr: '-24deg', heart: false },
+  { char: '♥', px: '62px', py: '-74px', pz: '64px', pr: '18deg', heart: true },
+  { char: '★', px: '-12px', py: '-92px', pz: '72px', pr: '28deg', heart: false },
+  { char: '✦', px: '74px', py: '-30px', pz: '48px', pr: '-16deg', heart: false },
+  { char: '♥', px: '-58px', py: '-22px', pz: '52px', pr: '22deg', heart: true },
+];
+
+function shortestAngleDelta(from, to) {
+  let diff = ((to - from + 180) % 360 + 360) % 360 - 180;
+  if (diff < -180) diff += 360;
+  return diff;
+}
+
 export default function Mascot3DModal({ open, onClose }) {
-  const [rotX, setRotX] = useState(-8);
-  const [rotY, setRotY] = useState(-20);
-  const [zoom, setZoom] = useState(1);
+  const [zoomUI, setZoomUI] = useState(1);
   const [autoRotate, setAutoRotate] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const [isSmooth, setIsSmooth] = useState(true);
   const [isWaving, setIsWaving] = useState(false);
   const [isJumping, setIsJumping] = useState(false);
+  const [isPetted, setIsPetted] = useState(false);
+  const [isHappy, setIsHappy] = useState(false);
+  const [isBlinking, setIsBlinking] = useState(false);
   const [showRef, setShowRef] = useState(true);
   const [activeView, setActiveView] = useState('hero');
   const [speech, setSpeech] = useState('');
+  const [particleBurstId, setParticleBurstId] = useState(0);
 
-  const dragRef = useRef({ active: false, moved: false, startX: 0, startY: 0, baseX: 0, baseY: 0 });
+  const viewportRef = useRef(null);
+  const anglePillRef = useRef(null);
+  const closeButtonRef = useRef(null);
   const greetingIndexRef = useRef(0);
   const speechTimerRef = useRef(null);
-  const closeButtonRef = useRef(null);
+  const happyTimerRef = useRef(null);
+  const autoRotateRef = useRef(false);
+
+  // Physics state kept in ref for 60fps zero-re-render motion
+  const physRef = useRef({
+    rx: -8,
+    ry: -22,
+    targetRx: null,
+    targetRy: null,
+    velX: 0,
+    velY: 0,
+    zoom: 1,
+    targetZoom: 1,
+    headRx: 0,
+    headRy: 0,
+    targetHeadRx: 0,
+    targetHeadRy: 0,
+    eyeX: 0,
+    eyeY: 0,
+    targetEyeX: 0,
+    targetEyeY: 0,
+    dragging: false,
+    moved: false,
+    lastClientX: 0,
+    lastClientY: 0,
+  });
+
+  useEffect(() => {
+    autoRotateRef.current = autoRotate;
+  }, [autoRotate]);
 
   // Close on Escape + lock body scroll while open
   useEffect(() => {
@@ -80,26 +127,138 @@ export default function Mascot3DModal({ open, onClose }) {
     };
   }, [open, onClose]);
 
-  // Auto-rotate turntable loop
+  // Natural randomized eye blinking (with occasional double-blink)
   useEffect(() => {
-    if (!open || !autoRotate || isDragging) return undefined;
+    if (!open) return undefined;
+    let blinkTimer = 0;
+    let closeTimer = 0;
+    let doubleTimer = 0;
+
+    const scheduleBlink = () => {
+      const delay = 2400 + Math.random() * 2800;
+      blinkTimer = window.setTimeout(() => {
+        setIsBlinking(true);
+        closeTimer = window.setTimeout(() => {
+          setIsBlinking(false);
+          if (Math.random() < 0.25) {
+            doubleTimer = window.setTimeout(() => {
+              setIsBlinking(true);
+              closeTimer = window.setTimeout(() => {
+                setIsBlinking(false);
+                scheduleBlink();
+              }, 110);
+            }, 130);
+          } else {
+            scheduleBlink();
+          }
+        }, 125);
+      }, delay);
+    };
+
+    scheduleBlink();
+    return () => {
+      window.clearTimeout(blinkTimer);
+      window.clearTimeout(closeTimer);
+      window.clearTimeout(doubleTimer);
+    };
+  }, [open]);
+
+  // Unified 60fps physics loop: momentum, spring camera presets, eye/head tracking, dynamic lighting
+  useEffect(() => {
+    if (!open) return undefined;
     let rafId = 0;
     let lastTime = performance.now();
-    const tick = (now) => {
-      const dt = (now - lastTime) / 1000;
+
+    const step = (now) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
-      setRotY((prev) => (prev + dt * 42) % 360);
-      rafId = requestAnimationFrame(tick);
+      const p = physRef.current;
+
+      if (!p.dragging) {
+        if (autoRotateRef.current) {
+          p.ry += dt * 36;
+          p.rx += (-8 - p.rx) * Math.min(1, dt * 4);
+          p.velX = 0;
+          p.velY = 0;
+        } else if (p.targetRx !== null && p.targetRy !== null) {
+          const dY = shortestAngleDelta(p.ry, p.targetRy);
+          const dX = p.targetRx - p.rx;
+          const ease = Math.min(1, dt * 9);
+          p.ry += dY * ease;
+          p.rx += dX * ease;
+          if (Math.abs(dY) < 0.08 && Math.abs(dX) < 0.08) {
+            p.ry = p.targetRy;
+            p.rx = p.targetRx;
+            p.targetRx = null;
+            p.targetRy = null;
+          }
+        } else {
+          // Smooth angular momentum / inertia
+          p.ry += p.velY * dt * 60;
+          p.rx = Math.max(-42, Math.min(34, p.rx + p.velX * dt * 60));
+          const damping = Math.pow(0.91, dt * 60);
+          p.velY *= damping;
+          p.velX *= damping;
+          if (Math.abs(p.velY) < 0.01) p.velY = 0;
+          if (Math.abs(p.velX) < 0.01) p.velX = 0;
+        }
+      }
+
+      // Smooth spring zoom & organic cursor head/eye tracking
+      const trackEase = Math.min(1, dt * 10);
+      p.zoom += (p.targetZoom - p.zoom) * Math.min(1, dt * 12);
+      p.headRx += (p.targetHeadRx - p.headRx) * trackEase;
+      p.headRy += (p.targetHeadRy - p.headRy) * trackEase;
+      p.eyeX += (p.targetEyeX - p.eyeX) * Math.min(1, dt * 14);
+      p.eyeY += (p.targetEyeY - p.eyeY) * Math.min(1, dt * 14);
+
+      // Compute dynamic studio specular light position based on orbit angle
+      const yawRad = (p.ry * Math.PI) / 180;
+      const pitchRad = (p.rx * Math.PI) / 180;
+      const lightX = Math.round(44 - Math.sin(yawRad) * 18);
+      const lightY = Math.round(26 + Math.sin(pitchRad) * 14);
+
+      const vp = viewportRef.current;
+      if (vp) {
+        vp.style.setProperty('--rx', `${p.rx.toFixed(2)}deg`);
+        vp.style.setProperty('--ry', `${p.ry.toFixed(2)}deg`);
+        vp.style.setProperty('--zoom', p.zoom.toFixed(3));
+        vp.style.setProperty('--light-x', `${lightX}%`);
+        vp.style.setProperty('--light-y', `${lightY}%`);
+        vp.style.setProperty('--head-rx', `${p.headRx.toFixed(2)}deg`);
+        vp.style.setProperty('--head-ry', `${p.headRy.toFixed(2)}deg`);
+        vp.style.setProperty('--eye-x', `${p.eyeX.toFixed(2)}px`);
+        vp.style.setProperty('--eye-y', `${p.eyeY.toFixed(2)}px`);
+      }
+
+      if (anglePillRef.current) {
+        const yaw = ((Math.round(p.ry) % 360) + 360) % 360;
+        anglePillRef.current.textContent = `Y ${yaw}° · X ${Math.round(p.rx)}°`;
+      }
+
+      rafId = requestAnimationFrame(step);
     };
-    rafId = requestAnimationFrame(tick);
+
+    rafId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(rafId);
-  }, [open, autoRotate, isDragging]);
+  }, [open]);
 
   useEffect(() => () => {
     if (speechTimerRef.current) window.clearTimeout(speechTimerRef.current);
+    if (happyTimerRef.current) window.clearTimeout(happyTimerRef.current);
   }, []);
 
   if (!open) return null;
+
+  const triggerHappy = (duration = 1900) => {
+    setIsHappy(true);
+    if (happyTimerRef.current) window.clearTimeout(happyTimerRef.current);
+    happyTimerRef.current = window.setTimeout(() => setIsHappy(false), duration);
+  };
+
+  const triggerParticles = () => {
+    setParticleBurstId((prev) => prev + 1);
+  };
 
   const triggerWave = () => {
     setIsWaving(false);
@@ -109,70 +268,115 @@ export default function Mascot3DModal({ open, onClose }) {
   const triggerJump = () => {
     setIsJumping(false);
     window.requestAnimationFrame(() => setIsJumping(true));
+    triggerHappy(1500);
+    triggerParticles();
   };
 
-  const triggerGreeting = () => {
+  const triggerGreeting = (withPet = false) => {
     const nextText = GREETINGS[greetingIndexRef.current % GREETINGS.length];
     greetingIndexRef.current += 1;
     setSpeech(nextText);
     triggerWave();
+    triggerHappy(2200);
+    triggerParticles();
+    if (withPet) {
+      setIsPetted(false);
+      window.requestAnimationFrame(() => setIsPetted(true));
+    }
     if (speechTimerRef.current) window.clearTimeout(speechTimerRef.current);
     speechTimerRef.current = window.setTimeout(() => setSpeech(''), 3400);
   };
 
   const applyView = (view) => {
     setAutoRotate(false);
-    setIsSmooth(true);
     setActiveView(view.id);
-    setRotX(view.rotX);
-    setRotY(view.rotY);
+    const p = physRef.current;
+    p.velX = 0;
+    p.velY = 0;
+    p.targetRx = view.rotX;
+    p.targetRy = view.rotY;
   };
 
   const handlePointerDown = (event) => {
     if (event.button !== 0 && event.pointerType === 'mouse') return;
     event.currentTarget.setPointerCapture?.(event.pointerId);
     setAutoRotate(false);
-    setIsSmooth(false);
     setIsDragging(true);
     setActiveView('');
-    dragRef.current = {
-      active: true,
-      moved: false,
-      startX: event.clientX,
-      startY: event.clientY,
-      baseX: rotX,
-      baseY: rotY,
-    };
+    const p = physRef.current;
+    p.dragging = true;
+    p.moved = false;
+    p.targetRx = null;
+    p.targetRy = null;
+    p.velX = 0;
+    p.velY = 0;
+    p.lastClientX = event.clientX;
+    p.lastClientY = event.clientY;
   };
 
   const handlePointerMove = (event) => {
-    if (!dragRef.current.active) return;
-    const dx = event.clientX - dragRef.current.startX;
-    const dy = event.clientY - dragRef.current.startY;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
-      dragRef.current.moved = true;
+    const p = physRef.current;
+
+    if (p.dragging) {
+      const dx = event.clientX - p.lastClientX;
+      const dy = event.clientY - p.lastClientY;
+      p.lastClientX = event.clientX;
+      p.lastClientY = event.clientY;
+      if (Math.abs(dx) > 1.5 || Math.abs(dy) > 1.5) {
+        p.moved = true;
+      }
+      const dRy = dx * 0.58;
+      const dRx = -dy * 0.42;
+      p.ry += dRy;
+      p.rx = Math.max(-42, Math.min(34, p.rx + dRx));
+      p.velY = dRy * 0.65;
+      p.velX = dRx * 0.55;
+      return;
     }
-    setRotY(dragRef.current.baseY + dx * 0.65);
-    setRotX(Math.max(-42, Math.min(34, dragRef.current.baseX - dy * 0.45)));
+
+    // Subtle organic eye & head tracking when hovering over viewport
+    const rect = viewportRef.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) return;
+    const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2; // -1..1
+    const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2; // -1..1
+    p.targetHeadRy = Math.max(-11, Math.min(11, nx * 11));
+    p.targetHeadRx = Math.max(-7, Math.min(7, -ny * 7));
+    p.targetEyeX = Math.max(-3.6, Math.min(3.6, nx * 3.6));
+    p.targetEyeY = Math.max(-2.6, Math.min(2.6, ny * 2.6));
   };
 
   const handlePointerUp = () => {
-    if (!dragRef.current.active) return;
-    const wasTap = !dragRef.current.moved;
-    dragRef.current.active = false;
+    const p = physRef.current;
+    if (!p.dragging) return;
+    const wasTap = !p.moved;
+    p.dragging = false;
     setIsDragging(false);
     if (wasTap) {
-      triggerGreeting();
+      triggerGreeting(true);
     }
+  };
+
+  const handlePointerLeave = () => {
+    const p = physRef.current;
+    p.targetHeadRx = 0;
+    p.targetHeadRy = 0;
+    p.targetEyeX = 0;
+    p.targetEyeY = 0;
   };
 
   const handleWheel = (event) => {
     event.preventDefault();
-    const delta = event.deltaY > 0 ? -0.06 : 0.06;
-    setZoom((prev) => Math.max(0.75, Math.min(1.45, Math.round((prev + delta) * 100) / 100)));
+    const delta = event.deltaY > 0 ? -0.08 : 0.08;
+    const next = Math.max(0.75, Math.min(1.45, Math.round((physRef.current.targetZoom + delta) * 100) / 100));
+    physRef.current.targetZoom = next;
+    setZoomUI(next);
   };
 
-  const normalizedYaw = ((Math.round(rotY) % 360) + 360) % 360;
+  const handleZoomSlider = (event) => {
+    const val = Number(event.target.value);
+    physRef.current.targetZoom = val;
+    setZoomUI(val);
+  };
 
   return (
     <div
@@ -208,9 +412,9 @@ export default function Mascot3DModal({ open, onClose }) {
           {/* Interactive 3D Viewport */}
           <div className="m3d-stage-col">
             <div className="m3d-stage-toolbar">
-              <span className="m3d-hint-pill">Kéo để xoay 360° · Chạm vào gà để chào</span>
-              <span className="m3d-angle-pill" aria-live="off">
-                Y {normalizedYaw}° · X {Math.round(rotX)}°
+              <span className="m3d-hint-pill">Kéo mượt có quán tính · Chạm vào gà để vuốt ve</span>
+              <span ref={anglePillRef} className="m3d-angle-pill" aria-live="off">
+                Y 338° · X -8°
               </span>
             </div>
 
@@ -228,39 +432,60 @@ export default function Mascot3DModal({ open, onClose }) {
             )}
 
             <div
+              ref={viewportRef}
               className={`m3d-viewport${isDragging ? ' is-dragging' : ''}`}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
+              onPointerLeave={handlePointerLeave}
               onWheel={handleWheel}
               aria-label="Khung tương tác 3D chú gà LearnSpace, kéo để xoay"
             >
               <div className="m3d-studio-ring" aria-hidden="true" />
 
-              <div
-                className={`m3d-world${isSmooth && !autoRotate && !isDragging ? ' is-smooth' : ''}`}
-                style={{
-                  transform: `scale(${zoom}) rotateX(${rotX}deg) rotateY(${rotY}deg)`,
-                }}
-              >
-                {/* 3D Pedestal Platform */}
+              <div className="m3d-world">
+                {/* 3D Pedestal Platform + Dynamic Contact Shadow */}
                 <div className="m3d-platform-wrap" aria-hidden="true">
                   <div className="m3d-platform-shadow" />
+                  <div className="m3d-platform-disc layer-5" />
                   <div className="m3d-platform-disc layer-4" />
                   <div className="m3d-platform-disc layer-3" />
                   <div className="m3d-platform-disc layer-2" />
                   <div className="m3d-platform-disc layer-1" />
                   <div className="m3d-platform-disc" />
+                  <div className={`m3d-contact-shadow${isJumping ? ' is-jumping' : ''}`} />
                 </div>
 
                 {/* Animated Chicken Rig */}
                 <div
-                  className={`m3d-mascot-rig${isJumping ? ' is-jumping' : ''}`}
+                  className={`m3d-mascot-rig${isJumping ? ' is-jumping' : ''}${isPetted ? ' is-petted' : ''}`}
                   onAnimationEnd={(event) => {
                     if (event.animationName === 'm3d-jump-celebrate') setIsJumping(false);
+                    if (event.animationName === 'm3d-pet-giggle') setIsPetted(false);
                   }}
                 >
+                  {/* 3D Celebration Particles */}
+                  {particleBurstId > 0 && (
+                    <div key={particleBurstId} className="m3d-particles" aria-hidden="true">
+                      {PARTICLE_PRESETS.map((pt, idx) => (
+                        <span
+                          key={idx}
+                          className={`m3d-particle${pt.heart ? ' is-heart' : ''}`}
+                          style={{
+                            '--px': pt.px,
+                            '--py': pt.py,
+                            '--pz': pt.pz,
+                            '--pr': pt.pr,
+                            animationDelay: `${idx * 45}ms`,
+                          }}
+                        >
+                          {pt.char}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
                   {/* 3 Floating Energy Sparks */}
                   <div className="m3d-sparks" aria-hidden="true">
                     <span className="m3d-spark-ray r1" />
@@ -274,7 +499,7 @@ export default function Mascot3DModal({ open, onClose }) {
                     <span />
                   </div>
 
-                  {/* 3D Red Backpack (Back-Left) */}
+                  {/* Sculpted 3D Red Backpack */}
                   <div className="m3d-backpack" aria-hidden="true">
                     <div className="m3d-bp-handle" />
                     <div className="m3d-bp-face m3d-bp-front" />
@@ -284,12 +509,16 @@ export default function Mascot3DModal({ open, onClose }) {
                     <div className="m3d-bp-face m3d-bp-top" />
                     <div className="m3d-bp-face m3d-bp-bottom" />
                     <div className="m3d-bp-flap" />
+                    <div className="m3d-bp-keeper" />
                     <div className="m3d-bp-buckle" />
                   </div>
                   <div className="m3d-bp-strap" aria-hidden="true" />
 
-                  {/* Volumetric Lower Body */}
+                  {/* Smooth Volumetric Lower Body */}
                   <div className="m3d-body-group" aria-hidden="true">
+                    <div className="m3d-body-meridian" />
+                    <div className="m3d-body-meridian m-diag-a" />
+                    <div className="m3d-body-meridian m-diag-b" />
                     {BODY_SLICES.map((slice, index) => (
                       <div
                         key={`body-${index}`}
@@ -300,12 +529,15 @@ export default function Mascot3DModal({ open, onClose }) {
                     <div className="m3d-belly" />
                   </div>
 
-                  {/* Red Triangular Scarf + 3D "L" Badge + Back Knot */}
+                  {/* Curved 8-Segment Red Scarf + 3D "L" Badge + Swaying Back Knot */}
                   <div className="m3d-scarf-group" aria-hidden="true">
-                    <div className="m3d-scarf-collar front" />
-                    <div className="m3d-scarf-collar back" />
-                    <div className="m3d-scarf-collar side-l" />
-                    <div className="m3d-scarf-collar side-r" />
+                    {SCARF_RING_ANGLES.map((deg) => (
+                      <div
+                        key={`ring-${deg}`}
+                        className="m3d-scarf-ring-seg"
+                        style={{ transform: `rotateY(${deg}deg) translateZ(51px)` }}
+                      />
+                    ))}
                     <div className="m3d-scarf-bib depth-back" />
                     <div className="m3d-scarf-bib" />
                     <div className="m3d-badge-l">
@@ -345,8 +577,11 @@ export default function Mascot3DModal({ open, onClose }) {
                     ))}
                   </div>
 
-                  {/* Volumetric Head + 3-Lobed Red Comb + Face */}
+                  {/* Smooth Volumetric Head + 3-Lobed Red Comb + Living Face */}
                   <div className="m3d-head-group" aria-hidden="true">
+                    <div className="m3d-head-meridian" />
+                    <div className="m3d-head-meridian m-diag-a" />
+                    <div className="m3d-head-meridian m-diag-b" />
                     {HEAD_SLICES.map((slice, index) => (
                       <div
                         key={`head-${index}`}
@@ -369,23 +604,26 @@ export default function Mascot3DModal({ open, onClose }) {
                       ))}
                     </div>
 
-                    {/* Facial Features */}
-                    <div className="m3d-face">
+                    {/* Living Facial Features */}
+                    <div className={`m3d-face${isHappy ? ' is-happy' : ''}`}>
                       <span className="m3d-brow left" />
                       <span className="m3d-brow right" />
 
-                      <div className="m3d-eye left">
+                      <div className={`m3d-eye left${isBlinking ? ' is-blinking' : ''}`}>
                         <div className="m3d-pupil">
                           <span className="m3d-catchlight-lg" />
                           <span className="m3d-catchlight-sm" />
                         </div>
                       </div>
-                      <div className="m3d-eye right">
+                      <div className={`m3d-eye right${isBlinking ? ' is-blinking' : ''}`}>
                         <div className="m3d-pupil">
                           <span className="m3d-catchlight-lg" />
                           <span className="m3d-catchlight-sm" />
                         </div>
                       </div>
+
+                      <span className="m3d-eye-happy left" />
+                      <span className="m3d-eye-happy right" />
 
                       <span className="m3d-cheek left" />
                       <span className="m3d-cheek right" />
@@ -437,7 +675,7 @@ export default function Mascot3DModal({ open, onClose }) {
             <div>
               <h3 className="m3d-section-title">Tương tác nhân vật</h3>
               <div className="m3d-action-grid">
-                <button type="button" className="m3d-action-btn" onClick={triggerGreeting}>
+                <button type="button" className="m3d-action-btn" onClick={() => triggerGreeting(false)}>
                   <Hand size={16} aria-hidden="true" /> Vẫy chào
                 </button>
                 <button type="button" className="m3d-action-btn" onClick={triggerJump}>
@@ -470,10 +708,10 @@ export default function Mascot3DModal({ open, onClose }) {
                 min="0.75"
                 max="1.45"
                 step="0.05"
-                value={zoom}
-                onChange={(event) => setZoom(Number(event.target.value))}
+                value={zoomUI}
+                onChange={handleZoomSlider}
               />
-              <span className="m3d-zoom-val">{Math.round(zoom * 100)}%</span>
+              <span className="m3d-zoom-val">{Math.round(zoomUI * 100)}%</span>
             </div>
 
             <div>
@@ -492,11 +730,11 @@ export default function Mascot3DModal({ open, onClose }) {
             </div>
 
             <div>
-              <h3 className="m3d-section-title">Cấu trúc CSS 3D</h3>
+              <h3 className="m3d-section-title">Cấu trúc & chuyển động 3D</h3>
               <ul className="m3d-notes">
-                <li>Đầu, thân và mào 3 thùy dựng từ các lát cắt nổi <code>translateZ</code> tạo khối tròn 360°.</li>
-                <li>Khăn quàng tam giác đỏ có chữ <strong>L</strong> nổi 3D và nút thắt phía sau cổ.</li>
-                <li>Ba lô đỏ 6 mặt 3D kèm nắp gập, khóa cài <code>#EEE7E5</code> và quai đeo vai.</li>
+                <li>Khối đầu, thân 21 lớp kèm khung kinh tuyến <code>rotateY</code> mượt 360° và ánh sáng trượt theo góc xoay.</li>
+                <li>Quán tính xoay 60fps, mắt & đầu liếc theo con trỏ chuột, chớp mắt ngẫu nhiên và thở nhịp nhàng.</li>
+                <li>Khăn đỏ 8 đoạn cong ôm cổ, chữ <strong>L</strong> nổi 3D và ba lô đỏ có khóa cài <code>#EEE7E5</code>.</li>
               </ul>
             </div>
           </aside>

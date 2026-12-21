@@ -1,6 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Box, Eye, Hand, RotateCw, Sparkles, X } from 'lucide-react';
 import './mascot-3d-modal.css';
+import { spherePatches, LEFT_WING_WALLS, RIGHT_WING_WALLS } from './mascotGeometry.js';
+
+const BODY_PATCHES = spherePatches();
+const FOOT_PATCHES = spherePatches(12, 8);
+
+const Ellipsoid = memo(function Ellipsoid({ width, height, depth, color, small = false }) {
+  return (
+    <div className="m3d-solid" style={{
+      width, height: width, top: (height - width) / 2,
+      '--radius': `${width / 2}px`, '--solid-color': color,
+      transform: `scale3d(1, ${height / width}, ${depth / width})`,
+    }}>
+      {(small ? FOOT_PATCHES : BODY_PATCHES).map((style, index) => <span key={index} className="m3d-solid-patch" style={style} />)}
+    </div>
+  );
+});
 
 // Internal billboard spheres tucked inside sculpted SVG shells so 90° side view stays plump & seamless
 const COMB_INTERNAL_CORES = [
@@ -11,37 +27,17 @@ const COMB_INTERNAL_CORES = [
   { x: 112, y: 38, z: -4, w: 34, h: 34 },
 ];
 
-const LEFT_WING_CORES = [
-  { x: 72, y: 78, z: 0, w: 32, h: 32 },
-  { x: 56, y: 62, z: 1, w: 30, h: 30 },
-  { x: 40, y: 44, z: 2, w: 28, h: 28 },
-  { x: 26, y: 26, z: 2, w: 24, h: 24 },
+// A short sloping shank, one palm and three toes extending in depth.
+const LEFT_FOOT_PARTS = [
+  { x: 48, y: 6, z: 0, w: 23, h: 34, d: 24, tilt: 29 },
+  { x: 38, y: 29, z: 8, w: 39, h: 19, d: 32 },
+  { x: 22, y: 33, z: 23, w: 17, h: 15, d: 30, yaw: -18 },
+  { x: 37, y: 34, z: 28, w: 18, h: 16, d: 34 },
+  { x: 52, y: 33, z: 23, w: 17, h: 15, d: 29, yaw: 18 },
 ];
-
-const RIGHT_WING_CORES = [
-  { x: 18, y: 38, z: 0, w: 30, h: 30 },
-  { x: 38, y: 35, z: 1, w: 30, h: 30 },
-  { x: 58, y: 32, z: 2, w: 26, h: 26 },
-];
-
-// Wide A-stance angled legs & chunky overlapping 3-toed feet matching mascot.png
-const LEFT_FOOT_PUFFS = [
-  { x: 54, y: -2, z: 0, w: 23, h: 23 },
-  { x: 46, y: 10, z: 2, w: 23, h: 23 },
-  { x: 37, y: 22, z: 6, w: 28, h: 24 },
-  { x: 15, y: 30, z: 15, w: 25, h: 23 },
-  { x: 33, y: 33, z: 21, w: 27, h: 24 },
-  { x: 51, y: 31, z: 14, w: 24, h: 22 },
-];
-
-const RIGHT_FOOT_PUFFS = [
-  { x: 24, y: -2, z: 0, w: 23, h: 23 },
-  { x: 32, y: 10, z: 2, w: 23, h: 23 },
-  { x: 41, y: 22, z: 6, w: 28, h: 24 },
-  { x: 27, y: 31, z: 14, w: 24, h: 22 },
-  { x: 45, y: 33, z: 21, w: 27, h: 24 },
-  { x: 63, y: 30, z: 15, w: 25, h: 23 },
-];
+const RIGHT_FOOT_PARTS = LEFT_FOOT_PARTS.map((part) => ({
+  ...part, x: 78 - part.x, tilt: -(part.tilt || 0), yaw: -(part.yaw || 0),
+}));
 
 const SCARF_RING_ANGLES = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
 
@@ -346,7 +342,6 @@ export default function Mascot3DModal({ open, onClose }) {
       const pitchRad = (p.rx * Math.PI) / 180;
       const lightX = Math.round(44 - Math.sin(yawRad) * 18);
       const lightY = Math.round(25 + Math.sin(pitchRad) * 14);
-      const xyShellOpacity = Math.min(1, Math.max(0, (Math.abs(Math.cos(yawRad)) - 0.14) / 0.22));
 
       const vp = viewportRef.current;
       if (vp) {
@@ -359,7 +354,6 @@ export default function Mascot3DModal({ open, onClose }) {
         vp.style.setProperty('--head-ry', `${p.headRy.toFixed(2)}deg`);
         vp.style.setProperty('--eye-x', `${p.eyeX.toFixed(2)}px`);
         vp.style.setProperty('--eye-y', `${p.eyeY.toFixed(2)}px`);
-        vp.style.setProperty('--xy-shell-opacity', xyShellOpacity.toFixed(3));
       }
 
       if (anglePillRef.current) {
@@ -663,7 +657,7 @@ export default function Mascot3DModal({ open, onClose }) {
 
                   {/* Unified Plump Lower Torso + Large Warm Cream Belly */}
                   <div className="m3d-body-group" aria-hidden="true">
-                    <div className="m3d-body-sphere" />
+                    <Ellipsoid width={154} height={124} depth={120} color="#fdca2e" />
                     <div className="m3d-belly" />
                   </div>
 
@@ -708,61 +702,27 @@ export default function Mascot3DModal({ open, onClose }) {
                     </div>
                   </div>
 
-                  {/* Sleek 3-Fingered Waving Left Wing (Hybrid SVG Shell + Hidden Billboard Core) */}
+                  {/* Three-feather wing with a closed, extruded edge */}
                   <div
                     className={`m3d-wing-rig left${isWaving ? ' is-waving' : ''}`}
                     aria-hidden="true"
                     onAnimationEnd={() => setIsWaving(false)}
                   >
                     <LeftWingSvg className="back" idSuffix="b" />
-                    <LeftWingSvg className="mid" idSuffix="m" />
-                    {LEFT_WING_CORES.map((c, idx) => (
-                      <div
-                        key={`lwc-${idx}`}
-                        className="m3d-wing-core-anchor"
-                        style={{ transform: `translate3d(${c.x}px, ${c.y}px, ${c.z}px)` }}
-                      >
-                        <span
-                          className="m3d-wing-core-puff"
-                          style={{
-                            width: `${c.w}px`,
-                            height: `${c.h}px`,
-                            marginLeft: `${-c.w / 2}px`,
-                            marginTop: `${-c.h / 2}px`,
-                          }}
-                        />
-                      </div>
-                    ))}
+                    {LEFT_WING_WALLS.map((style, index) => <span key={index} className="m3d-wing-wall" style={style} />)}
                     <LeftWingSvg className="front" idSuffix="f" />
                   </div>
 
                   {/* Sleek 3-Fingered Extended Right Wing */}
                   <div className={`m3d-wing-rig right${isWaving ? ' is-waving' : ''}`} aria-hidden="true">
                     <RightWingSvg className="back" idSuffix="b" />
-                    <RightWingSvg className="mid" idSuffix="m" />
-                    {RIGHT_WING_CORES.map((c, idx) => (
-                      <div
-                        key={`rwc-${idx}`}
-                        className="m3d-wing-core-anchor"
-                        style={{ transform: `translate3d(${c.x}px, ${c.y}px, ${c.z}px)` }}
-                      >
-                        <span
-                          className="m3d-wing-core-puff"
-                          style={{
-                            width: `${c.w}px`,
-                            height: `${c.h}px`,
-                            marginLeft: `${-c.w / 2}px`,
-                            marginTop: `${-c.h / 2}px`,
-                          }}
-                        />
-                      </div>
-                    ))}
+                    {RIGHT_WING_WALLS.map((style, index) => <span key={index} className="m3d-wing-wall" style={style} />)}
                     <RightWingSvg className="front" idSuffix="f" />
                   </div>
 
                   {/* Wide Chubby Chick Head + Large Sculpted 3-Lobe Red Comb + Exact Face */}
                   <div className="m3d-head-group" aria-hidden="true">
-                    <div className="m3d-head-sphere" />
+                    <Ellipsoid width={168} height={138} depth={136} color="#fce785" />
 
                     {/* Large 3-Lobed Red Comb (Sculpted SVG Crown + Internal Billboard Spheres) */}
                     <div className="m3d-comb-rig">
@@ -863,41 +823,25 @@ export default function Mascot3DModal({ open, onClose }) {
 
                   {/* Wide A-Stance Angled Legs & Splayed 3-Toed Orange Feet */}
                   <div className="m3d-foot-rig left" aria-hidden="true">
-                    {LEFT_FOOT_PUFFS.map((pf, idx) => (
-                      <div
-                        key={`lf-${idx}`}
-                        className="m3d-foot-puff-anchor"
-                        style={{ transform: `translate3d(${pf.x}px, ${pf.y}px, ${pf.z}px)` }}
-                      >
-                        <span
-                          className="m3d-foot-puff"
-                          style={{
-                            width: `${pf.w}px`,
-                            height: `${pf.h}px`,
-                            marginLeft: `${-pf.w / 2}px`,
-                            marginTop: `${-pf.h / 2}px`,
-                          }}
-                        />
+                    {LEFT_FOOT_PARTS.map((part, index) => (
+                      <div key={index} className="m3d-foot-part" style={{
+                        left: part.x - part.w / 2, top: part.y - part.h / 2,
+                        width: part.w, height: part.h,
+                        transform: `translateZ(${part.z}px) rotateZ(${part.tilt || 0}deg) rotateY(${part.yaw || 0}deg)`,
+                      }}>
+                        <Ellipsoid width={part.w} height={part.h} depth={part.d} color="#fdba07" small />
                       </div>
                     ))}
                   </div>
 
                   <div className="m3d-foot-rig right" aria-hidden="true">
-                    {RIGHT_FOOT_PUFFS.map((pf, idx) => (
-                      <div
-                        key={`rf-${idx}`}
-                        className="m3d-foot-puff-anchor"
-                        style={{ transform: `translate3d(${pf.x}px, ${pf.y}px, ${pf.z}px)` }}
-                      >
-                        <span
-                          className="m3d-foot-puff"
-                          style={{
-                            width: `${pf.w}px`,
-                            height: `${pf.h}px`,
-                            marginLeft: `${-pf.w / 2}px`,
-                            marginTop: `${-pf.h / 2}px`,
-                          }}
-                        />
+                    {RIGHT_FOOT_PARTS.map((part, index) => (
+                      <div key={index} className="m3d-foot-part" style={{
+                        left: part.x - part.w / 2, top: part.y - part.h / 2,
+                        width: part.w, height: part.h,
+                        transform: `translateZ(${part.z}px) rotateZ(${part.tilt || 0}deg) rotateY(${part.yaw || 0}deg)`,
+                      }}>
+                        <Ellipsoid width={part.w} height={part.h} depth={part.d} color="#fdba07" small />
                       </div>
                     ))}
                   </div>

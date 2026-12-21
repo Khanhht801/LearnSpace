@@ -183,7 +183,6 @@
   --head-ry: 0deg;
   --eye-x: 0px;
   --eye-y: 0px;
-  --xy-shell-opacity: 1;
   /* Exact inverse camera rotations keep spherical cores solid & smooth at ALL 360° angles */
   --inv-world: rotateY(calc(-1 * var(--ry))) rotateX(calc(-1 * var(--rx)));
   --inv-head: rotateY(calc(-1 * var(--head-ry))) rotateX(calc(-1 * var(--head-rx))) rotateY(calc(-1 * var(--ry))) rotateX(calc(-1 * var(--rx)));
@@ -464,23 +463,22 @@
   transform-style: preserve-3d;
 }
 
-.m3d-body-sphere {
+/* Closed ellipsoid surfaces retain depth and occlusion at every camera angle. */
+.m3d-solid {
   position: absolute;
-  inset: 0;
-  border-radius: 50% 50% 48% 48% / 44% 44% 56% 56%;
-  background: radial-gradient(
-    circle at var(--light-x) 30%,
-    #fce988 0%,
-    #fdd949 38%,
-    #fdca2e 68%,
-    #fa9d02 96%,
-    #e58600 100%
-  );
-  box-shadow:
-    inset 0 -18px 24px rgba(217, 110, 0, 0.38),
-    inset 8px 6px 16px rgba(255, 248, 200, 0.42);
-  transform: var(--inv-world);
-  will-change: transform;
+  left: 0;
+  transform-style: preserve-3d;
+}
+
+.m3d-solid-patch {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  translate: -50% -50%;
+  background-color: var(--solid-color);
+  background-blend-mode: normal;
+  backface-visibility: hidden;
 }
 
 /* Large warm cream belly oval matching mascot.png (64% of torso width!) */
@@ -514,26 +512,6 @@
   will-change: transform;
 }
 
-.m3d-head-sphere {
-  position: absolute;
-  inset: 0;
-  /* Chubby lower cheeks & gently rounded crown matching mascot.png */
-  border-radius: 50% 50% 46% 46% / 56% 56% 44% 44%;
-  background: radial-gradient(
-    circle at var(--light-x) var(--light-y),
-    #fff5be 0%,
-    #fce785 26%,
-    #fdd949 56%,
-    #fdca2e 82%,
-    #f29f08 100%
-  );
-  box-shadow:
-    inset 0 -16px 24px rgba(224, 126, 0, 0.28),
-    inset 10px 10px 18px rgba(255, 252, 224, 0.52);
-  transform: var(--inv-head);
-  will-change: transform;
-}
-
 /* ==================== LARGE SCULPTED 3-LOBE RED COMB ==================== */
 /* Hybrid: exact mascot.png SVG 3-lobe silhouette front/back + internal billboard spheres for 90° smoothness */
 .m3d-comb-rig {
@@ -553,7 +531,6 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  opacity: var(--xy-shell-opacity);
   filter: drop-shadow(0 4px 6px rgba(130, 8, 4, 0.22));
 }
 
@@ -838,7 +815,6 @@
   height: 84px;
   margin-left: -72px;
   overflow: visible;
-  opacity: var(--xy-shell-opacity);
   transform: translateZ(69px) rotateX(-11deg);
   filter: drop-shadow(0 6px 8px rgba(117, 9, 1, 0.24));
   backface-visibility: hidden;
@@ -859,7 +835,6 @@
   height: 29px;
   margin-left: -11px;
   transform-style: preserve-3d;
-  opacity: var(--xy-shell-opacity);
   transform: translateZ(71px) rotateX(-11deg) rotateZ(-3deg);
 }
 
@@ -948,7 +923,7 @@
   50% { transform: rotateZ(-30deg) translateZ(2px); }
 }
 
-/* ==================== SLEEK 3-FINGERED SCULPTED WINGS (HYBRID SVG + BILLBOARD CORE) ==================== */
+/* ==================== THREE-FEATHER WINGS WITH CLOSED EXTRUDED EDGES ==================== */
 .m3d-wing-rig {
   position: absolute;
   transform-style: preserve-3d;
@@ -969,13 +944,13 @@
 }
 
 @keyframes m3d-wing-idle-l {
-  0%, 100% { transform: translateZ(16px) rotateY(-12deg) rotateZ(0deg); }
-  50% { transform: translateZ(18px) rotateY(-14deg) rotateZ(5deg); }
+  0%, 100% { transform: translateZ(56px) rotateY(-12deg) rotateZ(0deg); }
+  50% { transform: translateZ(58px) rotateY(-14deg) rotateZ(5deg); }
 }
 
 @keyframes m3d-wing-wave {
-  0%, 100% { transform: translateZ(16px) rotateY(-12deg) rotateZ(0deg); }
-  50% { transform: translateZ(22px) rotateY(-18deg) rotateZ(22deg); }
+  0%, 100% { transform: translateZ(56px) rotateY(-12deg) rotateZ(0deg); }
+  50% { transform: translateZ(62px) rotateY(-18deg) rotateZ(22deg); }
 }
 
 /* Right extended wing fanning out-right just like mascot.png */
@@ -993,13 +968,13 @@
 }
 
 @keyframes m3d-wing-idle-r {
-  0%, 100% { transform: translateZ(10px) rotateY(12deg) rotateZ(0deg); }
-  50% { transform: translateZ(12px) rotateY(15deg) rotateZ(-5deg); }
+  0%, 100% { transform: translateZ(44px) rotateY(12deg) rotateZ(0deg); }
+  50% { transform: translateZ(46px) rotateY(15deg) rotateZ(-5deg); }
 }
 
 @keyframes m3d-wing-cheer {
-  0%, 100% { transform: translateZ(10px) rotateY(12deg) rotateZ(0deg); }
-  50% { transform: translateZ(16px) rotateY(20deg) rotateZ(-22deg); }
+  0%, 100% { transform: translateZ(44px) rotateY(12deg) rotateZ(0deg); }
+  50% { transform: translateZ(50px) rotateY(20deg) rotateZ(-22deg); }
 }
 
 .m3d-wing-svg {
@@ -1008,39 +983,17 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  opacity: var(--xy-shell-opacity);
 }
 
-.m3d-wing-svg.front {
-  transform: translateZ(7px);
-  filter: drop-shadow(0 4px 6px rgba(180, 96, 0, 0.2));
-}
-
-.m3d-wing-svg.mid {
-  transform: translateZ(0px);
-}
+.m3d-wing-svg.front { transform: translateZ(10px); }
 
 .m3d-wing-svg.back {
-  transform: translateZ(-7px);
+  transform: translateZ(-10px);
 }
 
-.m3d-wing-core-anchor {
+.m3d-wing-wall {
   position: absolute;
-  left: 0;
-  top: 0;
-  transform-style: preserve-3d;
-}
-
-.m3d-wing-core-puff {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 42% 30%,
-    #fce986 0%,
-    #fdd949 58%,
-    #f2a30a 100%
-  );
-  transform: var(--inv-world);
+  background: linear-gradient(180deg, #fdd746, #f6b51b 50%, #fdd746);
 }
 
 /* 2 Golden curved motion arcs above waving left wing */
@@ -1079,7 +1032,6 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  opacity: var(--xy-shell-opacity);
   filter: drop-shadow(0 4px 6px rgba(101, 8, 11, 0.25));
 }
 
@@ -1232,45 +1184,17 @@
 
 .m3d-foot-rig.left {
   left: 46px;
-  transform: translateZ(6px);
+  transform: translateZ(12px);
 }
 
 .m3d-foot-rig.right {
   right: 46px;
-  transform: translateZ(6px);
+  transform: translateZ(12px);
 }
 
-.m3d-foot-puff-anchor {
+.m3d-foot-part {
   position: absolute;
-  left: 0;
-  top: 0;
   transform-style: preserve-3d;
-}
-
-.m3d-foot-puff {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 42% 28%,
-    #ffd670 0%,
-    #fcc039 36%,
-    #fca502 72%,
-    #d87400 100%
-  );
-  box-shadow: inset 0 -4px 7px rgba(173, 82, 0, 0.34);
-  transform: var(--inv-world);
-}
-
-/* Flat grounded footpad SVG on the floor plane (rotateX(82deg)) for crisp splayed 3-toe silhouette */
-.m3d-foot-pad-svg {
-  position: absolute;
-  left: 4px;
-  top: 16px;
-  width: 70px;
-  height: 36px;
-  overflow: visible;
-  transform: translateZ(10px) rotateX(24deg);
-  filter: drop-shadow(0 3px 4px rgba(120, 45, 0, 0.22));
 }
 
 /* ==================== 3 BOLD GOLDEN ENERGY SPARKS (TOP-RIGHT) ==================== */

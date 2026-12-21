@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { spherePatches, LEFT_WING_WALLS, RIGHT_WING_WALLS } from './mascotGeometry.js';
+
+const dot = (a, b) => a.reduce((sum, value, axis) => sum + value * b[axis], 0);
+const surfaces = spherePatches().map((patch) => {
+  const angles = patch.transform.match(/rotateY\((.*?)rad\) rotateX\((.*?)rad\)/);
+  const yaw = Number(angles[1]);
+  const pitch = Number(angles[2]);
+  return {
+    normal: [Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)],
+    right: [Math.cos(yaw), 0, -Math.sin(yaw)],
+    down: [Math.sin(yaw) * Math.sin(pitch), Math.cos(pitch), Math.cos(yaw) * Math.sin(pitch)],
+    halfWidth: parseFloat(patch.width) / 100,
+    halfHeight: parseFloat(patch.height) / 100,
+  };
+});
+
+// Ray-cast the actual CSS rectangles, including backface culling. A camera-facing
+// disc fails this check at 90°/270°; gaps between mesh patches also fail it.
+for (const degrees of [0, 45, 90, 135, 180, 225, 270, 315]) {
+  test(`solid silhouette has no interior holes at yaw ${degrees}°`, () => {
+    const yaw = degrees * Math.PI / 180;
+    const camera = [Math.sin(yaw), 0, Math.cos(yaw)];
+    const right = [Math.cos(yaw), 0, -Math.sin(yaw)];
+    for (let x = -0.8; x <= 0.8; x += 0.1) {
+      for (let y = -0.8; y <= 0.8; y += 0.1) {
+        if (x * x + y * y > 0.8) continue;
+        const origin = right.map((value, axis) => value * x + (axis === 1 ? y : 0));
+        const visible = surfaces.some((surface) => {
+          const facing = dot(camera, surface.normal);
+          if (facing <= 0.001) return false;
+          const distance = (1 - dot(origin, surface.normal)) / facing;
+          const local = origin.map((value, axis) => value + distance * camera[axis] - surface.normal[axis]);
+          return Math.abs(dot(local, surface.right)) <= surface.halfWidth
+            && Math.abs(dot(local, surface.down)) <= surface.halfHeight;
+        });
+        assert.ok(visible, `missing surface at (${x.toFixed(1)}, ${y.toFixed(1)})`);
+      }
+    }
+  });
+}
+
+for (const [name, walls, heights] of [
+  ['raised wing', LEFT_WING_WALLS, [15, 45, 75]],
+  ['extended wing', RIGHT_WING_WALLS, [20, 35, 50]],
+]) {
+  test(`${name} has two closed side intersections across its thickness`, () => {
+    for (const y of heights) {
+      for (const z of [-9, 0, 9]) {
+        const intersections = walls.filter((wall) => {
+          const angle = Number(wall.transform.match(/rotateZ\((.*?)rad\)/)[1]);
+          const dy = Math.sin(angle);
+          if (Math.abs(dy) < 0.001 || Math.abs(z) > wall.height / 2) return false;
+          return Math.abs((y - wall.top) / dy) <= wall.width / 2;
+        });
+        assert.ok(intersections.length >= 2, `open side at y=${y}, z=${z}`);
+      }
+    }
+  });
+}

@@ -1,10 +1,10 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { Box, Eye, Hand, RotateCw, Sparkles, X } from 'lucide-react';
 import './mascot-3d-modal.css';
-import { spherePatches, LEFT_WING_WALLS, RIGHT_WING_WALLS } from './mascotGeometry.js';
+import { spherePatches, footSurfacePatches, LEFT_WING_WALLS, RIGHT_WING_WALLS } from './mascotGeometry.js';
 
 const BODY_PATCHES = spherePatches();
-const FOOT_PATCHES = spherePatches(12, 8);
+const FOOT_PATCHES = footSurfacePatches();
 
 const Ellipsoid = memo(function Ellipsoid({ width, height, depth, color, small = false }) {
   return (
@@ -27,13 +27,14 @@ const COMB_INTERNAL_CORES = [
   { x: 112, y: 38, z: -4, w: 34, h: 34 },
 ];
 
-// A short sloping shank, one palm and three toes extending in depth.
+// Broad shanks tuck into the belly. Three overlapping, rounded toes share a
+// low palm; the middle toe projects furthest forward, as in public/mascot.png.
 const LEFT_FOOT_PARTS = [
-  { x: 48, y: 6, z: 0, w: 23, h: 34, d: 24, tilt: 29 },
-  { x: 38, y: 29, z: 8, w: 39, h: 19, d: 32 },
-  { x: 22, y: 33, z: 23, w: 17, h: 15, d: 30, yaw: -18 },
-  { x: 37, y: 34, z: 28, w: 18, h: 16, d: 34 },
-  { x: 52, y: 33, z: 23, w: 17, h: 15, d: 29, yaw: 18 },
+  { x: 50, y: 7, z: 0, w: 28, h: 44, d: 29, tilt: 29 },
+  { x: 37, y: 30, z: 9, w: 44, h: 24, d: 38 },
+  { x: 18, y: 35, z: 23, w: 20, h: 20, d: 36, yaw: -18 },
+  { x: 35, y: 35, z: 30, w: 23, h: 21, d: 42 },
+  { x: 52, y: 35, z: 25, w: 21, h: 20, d: 37, yaw: 18 },
 ];
 const RIGHT_FOOT_PARTS = LEFT_FOOT_PARTS.map((part) => ({
   ...part, x: 78 - part.x, tilt: -(part.tilt || 0), yaw: -(part.yaw || 0),
@@ -829,7 +830,7 @@ export default function Mascot3DModal({ open, onClose }) {
                         width: part.w, height: part.h,
                         transform: `translateZ(${part.z}px) rotateZ(${part.tilt || 0}deg) rotateY(${part.yaw || 0}deg)`,
                       }}>
-                        <Ellipsoid width={part.w} height={part.h} depth={part.d} color="#fdba07" small />
+                        <Ellipsoid width={part.w} height={part.h} depth={part.d} color={index === 0 ? '#f6a20a' : '#ffb51b'} small />
                       </div>
                     ))}
                   </div>
@@ -841,7 +842,7 @@ export default function Mascot3DModal({ open, onClose }) {
                         width: part.w, height: part.h,
                         transform: `translateZ(${part.z}px) rotateZ(${part.tilt || 0}deg) rotateY(${part.yaw || 0}deg)`,
                       }}>
-                        <Ellipsoid width={part.w} height={part.h} depth={part.d} color="#fdba07" small />
+                        <Ellipsoid width={part.w} height={part.h} depth={part.d} color={index === 0 ? '#f6a20a' : '#ffb51b'} small />
                       </div>
                     ))}
                   </div>

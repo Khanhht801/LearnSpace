@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { spherePatches, LEFT_WING_WALLS, RIGHT_WING_WALLS } from './mascotGeometry.js';
+import { spherePatches, footSurfacePatches, LEFT_WING_WALLS, RIGHT_WING_WALLS } from './mascotGeometry.js';
 
 const dot = (a, b) => a.reduce((sum, value, axis) => sum + value * b[axis], 0);
 const surfaces = spherePatches().map((patch) => {
@@ -14,6 +14,48 @@ const surfaces = spherePatches().map((patch) => {
     halfWidth: parseFloat(patch.width) / 100,
     halfHeight: parseFloat(patch.height) / 100,
   };
+});
+
+test('rounded feet remain closed at front, side and rear views', () => {
+  const feet = footSurfacePatches().map((patch) => {
+    const yaw = Number(patch.transform.match(/rotateY\((.*?)rad\)/)[1]);
+    const pitch = Number(patch.transform.match(/rotateX\((.*?)rad\)/)[1]);
+    const offsets = [...patch.transform.matchAll(/var\(--radius\) \* (.*?)\)/g)].map((match) => Number(match[1]));
+    const insets = [...patch.clipPath.matchAll(/([\d.e+-]+)%/g)].map((match) => Number(match[1]));
+    return {
+      center: [Math.sin(yaw) * offsets[1], offsets[0], Math.cos(yaw) * offsets[1]],
+      normal: [Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)],
+      right: [Math.cos(yaw), 0, -Math.sin(yaw)],
+      down: [Math.sin(yaw) * Math.sin(pitch), Math.cos(pitch), Math.cos(yaw) * Math.sin(pitch)],
+      halfWidth: Number(patch.width.match(/calc\((.*?)%/)[1]) / 100,
+      halfHeight: Number(patch.height.match(/calc\((.*?)%/)[1]) / 100,
+      topInset: insets[0] / 100,
+      bottomInset: insets[4] / 100,
+    };
+  });
+  for (const degrees of [0, 45, 90, 180, 270]) {
+    const yaw = degrees * Math.PI / 180;
+    const camera = [Math.sin(yaw), 0, Math.cos(yaw)];
+    const right = [Math.cos(yaw), 0, -Math.sin(yaw)];
+    for (let x = -0.8; x <= 0.8; x += 0.1) {
+      for (let y = -0.8; y <= 0.8; y += 0.1) {
+        if (x * x + y * y > 0.8) continue;
+        const origin = right.map((value, axis) => value * x + (axis === 1 ? y : 0));
+        const visible = feet.some((face) => {
+          const facing = dot(camera, face.normal);
+          if (facing <= 0.001) return false;
+          const distance = dot(face.center.map((value, axis) => value - origin[axis]), face.normal) / facing;
+          const local = origin.map((value, axis) => value + distance * camera[axis] - face.center[axis]);
+          const vertical = dot(local, face.down);
+          const t = (vertical / face.halfHeight + 1) / 2;
+          const width = face.halfWidth * (1 - 2 * ((1 - t) * face.topInset + t * face.bottomInset));
+          return Math.abs(vertical) <= face.halfHeight + 1e-8
+            && Math.abs(dot(local, face.right)) <= width + 1e-8;
+        });
+        assert.ok(visible, `hole in foot at yaw ${degrees}, (${x.toFixed(1)}, ${y.toFixed(1)})`);
+      }
+    }
+  }
 });
 
 // Ray-cast the actual CSS rectangles, including backface culling. A camera-facing

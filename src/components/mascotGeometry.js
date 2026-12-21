@@ -22,6 +22,43 @@ export function spherePatches(columns = 32, rows = 20) {
   });
 }
 
+// Feet are small and strongly stretched. Use connected latitude trapezoids
+// instead of overlapping tangent rectangles, whose edges show up as stripes.
+export function footSurfacePatches(columns = 20, rows = 12) {
+  const stepX = Math.PI * 2 / columns;
+  const stepY = Math.PI / rows;
+  return Array.from({ length: columns * rows }, (_, index) => {
+    const yaw = (index % columns) * stepX;
+    const low = -Math.PI / 2 + Math.floor(index / columns) * stepY;
+    const high = low + stepY;
+    const pitch = (low + high) / 2;
+    const top = Math.cos(high);
+    const bottom = Math.cos(low);
+    const widest = Math.max(top, bottom);
+    const dz = (bottom - top) * Math.cos(stepX / 2);
+    const dy = Math.sin(high) - Math.sin(low);
+    const centerY = -(Math.sin(low) + Math.sin(high)) / 2;
+    const centerZ = (bottom + top) * Math.cos(stepX / 2) / 2;
+    const surfacePitch = Math.atan2(dz, dy);
+    const topInset = (1 - top / widest) * 50;
+    const bottomInset = (1 - bottom / widest) * 50;
+    const lighting = (angle) => {
+      const light = -0.36 * Math.sin(yaw) * Math.cos(angle)
+        + 0.62 * Math.sin(angle) + 0.7 * Math.cos(yaw) * Math.cos(angle);
+      return Math.max(0, Math.min(0.34, (1 - light) * 0.2));
+    };
+    return {
+      width: `calc(${widest * Math.sin(stepX / 2) * 100}% + 0.35px)`,
+      height: `calc(${Math.hypot(dy, dz) * 50}% + 0.35px)`,
+      clipPath: `polygon(${topInset}% 0, ${100 - topInset}% 0, ${100 - bottomInset}% 100%, ${bottomInset}% 100%)`,
+      transform: `rotateY(${yaw}rad) translate3d(0, calc(var(--radius) * ${centerY}), calc(var(--radius) * ${centerZ})) rotateX(${surfacePitch}rad)`,
+      backgroundImage: `linear-gradient(180deg, rgb(146 64 0 / ${lighting(high)}), rgb(146 64 0 / ${lighting(low)}))`,
+      // A soft highlight keeps the orange material warm on the front of the foot.
+      backgroundColor: `color-mix(in srgb, var(--solid-color), #ffe49a ${Math.max(0, Math.cos(pitch) * Math.cos(yaw) * 12)}%)`,
+    };
+  });
+}
+
 // Sample cubic contours, then connect both SVG caps with perpendicular walls.
 // In particular, the walls remain visible when the caps are edge-on at 90°.
 export function contourWalls(start, curves, depth) {

@@ -184,6 +184,9 @@
   --eye-x: 0px;
   --eye-y: 0px;
   --view-front: 0.9781;
+  --flat-opacity: 1;
+  --side-opacity: 0;
+  --comb-flat-opacity: 1;
   /* Exact inverse camera rotations keep spherical cores solid & smooth at ALL 360° angles */
   --inv-world: rotateY(calc(-1 * var(--ry))) rotateX(calc(-1 * var(--rx)));
   --inv-head: rotateY(calc(-1 * var(--head-ry))) rotateX(calc(-1 * var(--head-rx))) rotateY(calc(-1 * var(--ry))) rotateX(calc(-1 * var(--rx)));
@@ -535,6 +538,7 @@
   width: 100%;
   height: 100%;
   overflow: visible;
+  opacity: var(--comb-flat-opacity);
   filter: drop-shadow(0 4px 6px rgba(130, 8, 4, 0.22));
 }
 
@@ -940,7 +944,7 @@
   width: 96px;
   height: 102px;
   transform-origin: 84% 80%;
-  animation: m3d-wing-idle-l 3.4s ease-in-out infinite;
+  transform: translateZ(56px) rotateY(-12deg);
 }
 
 .m3d-wing-rig.left.is-waving {
@@ -964,7 +968,7 @@
   width: 88px;
   height: 68px;
   transform-origin: 14% 48%;
-  animation: m3d-wing-idle-r 3.4s ease-in-out 0.35s infinite;
+  transform: translateZ(44px) rotateY(12deg);
 }
 
 .m3d-wing-rig.right.is-waving {
@@ -995,9 +999,60 @@
   transform: translateZ(-10px);
 }
 
-.m3d-wing-wall {
+.m3d-wing-side-volume {
   position: absolute;
-  background: linear-gradient(180deg, #fdd746, #f6b51b 50%, #fdd746);
+  left: 50%;
+  top: 50%;
+  width: 25px;
+  height: 86px;
+  translate: -50% -50%;
+  border-radius: 50% 50% 44% 44%;
+  opacity: var(--side-opacity);
+  background: radial-gradient(ellipse at 35% 25%, #ffed99, #fdd746 55%, #f2b323);
+  transform: rotateY(12deg) var(--inv-world);
+}
+
+.m3d-wing-rig.right .m3d-wing-side-volume {
+  height: 38px;
+  transform: rotateY(-12deg) var(--inv-world);
+}
+
+/* Surface decorations disappear edge-on; rounded side profiles stay visible.
+   Apply opacity to individual surfaces, not preserve-3d groups. */
+.m3d-wing-svg,
+.m3d-bp-strap-svg,
+.m3d-scarf-bib-svg,
+.m3d-badge-l-layer,
+.m3d-belly,
+.m3d-sparks > span,
+.m3d-wave-arcs {
+  opacity: var(--flat-opacity);
+}
+
+.m3d-strap-side-volume,
+.m3d-scarf-side-volume {
+  position: absolute;
+  opacity: var(--side-opacity);
+  background: radial-gradient(ellipse at 35% 20%, #ff4947, #ec0f16 65%, #b90910);
+  border-radius: 48%;
+}
+
+.m3d-strap-side-volume {
+  left: 7px;
+  top: 1px;
+  width: 18px;
+  height: 75px;
+  transform: rotateZ(-12deg) rotateY(24deg) var(--inv-world);
+}
+
+.m3d-scarf-side-volume {
+  left: 50%;
+  top: 11px;
+  width: 17px;
+  height: 65px;
+  margin-left: -8.5px;
+  border-radius: 35% 35% 50% 50% / 15% 15% 85% 85%;
+  transform: translateZ(67px) var(--inv-world);
 }
 
 /* 2 Golden curved motion arcs above waving left wing */
@@ -1013,8 +1068,8 @@
 }
 
 @keyframes m3d-arc-bob {
-  0%, 100% { transform: translateZ(20px) scale(1); opacity: 0.92; }
-  50% { transform: translateZ(24px) scale(1.08); opacity: 1; }
+  0%, 100% { transform: translateZ(20px) scale(1); }
+  50% { transform: translateZ(24px) scale(1.08); }
 }
 
 /* ==================== SIDE-SLUNG 3D RED BACKPACK + SHOULDER STRAP (MASCOT.PNG) ==================== */

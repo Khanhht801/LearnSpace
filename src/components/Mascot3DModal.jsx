@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { Box, Eye, Hand, RotateCw, Sparkles, X } from 'lucide-react';
 import './mascot-3d-modal.css';
-import { LEFT_WING_WALLS, RIGHT_WING_WALLS, projectedFootWidth } from './mascotGeometry.js';
+import { projectedFootWidth, profileBlend } from './mascotGeometry.js';
 
 // One shaded surface per part, rather than hundreds of composited CSS faces.
 const FootSurface = memo(function FootSurface({ part, color }) {
@@ -13,11 +13,9 @@ const FootSurface = memo(function FootSurface({ part, color }) {
 
 // Internal billboard spheres tucked inside sculpted SVG shells so 90° side view stays plump & seamless
 const COMB_INTERNAL_CORES = [
-  { x: 34, y: 54, z: 2, w: 36, h: 32 },
-  { x: 58, y: 46, z: 3, w: 40, h: 36 },
-  { x: 76, y: 26, z: 2, w: 48, h: 44 },
-  { x: 92, y: 50, z: 0, w: 38, h: 36 },
-  { x: 112, y: 38, z: -4, w: 34, h: 34 },
+  { x: 48, y: 55, z: 0, w: 62, h: 34 },
+  { x: 76, y: 30, z: 3, w: 48, h: 56 },
+  { x: 116, y: 43, z: -3, w: 24, h: 44 },
 ];
 
 // Broad shanks tuck into the belly. Three overlapping, rounded toes share a
@@ -359,6 +357,11 @@ export default function Mascot3DModal({ open, onClose }) {
         writeStyle('--head-ry', `${p.headRy.toFixed(2)}deg`);
         writeStyle('--eye-x', `${p.eyeX.toFixed(2)}px`);
         writeStyle('--eye-y', `${p.eyeY.toFixed(2)}px`);
+        const bodyProfile = profileBlend(p.ry);
+        const headProfile = profileBlend(p.ry + p.headRy);
+        writeStyle('--flat-opacity', bodyProfile.flat.toFixed(3));
+        writeStyle('--side-opacity', bodyProfile.side.toFixed(3));
+        writeStyle('--comb-flat-opacity', headProfile.flat.toFixed(3));
         const yawKey = p.ry.toFixed(2);
         if (yawKey !== previousYaw) {
           previousYaw = yawKey;
@@ -655,6 +658,7 @@ export default function Mascot3DModal({ open, onClose }) {
 
                   {/* Curved Red Shoulder Strap looping over left shoulder (signature mascot.png detail) */}
                   <div className="m3d-bp-strap-rig" aria-hidden="true">
+                    <span className="m3d-strap-side-volume" />
                     <svg className="m3d-bp-strap-svg back" viewBox="0 0 34 82">
                       <path d="M 12 2 C 28 12, 32 46, 15 80 L 2 73 C 16 45, 14 18, 1 7 Z" fill="#a80905" />
                     </svg>
@@ -678,6 +682,7 @@ export default function Mascot3DModal({ open, onClose }) {
 
                   {/* Wide Draped Red Bandana Scarf + Tilted 3D "L" + 12-Segment Collar + Rear Knot */}
                   <div className="m3d-scarf-group" aria-hidden="true">
+                    <span className="m3d-scarf-side-volume" />
                     {SCARF_RING_ANGLES.map((deg) => (
                       <div
                         key={`ring-${deg}`}
@@ -724,14 +729,14 @@ export default function Mascot3DModal({ open, onClose }) {
                     onAnimationEnd={() => setIsWaving(false)}
                   >
                     <LeftWingSvg className="back" idSuffix="b" />
-                    {LEFT_WING_WALLS.map((style, index) => <span key={index} className="m3d-wing-wall" style={style} />)}
+                    <span className="m3d-wing-side-volume" />
                     <LeftWingSvg className="front" idSuffix="f" />
                   </div>
 
                   {/* Sleek 3-Fingered Extended Right Wing */}
                   <div className={`m3d-wing-rig right${isWaving ? ' is-waving' : ''}`} aria-hidden="true">
                     <RightWingSvg className="back" idSuffix="b" />
-                    {RIGHT_WING_WALLS.map((style, index) => <span key={index} className="m3d-wing-wall" style={style} />)}
+                    <span className="m3d-wing-side-volume" />
                     <RightWingSvg className="front" idSuffix="f" />
                   </div>
 
@@ -742,7 +747,6 @@ export default function Mascot3DModal({ open, onClose }) {
                     {/* Large 3-Lobed Red Comb (Sculpted SVG Crown + Internal Billboard Spheres) */}
                     <div className="m3d-comb-rig">
                       <CombSvg className="back" idSuffix="b" />
-                      <CombSvg className="mid-b" idSuffix="mb" />
                       {COMB_INTERNAL_CORES.map((c, idx) => (
                         <div
                           key={`cc-${idx}`}
@@ -760,7 +764,6 @@ export default function Mascot3DModal({ open, onClose }) {
                           />
                         </div>
                       ))}
-                      <CombSvg className="mid-a" idSuffix="ma" />
                       <CombSvg className="front" idSuffix="f" />
                     </div>
 
@@ -941,7 +944,7 @@ export default function Mascot3DModal({ open, onClose }) {
               <h3 className="m3d-section-title">Thiết kế chuẩn bản gốc</h3>
               <ul className="m3d-notes">
                 <li>Tỷ lệ đầu–thân bầu tròn liền khối, mắt chữ D tròng trắng lưỡi liềm, mỏ cánh chim có lỗ mũi & lưỡi san hô.</li>
-                <li>Cánh 3 ngón lông mượt kết hợp lõi cầu 3D bên trong giúp xoay góc ngang 90° vẫn tròn đầy.</li>
+                <li>Cánh xòe ba đầu lông, chân tròn ba ngón theo thiết kế gốc.</li>
                 <li>Ba lô đỏ đeo lệch vai trái kèm quai vòng qua vai và khóa cài <code>#EEE7E5</code> đúng như ảnh gốc.</li>
               </ul>
             </div>

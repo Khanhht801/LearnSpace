@@ -1,21 +1,14 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { Box, Eye, Hand, RotateCw, Sparkles, X } from 'lucide-react';
 import './mascot-3d-modal.css';
-import { spherePatches, footSurfacePatches, LEFT_WING_WALLS, RIGHT_WING_WALLS } from './mascotGeometry.js';
+import { LEFT_WING_WALLS, RIGHT_WING_WALLS, projectedFootWidth } from './mascotGeometry.js';
 
-const BODY_PATCHES = spherePatches();
-const FOOT_PATCHES = footSurfacePatches();
-
-const Ellipsoid = memo(function Ellipsoid({ width, height, depth, color, small = false }) {
-  return (
-    <div className="m3d-solid" style={{
-      width, height: width, top: (height - width) / 2,
-      '--radius': `${width / 2}px`, '--solid-color': color,
-      transform: `scale3d(1, ${height / width}, ${depth / width})`,
-    }}>
-      {(small ? FOOT_PATCHES : BODY_PATCHES).map((style, index) => <span key={index} className="m3d-solid-patch" style={style} />)}
-    </div>
-  );
+// One shaded surface per part, rather than hundreds of composited CSS faces.
+const FootSurface = memo(function FootSurface({ part, color }) {
+  return <span className="m3d-foot-surface" data-foot-width={part.w} data-foot-depth={part.d} style={{
+    width: part.w, height: part.h, '--foot-color': color,
+    '--foot-yaw': `${part.yaw || 0}deg`, '--foot-tilt': `${part.tilt || 0}deg`,
+  }} />;
 });
 
 // Internal billboard spheres tucked inside sculpted SVG shells so 90° side view stays plump & seamless
@@ -297,6 +290,17 @@ export default function Mascot3DModal({ open, onClose }) {
     if (!open) return undefined;
     let rafId = 0;
     let lastTime = performance.now();
+    const viewport = viewportRef.current;
+    const previousStyles = new Map();
+    const footSurfaces = [...(viewport?.querySelectorAll('[data-foot-width]') || [])].map((element) => ({
+      element, width: Number(element.dataset.footWidth), depth: Number(element.dataset.footDepth),
+    }));
+    let previousYaw = '';
+    const writeStyle = (property, value) => {
+      if (previousStyles.get(property) === value) return;
+      previousStyles.set(property, value);
+      viewport?.style.setProperty(property, value);
+    };
 
     const step = (now) => {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -346,20 +350,30 @@ export default function Mascot3DModal({ open, onClose }) {
 
       const vp = viewportRef.current;
       if (vp) {
-        vp.style.setProperty('--rx', `${p.rx.toFixed(2)}deg`);
-        vp.style.setProperty('--ry', `${p.ry.toFixed(2)}deg`);
-        vp.style.setProperty('--zoom', p.zoom.toFixed(3));
-        vp.style.setProperty('--light-x', `${lightX}%`);
-        vp.style.setProperty('--light-y', `${lightY}%`);
-        vp.style.setProperty('--head-rx', `${p.headRx.toFixed(2)}deg`);
-        vp.style.setProperty('--head-ry', `${p.headRy.toFixed(2)}deg`);
-        vp.style.setProperty('--eye-x', `${p.eyeX.toFixed(2)}px`);
-        vp.style.setProperty('--eye-y', `${p.eyeY.toFixed(2)}px`);
+        writeStyle('--rx', `${p.rx.toFixed(2)}deg`);
+        writeStyle('--ry', `${p.ry.toFixed(2)}deg`);
+        writeStyle('--zoom', p.zoom.toFixed(3));
+        writeStyle('--light-x', `${lightX}%`);
+        writeStyle('--light-y', `${lightY}%`);
+        writeStyle('--head-rx', `${p.headRx.toFixed(2)}deg`);
+        writeStyle('--head-ry', `${p.headRy.toFixed(2)}deg`);
+        writeStyle('--eye-x', `${p.eyeX.toFixed(2)}px`);
+        writeStyle('--eye-y', `${p.eyeY.toFixed(2)}px`);
+        const yawKey = p.ry.toFixed(2);
+        if (yawKey !== previousYaw) {
+          previousYaw = yawKey;
+          writeStyle('--view-front', Math.cos(yawRad).toFixed(4));
+          for (const surface of footSurfaces) {
+            const width = `${projectedFootWidth(surface.width, surface.depth, p.ry).toFixed(2)}px`;
+            if (surface.element.style.width !== width) surface.element.style.width = width;
+          }
+        }
       }
 
       if (anglePillRef.current) {
         const yaw = ((Math.round(p.ry) % 360) + 360) % 360;
-        anglePillRef.current.textContent = `Y ${yaw}° · X ${Math.round(p.rx)}°`;
+        const label = `Y ${yaw}° · X ${Math.round(p.rx)}°`;
+        if (anglePillRef.current.textContent !== label) anglePillRef.current.textContent = label;
       }
 
       rafId = requestAnimationFrame(step);
@@ -658,7 +672,7 @@ export default function Mascot3DModal({ open, onClose }) {
 
                   {/* Unified Plump Lower Torso + Large Warm Cream Belly */}
                   <div className="m3d-body-group" aria-hidden="true">
-                    <Ellipsoid width={154} height={124} depth={120} color="#fdca2e" />
+                    <div className="m3d-body-sphere" />
                     <div className="m3d-belly" />
                   </div>
 
@@ -723,7 +737,7 @@ export default function Mascot3DModal({ open, onClose }) {
 
                   {/* Wide Chubby Chick Head + Large Sculpted 3-Lobe Red Comb + Exact Face */}
                   <div className="m3d-head-group" aria-hidden="true">
-                    <Ellipsoid width={168} height={138} depth={136} color="#fce785" />
+                    <div className="m3d-head-sphere" />
 
                     {/* Large 3-Lobed Red Comb (Sculpted SVG Crown + Internal Billboard Spheres) */}
                     <div className="m3d-comb-rig">
@@ -830,7 +844,7 @@ export default function Mascot3DModal({ open, onClose }) {
                         width: part.w, height: part.h,
                         transform: `translateZ(${part.z}px) rotateZ(${part.tilt || 0}deg) rotateY(${part.yaw || 0}deg)`,
                       }}>
-                        <Ellipsoid width={part.w} height={part.h} depth={part.d} color={index === 0 ? '#f6a20a' : '#ffb51b'} small />
+                        <FootSurface part={part} color={index === 0 ? '#f6a20a' : '#ffb51b'} />
                       </div>
                     ))}
                   </div>
@@ -842,7 +856,7 @@ export default function Mascot3DModal({ open, onClose }) {
                         width: part.w, height: part.h,
                         transform: `translateZ(${part.z}px) rotateZ(${part.tilt || 0}deg) rotateY(${part.yaw || 0}deg)`,
                       }}>
-                        <Ellipsoid width={part.w} height={part.h} depth={part.d} color={index === 0 ? '#f6a20a' : '#ffb51b'} small />
+                        <FootSurface part={part} color={index === 0 ? '#f6a20a' : '#ffb51b'} />
                       </div>
                     ))}
                   </div>

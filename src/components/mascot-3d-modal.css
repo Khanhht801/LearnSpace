@@ -183,6 +183,7 @@
   --head-ry: 0deg;
   --eye-x: 0px;
   --eye-y: 0px;
+  --view-front: 0.9781;
   /* Exact inverse camera rotations keep spherical cores solid & smooth at ALL 360° angles */
   --inv-world: rotateY(calc(-1 * var(--ry))) rotateX(calc(-1 * var(--rx)));
   --inv-head: rotateY(calc(-1 * var(--head-ry))) rotateX(calc(-1 * var(--head-rx))) rotateY(calc(-1 * var(--ry))) rotateX(calc(-1 * var(--rx)));
@@ -463,22 +464,25 @@
   transform-style: preserve-3d;
 }
 
-/* Closed ellipsoid surfaces retain depth and occlusion at every camera angle. */
-.m3d-solid {
+/* Camera-facing shaded volumes keep the model cheap to composite. */
+.m3d-body-sphere,
+.m3d-head-sphere {
   position: absolute;
-  left: 0;
-  transform-style: preserve-3d;
+  inset: 0;
+  border-radius: 50%;
 }
 
-.m3d-solid-patch {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  margin: 0;
-  translate: -50% -50%;
-  background-color: var(--solid-color);
-  background-blend-mode: normal;
-  backface-visibility: hidden;
+.m3d-body-sphere {
+  background: radial-gradient(circle at var(--light-x) 30%, #fce988, #fdd949 38%, #fdca2e 68%, #efa009);
+  box-shadow: inset 0 -12px 20px #d96e0038;
+  transform: var(--inv-world);
+}
+
+.m3d-head-sphere {
+  border-radius: 50% 50% 46% 46% / 56% 56% 44% 44%;
+  background: radial-gradient(circle at var(--light-x) var(--light-y), #fff5be, #fce785 26%, #fdd949 56%, #fdca2e 82%);
+  box-shadow: inset 0 -12px 20px #e07e0033;
+  transform: var(--inv-head);
 }
 
 /* Large warm cream belly oval matching mascot.png (64% of torso width!) */
@@ -1195,6 +1199,18 @@
 .m3d-foot-part {
   position: absolute;
   transform-style: preserve-3d;
+}
+
+.m3d-foot-surface {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 35% 25%, #ffdc76, var(--foot-color) 54%, #e58b06);
+  box-shadow: inset 0 -2px 4px #b8660024;
+  transform: rotateY(calc(-1 * var(--foot-yaw))) rotateZ(calc(-1 * var(--foot-tilt))) var(--inv-world) rotateZ(calc(var(--foot-tilt) * var(--view-front)));
 }
 
 /* ==================== 3 BOLD GOLDEN ENERGY SPARKS (TOP-RIGHT) ==================== */

@@ -1,119 +1,115 @@
-import assert from 'node:assert/strict';
+﻿import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Box3, Raycaster, Vector3 } from 'three';
 import { createMascotModel, disposeMascot } from './mascotModel.js';
+import { REFERENCE_PARTS, REFERENCE_OCCLUDERS, REFERENCE_ORIGIN, REFERENCE_SCALE, REFERENCE_SIZE } from './mascotReference.js';
 
-test('comb and wings have closed, curved volumes instead of flat caps', () => {
+const sourcePoint = (x, y, z = 8) => new Vector3((x - REFERENCE_ORIGIN[0]) * REFERENCE_SCALE, (REFERENCE_ORIGIN[1] - y) * REFERENCE_SCALE, z);
+
+test('reference parts remain closed volumes, including both wings and the crown', () => {
   const model = createMascotModel();
   try {
-    for (const name of ['comb-small-lobe', 'comb-swept-lobe', 'comb-crown-lobe', 'waving-wing', 'extended-wing']) {
-      const mesh = model.root.getObjectByName(name);
-      const { geometry } = mesh;
+    for (const part of REFERENCE_PARTS) {
+      const { geometry } = model.root.getObjectByName(part.id);
       geometry.computeBoundingBox();
-      assert.ok(geometry.boundingBox.max.z - geometry.boundingBox.min.z > 0.2, `${name} needs thickness`);
+      assert.ok(geometry.boundingBox.max.z - geometry.boundingBox.min.z > 0.005, `${part.id} must have thickness`);
       const edges = new Map();
-      const position = geometry.attributes.position;
-      const vertexKey = (index) => [position.getX(index), position.getY(index), position.getZ(index)].map((value) => Math.round(value * 1e5)).join(',');
       for (let index = 0; index < geometry.index.count; index += 3) {
-        const face = [0, 1, 2].map((offset) => vertexKey(geometry.index.getX(index + offset)));
-        // Sphere UV seams duplicate vertices; pole triangles can have zero area.
-        if (new Set(face).size < 3) continue;
-        for (let edge = 0; edge < 3; edge++) {
-          const a = face[edge];
-          const b = face[(edge + 1) % 3];
-          const key = a < b ? `${a}:${b}` : `${b}:${a}`;
-          edges.set(key, (edges.get(key) || 0) + 1);
+        const face = [0, 1, 2].map((offset) => geometry.index.getX(index + offset));
+        for (let side = 0; side < 3; side++) {
+          const a = face[side];
+          const b = face[(side + 1) % 3];
+          const edge = a < b ? `${a}:${b}` : `${b}:${a}`;
+          edges.set(edge, (edges.get(edge) || 0) + 1);
         }
       }
-      assert.ok([...edges.values()].every((count) => count === 2), `${name} has an open or non-manifold edge`);
+      assert.ok([...edges.values()].every((count) => count === 2), `${part.id} has an open edge`);
       assert.ok([...geometry.attributes.position.array].every(Number.isFinite));
     }
   } finally { disposeMascot(model.root); }
 });
 
-test('head and body remain solid from both side views and a full turn', () => {
+test('portrait UVs preserve source coordinates through every rig pivot', () => {
+  const model = createMascotModel();
+  try {
+    model.root.updateMatrixWorld(true);
+    for (const part of REFERENCE_PARTS) {
+      const mesh = model.root.getObjectByName(part.id);
+      const uv = mesh.geometry.attributes.portraitUv;
+      const position = mesh.geometry.attributes.position;
+      for (let index = 0; index < position.count; index += 73) {
+        const world = mesh.localToWorld(new Vector3().fromBufferAttribute(position, index));
+        const expected = sourcePoint(uv.getX(index) * REFERENCE_SIZE, (1 - uv.getY(index)) * REFERENCE_SIZE);
+        assert.ok(Math.abs(world.x - expected.x) < 1e-5 && Math.abs(world.y - expected.y) < 1e-5, `${part.id} does not align with its original image pixels`);
+      }
+    }
+    for (const ids of Object.values(REFERENCE_OCCLUDERS)) {
+      for (const id of ids) assert.ok(model.root.getObjectByName(id), `Missing occluder: ${id}`);
+    }
+  } finally { disposeMascot(model.root); }
+});
+
+test('head and torso retain solid profiles for a complete turn', () => {
   const model = createMascotModel();
   const ray = new Raycaster();
   try {
     for (let yaw = 0; yaw <= 360; yaw += 15) {
       model.root.rotation.y = yaw * Math.PI / 180;
       model.root.updateMatrixWorld(true);
-      for (const [name, y] of [['head', 2.66], ['body', 1.26]]) {
+      for (const [id, y] of [['head', 2.7], ['body', 1.25]]) {
         ray.set(new Vector3(0, y, 8), new Vector3(0, 0, -1));
-        assert.ok(ray.intersectObject(model.root.getObjectByName(name)).length > 0, `${name} disappears at ${yaw}°`);
+        assert.ok(ray.intersectObject(model.root.getObjectByName(id)).length > 0, `${id} disappears at ${yaw} degrees`);
       }
     }
   } finally { disposeMascot(model.root); }
 });
 
-test('reference proportions retain a broad head and a compact torso', () => {
-  const model = createMascotModel();
-  try {
-    model.root.updateMatrixWorld(true);
-    const head = new Box3().setFromObject(model.root.getObjectByName('head')).getSize(new Vector3());
-    const body = new Box3().setFromObject(model.root.getObjectByName('body')).getSize(new Vector3());
-    assert.ok(head.x / head.y > 1.3 && head.x / head.y < 1.45, 'Head must keep the broad reference silhouette');
-    assert.ok(head.x / body.x > 1.2 && head.x / body.x < 1.3, 'Head must be wider than torso');
-  } finally { disposeMascot(model.root); }
-});
-
-test('eyes keep their raised lower arch instead of becoming oval buttons', () => {
+test('eyes keep the reference lower arch and have independent blink hinges', () => {
   const model = createMascotModel();
   const ray = new Raycaster();
   try {
     model.root.updateMatrixWorld(true);
-    for (const side of [-1, 1]) {
-      const eye = model.root.getObjectByName(`eye-rim-${side}`);
-      ray.set(new Vector3(side * 0.51, 2.66 + 0.03 - 0.11, 5), new Vector3(0, 0, -1));
-      assert.equal(ray.intersectObject(eye).length, 0, 'Centre of lower eye contour must curve up');
-      ray.ray.origin.x -= 0.225 * (side > 0 ? 0.85 : 1);
-      assert.ok(ray.intersectObject(eye).length > 0, 'Lower outside corner must remain visible');
+    for (const [id, x, y, edgeX, edgeY] of [['eye-left', 530, 490, 465, 480], ['eye-right', 823, 462, 776, 453]]) {
+      const mesh = model.root.getObjectByName(id);
+      ray.set(sourcePoint(x, y), new Vector3(0, 0, -1));
+      assert.equal(ray.intersectObject(mesh).length, 0);
+      ray.ray.origin.copy(sourcePoint(edgeX, edgeY));
+      assert.ok(ray.intersectObject(mesh).length > 0);
     }
+    assert.equal(model.eyes.length, 2);
+    assert.ok(model.eyes.every((eye) => eye.parent === model.head));
   } finally { disposeMascot(model.root); }
 });
 
-test('each three-feather wing has one connected skin', () => {
-  const model = createMascotModel();
-  try {
-    for (const wing of [model.leftWing, model.rightWing]) {
-      assert.equal(wing.children.length, 1);
-      const geometry = wing.children[0].geometry;
-      const parents = Int32Array.from({ length: geometry.attributes.position.count }, (_, index) => index);
-      const root = (vertex) => {
-        while (parents[vertex] !== vertex) {
-          parents[vertex] = parents[parents[vertex]];
-          vertex = parents[vertex];
-        }
-        return vertex;
-      };
-      for (let index = 0; index < geometry.index.count; index += 3) {
-        const a = root(geometry.index.getX(index));
-        parents[root(geometry.index.getX(index + 1))] = a;
-        parents[root(geometry.index.getX(index + 2))] = a;
-      }
-      assert.equal(new Set([...parents].map((_, index) => root(index))).size, 1);
-    }
-  } finally { disposeMascot(model.root); }
-});
-
-test('feet have three forward toes, broad palms and shanks tucked into the body', () => {
+test('scarf, pocket and toes follow their supporting volume', () => {
   const model = createMascotModel();
   try {
     model.root.updateMatrixWorld(true);
-    for (const side of [-1, 1]) {
-      const foot = model.root.getObjectByName(`foot-${side}`);
-      const toes = foot.children.filter((part) => part.name.startsWith('toe-'));
-      assert.equal(toes.length, 3);
-      assert.ok(toes.every((toe) => toe.position.z > foot.getObjectByName('shank').position.z));
-      assert.ok(toes[1].scale.z > toes[0].scale.z && toes[1].scale.z > toes[2].scale.z);
-      const shank = new Box3().setFromObject(foot.getObjectByName('shank'));
-      const body = new Box3().setFromObject(model.root.getObjectByName('body'));
-      assert.ok(shank.intersectsBox(body));
+    const body = new Box3().setFromObject(model.root.getObjectByName('body'));
+    const scarf = new Box3().setFromObject(model.root.getObjectByName('bandana'));
+    assert.ok(scarf.intersectsBox(body), 'Scarf must touch the torso');
+    for (const side of ['left', 'right']) {
+      const foot = new Box3().setFromObject(model.root.getObjectByName(`foot-${side}`));
+      for (let toe = 1; toe <= 3; toe++) {
+        assert.ok(foot.intersectsBox(new Box3().setFromObject(model.root.getObjectByName(`toe-${side}-${toe}`))));
+      }
     }
   } finally { disposeMascot(model.root); }
 });
 
-test('GPU resources shared by parts are disposed once', () => {
+test('cached CPU geometry is never mutated by rig transforms or a previous opening', () => {
+  const first = createMascotModel();
+  const original = first.root.getObjectByName('head').geometry.attributes.position.array.slice();
+  const second = createMascotModel();
+  try {
+    assert.notEqual(first.root.getObjectByName('head').geometry, second.root.getObjectByName('head').geometry);
+    assert.deepEqual(second.root.getObjectByName('head').geometry.attributes.position.array, original);
+    disposeMascot(first.root);
+    assert.deepEqual(second.root.getObjectByName('head').geometry.attributes.position.array, original);
+  } finally { disposeMascot(second.root); }
+});
+
+test('GPU buffers and shared materials are released once per opening', () => {
   const model = createMascotModel();
   const resources = new Set();
   model.root.traverse((part) => {

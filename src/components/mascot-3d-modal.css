@@ -506,7 +506,8 @@
   .m3d-panel { overflow-y: visible; }
   .m3d-stage-col { border-right: 0; border-bottom: 1px solid var(--border); min-height: 390px; }
   .m3d-viewport { min-height: 390px; }
-  .m3d-ref-card { width: 64px; padding: 5px; }
+  .m3d-ref-card { left: auto; right: 10px; bottom: 8px; width: 50px; padding: 4px; }
+  .m3d-ref-card span { font-size: 0.6rem; line-height: 1.2; }
   .m3d-speech { top: 48px; right: 12px; max-width: 175px; font-size: 0.78rem; }
 }
 

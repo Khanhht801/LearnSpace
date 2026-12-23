@@ -8,6 +8,7 @@ export default function MascotCanvas({ renderRef, isWaving, isJumping, isPetted,
   const motion = useRef({ wave: -Infinity, jump: -Infinity, pet: -Infinity, burst: -Infinity });
   const state = useRef({});
   const [unavailable, setUnavailable] = useState(false);
+  const [artworkReady, setArtworkReady] = useState(false);
   useEffect(() => { state.current = { isHappy, isBlinking, onWaveEnd, onJumpEnd, onPetEnd }; });
   useEffect(() => { if (isWaving) motion.current.wave = performance.now(); }, [isWaving]);
   useEffect(() => { if (isJumping) motion.current.jump = performance.now(); }, [isJumping]);
@@ -45,7 +46,20 @@ export default function MascotCanvas({ renderRef, isWaving, isJumping, isPetted,
     let environment = createEnvironment();
     scene.environment = environment.texture;
     scene.environmentIntensity = 0.22;
-    const model = createMascotModel();
+    let disposed = false;
+    let portraitDisposed = false;
+    let model;
+    const portrait = new THREE.TextureLoader().load('/mascot.png', () => {
+      if (disposed) { disposePortrait(); return; }
+      model.enablePortrait();
+      setArtworkReady(true);
+    }, undefined, () => { if (!disposed) setUnavailable(true); });
+    const disposePortrait = () => {
+      if (!portraitDisposed) { portrait.dispose(); portraitDisposed = true; }
+    };
+    portrait.colorSpace = THREE.SRGBColorSpace;
+    portrait.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    model = createMascotModel({ portrait });
     scene.add(model.root);
     scene.add(new THREE.HemisphereLight('#fff8eb', '#c89b6c', 1.2));
     const key = new THREE.DirectionalLight('#fff6e6', 3);
@@ -66,8 +80,9 @@ export default function MascotCanvas({ renderRef, isWaving, isJumping, isPetted,
 
     const platform = new THREE.Mesh(new THREE.CylinderGeometry(1.56, 1.61, 0.13, 80), new THREE.MeshStandardMaterial({ color: '#e8a59b', roughness: 0.65 }));
     platform.position.y = -0.085;
+    platform.rotation.x = 0.14;
     platform.receiveShadow = true;
-    model.root.add(platform);
+    scene.add(platform);
     const particles = new THREE.Group();
     for (let index = 0; index < 10; index++) {
       const particle = new THREE.Mesh(new THREE.OctahedronGeometry(0.06), new THREE.MeshStandardMaterial({ color: index % 2 ? '#ff5348' : '#ffcb32', roughness: 0.35 }));
@@ -116,9 +131,9 @@ export default function MascotCanvas({ renderRef, isWaving, isJumping, isPetted,
       model.root.position.add(new THREE.Vector3(0, -2.1, 0).applyEuler(model.root.rotation));
       const jumpAmount = jumpTime < 0.82 ? Math.max(0, Math.sin((jumpTime / 0.82) * Math.PI)) : 0;
       model.character.position.y = jumpAmount * 0.55;
-      model.character.scale.set(1, reducedMotion.matches ? 1 : 1 + Math.sin(now / 650) * 0.006, 1);
+      model.character.scale.set(1, 1, 1);
       model.character.rotation.z = petTime < 0.56 ? Math.sin(petTime * 28) * 0.045 : 0;
-      model.head.rotation.set(-physics.headRx * degrees, physics.headRy * degrees, 0.09);
+      model.head.rotation.set(-physics.headRx * degrees, physics.headRy * degrees, 0);
       model.leftWing.rotation.z = waveTime < 1.6 ? Math.sin(waveTime * Math.PI * 5) * -0.28 : 0;
       model.rightWing.rotation.z = waveTime < 1.6 ? Math.sin(waveTime * Math.PI * 5) * 0.15 : 0;
       for (const eye of model.eyes) eye.scale.y = state.current.isBlinking ? 0.08 : state.current.isHappy ? 0.82 : 1;
@@ -149,11 +164,13 @@ export default function MascotCanvas({ renderRef, isWaving, isJumping, isPetted,
     };
     renderRef.current = render;
     return () => {
+      disposed = true;
       if (renderRef.current === render) renderRef.current = null;
       observer.disconnect();
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
       disposeMascot(scene);
+      disposePortrait();
       environment.dispose();
       key.shadow.dispose();
       renderer.dispose();
@@ -163,6 +180,6 @@ export default function MascotCanvas({ renderRef, isWaving, isJumping, isPetted,
   }, [renderRef]);
 
   return <div className="m3d-canvas-host" ref={hostRef}>
-    {unavailable && <div className="m3d-render-fallback" role="status"><img src="/mascot.png" alt="Linh vật gà LearnSpace" /><p>Thiết bị chưa hiển thị được 3D. Bạn vẫn có thể xem thiết kế gốc.</p></div>}
+    {(unavailable || !artworkReady) && <div className="m3d-render-fallback" role="status"><img src="/mascot.png" alt="Linh vật gà LearnSpace" /><p>{unavailable ? 'Thiết bị chưa hiển thị được 3D. Bạn vẫn có thể xem thiết kế gốc.' : 'Đang dựng mô hình từ ảnh mẫu…'}</p></div>}
   </div>;
 }

@@ -4,12 +4,12 @@ import './mascot-3d-modal.css';
 const MascotCanvas = lazy(() => import('./MascotCanvas.jsx'));
 
 const QUICK_VIEWS = [
-  { id: 'hero', label: 'Góc mẫu gốc', rotX: -4, rotY: 12 },
-  { id: 'front', label: 'Chính diện', rotX: -4, rotY: 0 },
-  { id: 'side', label: 'Góc ngang 90°', rotX: -4, rotY: 90 },
-  { id: 'other-side', label: 'Góc ngang 270°', rotX: -4, rotY: 270 },
-  { id: 'back', label: 'Mặt sau & Ba lô', rotX: -4, rotY: 195 },
-  { id: 'top', label: 'Góc trên', rotX: -26, rotY: 10 },
+  { id: 'hero', label: 'Góc mẫu gốc', rotX: 0, rotY: 0 },
+  { id: 'front', label: 'Góc trước', rotX: 0, rotY: -12 },
+  { id: 'side', label: 'Góc ngang 90°', rotX: 0, rotY: 90 },
+  { id: 'other-side', label: 'Góc ngang 270°', rotX: 0, rotY: 270 },
+  { id: 'back', label: 'Mặt sau & Ba lô', rotX: 0, rotY: 180 },
+  { id: 'top', label: 'Góc trên', rotX: -26, rotY: 0 },
 ];
 
 const PALETTE_SWATCHES = [
@@ -60,10 +60,10 @@ export default function Mascot3DModal({ open, onClose }) {
   const happyTimerRef = useRef(null);
   const autoRotateRef = useRef(false);
 
-  // Default pose matches mascot.png exact 3/4 right-facing gaze (rotY: 12°, rotX: -4°)
+  // The reference image's three-quarter pose is the reconstructed rest pose.
   const physRef = useRef({
-    rx: -4,
-    ry: 12,
+    rx: 0,
+    ry: 0,
     targetRx: null,
     targetRy: null,
     velX: 0,
@@ -179,7 +179,7 @@ export default function Mascot3DModal({ open, onClose }) {
       if (!p.dragging) {
         if (autoRotateRef.current) {
           p.ry += dt * 36;
-          p.rx += (-4 - p.rx) * Math.min(1, dt * 4);
+          p.rx += -p.rx * Math.min(1, dt * 4);
           p.velX = 0;
           p.velY = 0;
         } else if (p.targetRx !== null && p.targetRy !== null) {
@@ -390,7 +390,7 @@ export default function Mascot3DModal({ open, onClose }) {
             <div className="m3d-stage-toolbar">
               <span className="m3d-hint-pill">Kéo mượt 360° · Chạm vào gà để vuốt ve</span>
               <span ref={anglePillRef} className="m3d-angle-pill" aria-live="off">
-                Y 12° · X -4°
+                Y 0° · X 0°
               </span>
             </div>
 

@@ -1,10 +1,11 @@
 ﻿import * as THREE from 'three';
 import { silhouetteGeometry } from './mascotSculpt.js';
-import { REFERENCE_PARTS, REFERENCE_OCCLUDERS, REFERENCE_SIZE, REFERENCE_SCALE, REFERENCE_ORIGIN } from './mascotReference.js';
+import { REFERENCE_PARTS, REFERENCE_OCCLUDERS, REFERENCE_OUTLINES, REFERENCE_SIZE, REFERENCE_SCALE, REFERENCE_ORIGIN } from './mascotReference.js';
 
 const geometryCache = new Map();
 const partById = new Map(REFERENCE_PARTS.map((part) => [part.id, part]));
 const xy = (x, y) => [(x - REFERENCE_ORIGIN[0]) * REFERENCE_SCALE, (REFERENCE_ORIGIN[1] - y) * REFERENCE_SCALE];
+const sourceOutlines = REFERENCE_OUTLINES.map((path) => referenceShape(path).getPoints(1));
 const attachments = {
   'backpack-pocket': { parents: ['backpack'], offset: 0.025 },
   'backpack-flap': { parents: ['backpack', 'backpack-pocket'], offset: 0.025 },
@@ -71,7 +72,7 @@ function referenceShape(path) {
 function geometryFor(part) {
   if (!geometryCache.has(part.id)) {
     const resolution = part.depth < 0.1 ? 40 : 48;
-    const geometry = silhouetteGeometry(referenceShape(part.path), part.depth, undefined, resolution, part.roundness || 0.12);
+    const geometry = silhouetteGeometry(referenceShape(part.path), part.depth, undefined, resolution, part.roundness || 0.12, sourceOutlines);
     const positions = geometry.attributes.position;
     const uv = [];
     const front = [];

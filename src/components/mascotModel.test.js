@@ -81,6 +81,19 @@ test('eyes keep the reference lower arch and have independent blink hinges', () 
   } finally { disposeMascot(model.root); }
 });
 
+test('the source alpha contour trims excess torso geometry while retaining its volume', () => {
+  const model = createMascotModel();
+  const ray = new Raycaster();
+  try {
+    model.root.updateMatrixWorld(true);
+    const torso = model.root.getObjectByName('body');
+    ray.set(sourcePoint(908, 855), new Vector3(0, 0, -1));
+    assert.equal(ray.intersectObject(torso).length, 0, 'Do not extend the torso past the original outer edge');
+    ray.ray.origin.copy(sourcePoint(866, 855));
+    assert.ok(ray.intersectObject(torso).length > 0, 'The trimmed torso must remain solid');
+  } finally { disposeMascot(model.root); }
+});
+
 test('scarf, pocket and toes follow their supporting volume', () => {
   const model = createMascotModel();
   try {

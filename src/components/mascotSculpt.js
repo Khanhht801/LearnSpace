@@ -2,7 +2,7 @@ import { BufferGeometry, Float32BufferAttribute } from 'three';
 import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
 // Keep the traced reference outline while giving both sides a rounded skin.
 // Sampling a solid field also closes the edge at every viewing angle.
-export function silhouetteGeometry(shape, depth, material, resolution = 64, roundness = 0.12) {
+export function silhouetteGeometry(shape, depth, material, resolution = 64, roundness = 0.12, clipOutlines = []) {
   const outline = shape.getPoints(20);
   const xs = outline.map((point) => point.x);
   const ys = outline.map((point) => point.y);
@@ -25,7 +25,28 @@ export function silhouetteGeometry(shape, depth, material, resolution = 64, roun
         nearest = Math.min(nearest, Math.hypot(px - a.x - dx * t, py - a.y - dy * t));
         if ((a.y > py) !== (b.y > py) && px < (b.x - a.x) * (py - a.y) / (b.y - a.y) + a.x) inside = !inside;
       }
-      distance[y * resolution + x] = nearest * (inside ? 1 : -1);
+      let signed = nearest * (inside ? 1 : -1);
+      // Intersect the inferred part with the original image's outer contour.
+      // This trims excess silhouette as geometry, keeping a closed side wall.
+      if (signed > -0.12 && clipOutlines.length) {
+        let clipInside = false;
+        let clipNearest = Infinity;
+        for (const clip of clipOutlines) {
+          let inContour = false;
+          for (let index = 0; index < clip.length; index++) {
+            const a = clip[index];
+            const b = clip[(index + 1) % clip.length];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const t = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / Math.max(dx * dx + dy * dy, 1e-12)));
+            clipNearest = Math.min(clipNearest, Math.hypot(px - a.x - dx * t, py - a.y - dy * t));
+            if ((a.y > py) !== (b.y > py) && px < (b.x - a.x) * (py - a.y) / (b.y - a.y) + a.x) inContour = !inContour;
+          }
+          clipInside ||= inContour;
+        }
+        signed = Math.min(signed, clipNearest * (clipInside ? 1 : -1));
+      }
+      distance[y * resolution + x] = signed;
     }
   }
   const surface = new MarchingCubes(resolution, material, false, false, 32000);

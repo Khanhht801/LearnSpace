@@ -1,3 +1,4 @@
+import ContributionLink from './ContributionLink.jsx';
 const steps = [
   { title: 'Chuẩn bị tài liệu', text: 'Chọn file dễ đọc, kiểm tra nội dung và nguồn tài liệu. Mỗi file có dung lượng tối đa 10 MB.' },
   { title: 'Giới thiệu nội dung', text: 'Điền tiêu đề, mô tả, chủ đề, trình độ và tên hoặc bút danh để người học biết tài liệu có phù hợp với mình.' },
@@ -12,7 +13,7 @@ const checklist = [
   { title: 'Bảo vệ thông tin cá nhân', text: 'Xóa số điện thoại, địa chỉ và những thông tin riêng tư bạn không muốn hiển thị công khai.' },
 ];
 
-export default function ContributionGuide({ onShare }) {
+export default function ContributionGuide() {
   return (
     <>
       <section className="contribution-steps" aria-labelledby="contribution-steps-title">
@@ -33,7 +34,7 @@ export default function ContributionGuide({ onShare }) {
                 </details>
               </li>
             ))}</ul>
-            <div className="contribution-ready"><p><strong>Sẵn sàng chia sẻ điều hữu ích?</strong><br />File và tên hiển thị của bạn sẽ được đăng công khai.</p><button type="button" aria-haspopup="dialog" onClick={onShare}>Chia sẻ tài liệu <span aria-hidden="true">↗</span></button></div>
+            <div className="contribution-ready"><p><strong>Sẵn sàng chia sẻ điều hữu ích?</strong><br />File và tên hiển thị của bạn sẽ được đăng công khai.</p><ContributionLink className="button-link">Chia sẻ tài liệu <span aria-hidden="true">↗</span></ContributionLink></div>
           </div>
         </div>
       </section>

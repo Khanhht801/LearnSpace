@@ -545,7 +545,7 @@ body:has(.contribution-dialog[open]) { overflow: hidden; }
 .contribution-ready { border-top: 1px solid #f3e4e5; padding-top: 24px; margin-top: 4px; }
 .contribution-ready p { color: #575153; font-size: var(--text-small); }
 .contribution-ready strong { color: #252525; font-size: var(--text-lead); }
-.contribution-ready button { min-height: 52px; }
+.contribution-ready .button-link { min-height: 52px; }
 .upload-success p { margin: 0 0 10px; }
 .upload-success a { color: #176445; font-weight: 700; }
 @media (max-width: 991px) {
@@ -562,7 +562,7 @@ body:has(.contribution-dialog[open]) { overflow: hidden; }
   .contribution-step-number { margin-bottom: 16px; }
   .contribution-checklist-panel { padding: 24px 20px; border-radius: 24px; }
   .contribution-full .contribution-options .contribution-format-note { padding: 18px 0 32px; }
-  .contribution-ready button { width: 100%; }
+  .contribution-ready .button-link { width: 100%; }
 }
 
 /* Contribution invitation */

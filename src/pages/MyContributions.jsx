@@ -1,3 +1,4 @@
+import ContributionLink from '../components/ContributionLink.jsx';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase.js';
@@ -37,7 +38,7 @@ export default function MyContributions() {
   }
 
   return <div className="community-page"><div className="community-inner">
-    <p className="eyebrow">ĐÓNG GÓP CỦA BẠN</p><h1>Tài liệu đã gửi</h1><Link to="/contribute">Gửi tài liệu mới →</Link>
+    <p className="eyebrow">ĐÓNG GÓP CỦA BẠN</p><h1>Tài liệu đã gửi</h1><ContributionLink>Gửi tài liệu mới →</ContributionLink>
     {notice && <p role="status">{notice}</p>}
     {state.loading ? <p role="status">Đang tải danh sách…</p> : state.error ? <div role="alert"><p>{state.error}</p><button type="button" onClick={() => setRevision((value) => value + 1)}>Thử lại</button></div> : state.items.length === 0 ? <p>Bạn chưa gửi tài liệu nào.</p> : state.items.map((item) => <article className="community-card" key={item.id}>
       <h2>{item.title}</h2><p>Trạng thái: <strong>{labels[item.status] || item.status}</strong></p>

@@ -7,6 +7,7 @@ import { useLibrary } from '../hooks/useLibrary.js';
 import { createContribution } from '../lib/contributions.js';
 import { CONTRIBUTION_ACCEPT, CONTRIBUTION_FORMAT_LABEL } from '../lib/contributionValidation.js';
 import Footer from '../components/Footer.jsx';
+import ContributionLink from '../components/ContributionLink.jsx';
 import ContributionFaq from '../components/ContributionFaq.jsx';
 import './community.css';
 import './contribute.css';
@@ -34,8 +35,7 @@ export default function Contribute() {
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
   const [fileName, setFileName] = useState('');
-  const [opened, setOpened] = useState(false);
-  const formOpen = opened || new URLSearchParams(search).get('share') === '1';
+  const formOpen = new URLSearchParams(search).get('share') === '1';
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -47,7 +47,6 @@ export default function Contribute() {
 
   function closeForm() {
     if (busy) return;
-    setOpened(false);
     setError('');
     setSent(false);
     setFileName('');
@@ -79,7 +78,7 @@ export default function Contribute() {
   return <div className="contribute-page" id="contribute-top">
     <section className="contribute-hero" aria-labelledby="contribute-title">
       <div className="contribute-inner contribute-hero-layout">
-        <div className="contribute-hero-copy"><p className="eyebrow"><UploadCloud size={21} aria-hidden="true" /> ĐÓNG GÓP TÀI LIỆU</p><h1 id="contribute-title">Chia sẻ tri thức<br />Cùng xây dựng<br />kho tài liệu học tập<br /><span>cộng đồng</span></h1><p>Đóng góp tài liệu giúp lan tỏa tri thức, hỗ trợ cộng đồng học tập cùng khám phá và tiến bộ mỗi ngày.</p><div className="contribute-hero-actions"><a className="button-link" href="#gui-tai-lieu"><UploadCloud size={20} aria-hidden="true" /> Gửi tài liệu ngay <span aria-hidden="true">→</span></a><a className="contribute-outline-link" href="#huong-dan"><BookOpen size={20} aria-hidden="true" /> Xem hướng dẫn</a></div><ul className="contribute-hero-highlights" aria-label="Thông tin đóng góp"><li><FileText aria-hidden="true" /><span><strong>7 định dạng</strong> Tài liệu học tập</span></li><li><ShieldCheck aria-hidden="true" /><span><strong>Kiểm duyệt</strong> Trước khi chia sẻ</span></li><li><Users aria-hidden="true" /><span><strong>Cộng đồng</strong> Cùng học hỏi</span></li></ul></div>
+        <div className="contribute-hero-copy"><p className="eyebrow"><UploadCloud size={21} aria-hidden="true" /> ĐÓNG GÓP TÀI LIỆU</p><h1 id="contribute-title">Chia sẻ tri thức<br />Cùng xây dựng<br />kho tài liệu học tập<br /><span>cộng đồng</span></h1><p>Đóng góp tài liệu giúp lan tỏa tri thức, hỗ trợ cộng đồng học tập cùng khám phá và tiến bộ mỗi ngày.</p><div className="contribute-hero-actions"><ContributionLink className="button-link"><UploadCloud size={20} aria-hidden="true" /> Gửi tài liệu ngay <span aria-hidden="true">→</span></ContributionLink><a className="contribute-outline-link" href="#huong-dan"><BookOpen size={20} aria-hidden="true" /> Xem hướng dẫn</a></div><ul className="contribute-hero-highlights" aria-label="Thông tin đóng góp"><li><FileText aria-hidden="true" /><span><strong>7 định dạng</strong> Tài liệu học tập</span></li><li><ShieldCheck aria-hidden="true" /><span><strong>Kiểm duyệt</strong> Trước khi chia sẻ</span></li><li><Users aria-hidden="true" /><span><strong>Cộng đồng</strong> Cùng học hỏi</span></li></ul></div>
       </div>
     </section>
     <section className="contribute-journey" id="huong-dan" aria-labelledby="journey-share-title"><div className="contribute-inner">
@@ -87,7 +86,7 @@ export default function Contribute() {
       <ol className="contribute-journey-list">{contributionSteps.map(({ icon: Icon, title, text }, index) => <li key={title}><span className="contribute-icon"><Icon aria-hidden="true" /></span><div><span className="contribute-step-label">Bước {index + 1}</span><h3>{title}</h3><p>{text}</p></div></li>)}</ol>
     <div className="contribute-workspace" id="gui-tai-lieu">
       <div className="contribute-workspace-heading"><div><p className="eyebrow">CÙNG LEARNSPACE HỌC HỎI</p><h2 id="contribute-form-title">Sẵn sàng chia sẻ?<br /><span>Gửi tài liệu của bạn ngay!</span></h2><p>Đóng góp tài liệu để cùng LearnSpace xây dựng cộng đồng học tập hữu ích.</p></div><div className="contribute-cta"><UploadCloud size={32} aria-hidden="true" /><p>{CONTRIBUTION_FORMAT_LABEL}, tối đa 10 MB/file</p>
-        {authLoading ? <p role="status">Đang kiểm tra phiên đăng nhập…</p> : authError ? <p role="alert">Không thể kiểm tra phiên đăng nhập. Vui lòng tải lại trang và thử lại.</p> : session ? <button type="button" aria-haspopup="dialog" aria-controls="contribution-dialog" onClick={() => setOpened(true)}>Chia sẻ tài liệu <span aria-hidden="true">→</span></button> : <Link className="button-link" to="/auth/login" state={{ from: '/contribute?share=1#gui-tai-lieu' }}>Chia sẻ tài liệu <span aria-hidden="true">→</span></Link>}
+        {authLoading ? <p role="status">Đang kiểm tra phiên đăng nhập…</p> : authError ? <p role="alert">Không thể kiểm tra phiên đăng nhập. Vui lòng tải lại trang và thử lại.</p> : <ContributionLink className="button-link">Chia sẻ tài liệu <span aria-hidden="true">→</span></ContributionLink>}
       </div><img src="/mascot.png" alt="" width="1254" height="1254" loading="lazy" /></div>
       {session && formOpen && <dialog ref={dialogRef} id="contribution-dialog" className="contribute-dialog" aria-labelledby="contribution-dialog-title" onCancel={(event) => { event.preventDefault(); closeForm(); }}>
         <div className="contribute-dialog-header"><div><p className="eyebrow">CÙNG LEARNSPACE HỌC HỎI</p><h2 id="contribution-dialog-title">Chia sẻ tài liệu</h2><p>Điền thông tin để gửi tài liệu xét duyệt.</p></div><button type="button" className="contribute-dialog-close" onClick={closeForm} disabled={busy} aria-label="Đóng hộp thoại">×</button></div>
@@ -120,7 +119,7 @@ export default function Contribute() {
     <section className="contribute-benefits" aria-labelledby="benefits-title"><div className="contribute-inner">
       <div className="contribute-benefits-copy"><div className="contribute-benefits-heading"><p className="eyebrow">GIÁ TRỊ BẠN NHẬN ĐƯỢC</p><h2 id="benefits-title">Đóng góp hôm nay<br />Nhận lại nhiều giá trị thiết thực</h2></div>
       <ul className="contribute-benefits-list">{benefits.map(({ icon: Icon, title, text }) => <li key={title}><span className="contribute-icon"><Icon aria-hidden="true" /></span><div><h3>{title}</h3><p>{text}</p></div></li>)}</ul></div>
-      <div className="contribute-benefits-action"><a className="button-link" href="#gui-tai-lieu"><UploadCloud size={20} aria-hidden="true" /> Gửi tài liệu ngay <span aria-hidden="true">→</span></a></div>
+      <div className="contribute-benefits-action"><ContributionLink className="button-link"><UploadCloud size={20} aria-hidden="true" /> Gửi tài liệu ngay <span aria-hidden="true">→</span></ContributionLink></div>
     </div></section>
     <Footer topId="contribute-top" />
   </div>;

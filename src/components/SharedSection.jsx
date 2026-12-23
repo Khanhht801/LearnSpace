@@ -1,3 +1,4 @@
+import ContributionLink from './ContributionLink.jsx';
 import { useEffect, useState } from 'react';
 
 function topicStyle(topic) {
@@ -37,7 +38,7 @@ export default function SharedSection({ revision }) {
           <button className="shared-view-all" type="button" aria-expanded={showAll} aria-controls="shared-documents" onClick={() => setShowAll((value) => !value)}>{showAll ? 'Thu gọn tài liệu' : 'Xem tất cả tài liệu mới'} <span aria-hidden="true">→</span></button>
         </div>
         <div id="shared-documents" aria-live="polite">
-          {result.loading ? <p className="shared-state" role="status">Đang tải tài liệu…</p> : result.error ? <div className="shared-state"><p role="alert">{result.error}</p><button type="button" onClick={() => { setResult({ items: [], loading: true, error: '' }); setRetry((value) => value + 1); }}>Thử lại</button></div> : result.items.length === 0 ? <div className="shared-state"><p>Chưa có tài liệu cộng đồng. Hãy là người đầu tiên chia sẻ điều hữu ích!</p><a href="#dong-gop">Chia sẻ tài liệu của bạn <span aria-hidden="true">→</span></a></div> : <div className="shared-grid">{(showAll ? result.items : result.items.slice(0, 3)).map((item) => {
+          {result.loading ? <p className="shared-state" role="status">Đang tải tài liệu…</p> : result.error ? <div className="shared-state"><p role="alert">{result.error}</p><button type="button" onClick={() => { setResult({ items: [], loading: true, error: '' }); setRetry((value) => value + 1); }}>Thử lại</button></div> : result.items.length === 0 ? <div className="shared-state"><p>Chưa có tài liệu cộng đồng. Hãy là người đầu tiên chia sẻ điều hữu ích!</p><ContributionLink>Chia sẻ tài liệu của bạn <span aria-hidden="true">→</span></ContributionLink></div> : <div className="shared-grid">{(showAll ? result.items : result.items.slice(0, 3)).map((item) => {
             const style = topicStyle(item.topic);
             const age = currentTime - new Date(item.createdAt).getTime();
             const isNew = age >= -60000 && age < 7 * 86400000;

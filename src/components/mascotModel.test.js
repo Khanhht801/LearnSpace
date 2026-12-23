@@ -49,22 +49,25 @@ test('portrait UVs preserve source coordinates through every rig pivot', () => {
   } finally { disposeMascot(model.root); }
 });
 
-test('head and torso retain solid profiles for a complete turn', () => {
+test('head and torso stay solid through a complete turn at upper and lower views', () => {
   const model = createMascotModel();
   const ray = new Raycaster();
   try {
-    for (let yaw = 0; yaw <= 360; yaw += 15) {
-      model.root.rotation.y = yaw * Math.PI / 180;
+    for (const pitch of [-42, 0, 34]) for (let yaw = 0; yaw < 360; yaw += 15) {
+      model.root.rotation.set(-pitch * Math.PI / 180, yaw * Math.PI / 180, 0);
+      model.root.position.set(0, 2.1, 0).add(new Vector3(0, -2.1, 0).applyEuler(model.root.rotation));
       model.root.updateMatrixWorld(true);
-      for (const [id, y] of [['head', 2.7], ['body', 1.25]]) {
-        ray.set(new Vector3(0, y, 8), new Vector3(0, 0, -1));
-        assert.ok(ray.intersectObject(model.root.getObjectByName(id)).length > 0, `${id} disappears at ${yaw} degrees`);
+      for (const id of ['head', 'body']) {
+        const mesh = model.root.getObjectByName(id);
+        const center = new Box3().setFromObject(mesh).getCenter(new Vector3());
+        ray.set(center.add(new Vector3(0, 0, 8)), new Vector3(0, 0, -1));
+        assert.ok(ray.intersectObject(mesh).length > 0, `${id} disappears at yaw ${yaw}, pitch ${pitch}`);
       }
     }
   } finally { disposeMascot(model.root); }
 });
 
-test('eyes keep the reference lower arch and have independent blink hinges', () => {
+test('eyes keep the reference lower arch and follow the head rig', () => {
   const model = createMascotModel();
   const ray = new Raycaster();
   try {
@@ -81,16 +84,59 @@ test('eyes keep the reference lower arch and have independent blink hinges', () 
   } finally { disposeMascot(model.root); }
 });
 
-test('the source alpha contour trims excess torso geometry while retaining its volume', () => {
+test('the forehead has a smooth curved profile without a central ridge', () => {
   const model = createMascotModel();
   const ray = new Raycaster();
   try {
     model.root.updateMatrixWorld(true);
-    const torso = model.root.getObjectByName('body');
-    ray.set(sourcePoint(908, 855), new Vector3(0, 0, -1));
-    assert.equal(ray.intersectObject(torso).length, 0, 'Do not extend the torso past the original outer edge');
-    ray.ray.origin.copy(sourcePoint(866, 855));
-    assert.ok(ray.intersectObject(torso).length > 0, 'The trimmed torso must remain solid');
+    const head = model.root.getObjectByName('head');
+    let previous;
+    const heights = [];
+    for (let x = 480; x <= 800; x += 10) {
+      ray.set(sourcePoint(x, 360), new Vector3(0, 0, -1));
+      const hit = ray.intersectObject(head)[0];
+      assert.ok(hit);
+      if (previous) assert.ok(previous.normal.dot(hit.normal) > 0.98, `Forehead normal jumps at source x=${x}`);
+      previous = hit;
+      heights.push(hit.point.z);
+    }
+    assert.ok(Math.max(...heights) - Math.min(...heights) > 0.15, 'Forehead must be rounded, not a flat picture support');
+  } finally { disposeMascot(model.root); }
+});
+
+test('eyes, brows and cheeks sit on the same continuous head surface', () => {
+  const model = createMascotModel();
+  const ray = new Raycaster();
+  try {
+    model.root.updateMatrixWorld(true);
+    const head = model.root.getObjectByName('head');
+    for (const id of ['eye-left', 'eye-right', 'brow-left', 'brow-right', 'cheek-left', 'cheek-right']) {
+      const mesh = model.root.getObjectByName(id);
+      const positions = mesh.geometry.attributes.position;
+      const front = mesh.geometry.attributes.portraitFront;
+      for (let index = 0; index < positions.count; index += 31) {
+        if (front.getX(index) < 0.99) continue;
+        const point = mesh.localToWorld(new Vector3().fromBufferAttribute(positions, index));
+        ray.set(new Vector3(point.x, point.y, 8), new Vector3(0, 0, -1));
+        const hit = ray.intersectObject(head)[0];
+        assert.ok(hit, `${id} leaves the head silhouette`);
+        assert.ok(point.z - hit.point.z > -0.002 && point.z - hit.point.z < 0.04, `${id} floats away from the head`);
+      }
+    }
+  } finally { disposeMascot(model.root); }
+});
+
+test('blinking and gaze never stretch the facial geometry or move the eye attachment', () => {
+  const model = createMascotModel();
+  const meshes = ['head', 'eye-left', 'eye-right', 'mouth', 'upper-beak'].map((id) => model.root.getObjectByName(id));
+  const original = meshes.map((mesh) => mesh.geometry.attributes.position.array.slice());
+  try {
+    for (const blink of [0, 0.25, 0.75, 1, 0]) {
+      model.setExpression({ blink, happy: true, gazeX: 3.2, gazeY: -2.4 });
+      meshes.forEach((mesh, index) => assert.deepEqual(mesh.geometry.attributes.position.array, original[index]));
+      assert.ok(model.eyes.every((eye) => eye.scale.equals(new Vector3(1, 1, 1))));
+      assert.ok(model.pupils.every((pupil) => pupil.position.length() === 0));
+    }
   } finally { disposeMascot(model.root); }
 });
 

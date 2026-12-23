@@ -5,11 +5,13 @@ const MascotCanvas = lazy(() => import('./MascotCanvas.jsx'));
 
 const QUICK_VIEWS = [
   { id: 'hero', label: 'Góc mẫu gốc', rotX: 0, rotY: 0 },
-  { id: 'front', label: 'Góc trước', rotX: 0, rotY: -12 },
+  { id: 'quarter-right', label: 'Nghiêng 45°', rotX: 0, rotY: 45 },
+  { id: 'quarter-left', label: 'Nghiêng 315°', rotX: 0, rotY: 315 },
   { id: 'side', label: 'Góc ngang 90°', rotX: 0, rotY: 90 },
   { id: 'other-side', label: 'Góc ngang 270°', rotX: 0, rotY: 270 },
   { id: 'back', label: 'Mặt sau & Ba lô', rotX: 0, rotY: 180 },
-  { id: 'top', label: 'Góc trên', rotX: -26, rotY: 0 },
+  { id: 'top', label: 'Góc trên', rotX: -30, rotY: 0 },
+  { id: 'bottom', label: 'Góc dưới', rotX: 30, rotY: 0 },
 ];
 
 const PALETTE_SWATCHES = [
@@ -279,6 +281,10 @@ export default function Mascot3DModal({ open, onClose }) {
     p.velY = 0;
     p.targetRx = view.rotX;
     p.targetRy = view.rotY;
+    p.targetHeadRx = 0;
+    p.targetHeadRy = 0;
+    p.targetEyeX = 0;
+    p.targetEyeY = 0;
   };
 
   const handlePointerDown = (event) => {

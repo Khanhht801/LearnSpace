@@ -45,7 +45,7 @@ export default function MascotCanvas({ renderRef, isWaving, isJumping, isPetted,
     };
     let environment = createEnvironment();
     scene.environment = environment.texture;
-    scene.environmentIntensity = 0.22;
+    scene.environmentIntensity = 0.4;
     let disposed = false;
     let portraitDisposed = false;
     let model;
@@ -61,7 +61,8 @@ export default function MascotCanvas({ renderRef, isWaving, isJumping, isPetted,
     portrait.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     model = createMascotModel({ portrait });
     scene.add(model.root);
-    scene.add(new THREE.HemisphereLight('#fff8eb', '#c89b6c', 1.2));
+    scene.add(new THREE.HemisphereLight('#fff8eb', '#f2bd48', 1.2));
+    scene.add(new THREE.AmbientLight('#fff2cf', 0.65));
     const key = new THREE.DirectionalLight('#fff6e6', 3);
     key.position.set(-3, 7, 5);
     key.castShadow = true;
@@ -74,7 +75,7 @@ export default function MascotCanvas({ renderRef, isWaving, isJumping, isPetted,
     const rim = new THREE.DirectionalLight('#fff9f3', 1.8);
     rim.position.set(3, 5, -4);
     scene.add(rim);
-    const fill = new THREE.DirectionalLight('#ffffff', 0.7);
+    const fill = new THREE.DirectionalLight('#ffffff', 1.25);
     fill.position.set(3, 2, 5);
     scene.add(fill);
 
@@ -133,11 +134,10 @@ export default function MascotCanvas({ renderRef, isWaving, isJumping, isPetted,
       model.character.position.y = jumpAmount * 0.55;
       model.character.scale.set(1, 1, 1);
       model.character.rotation.z = petTime < 0.56 ? Math.sin(petTime * 28) * 0.045 : 0;
-      model.head.rotation.set(-physics.headRx * degrees, physics.headRy * degrees, 0);
+      model.head.rotation.set(-physics.headRx * degrees * 0.28, physics.headRy * degrees * 0.28, 0);
       model.leftWing.rotation.z = waveTime < 1.6 ? Math.sin(waveTime * Math.PI * 5) * -0.28 : 0;
       model.rightWing.rotation.z = waveTime < 1.6 ? Math.sin(waveTime * Math.PI * 5) * 0.15 : 0;
-      for (const eye of model.eyes) eye.scale.y = state.current.isBlinking ? 0.08 : state.current.isHappy ? 0.82 : 1;
-      for (const pupil of model.pupils) pupil.position.set(physics.eyeX * 0.008, -physics.eyeY * 0.008, 0);
+      model.setExpression({ blink: state.current.isBlinking, happy: state.current.isHappy, gazeX: physics.eyeX, gazeY: physics.eyeY });
       if (waveTime >= 1.6 && Number.isFinite(wave)) { motion.current.wave = -Infinity; state.current.onWaveEnd(false); }
       if (jumpTime >= 0.82 && Number.isFinite(jump)) { motion.current.jump = -Infinity; state.current.onJumpEnd(false); }
       if (petTime >= 0.56 && Number.isFinite(pet)) { motion.current.pet = -Infinity; state.current.onPetEnd(false); }

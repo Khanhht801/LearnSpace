@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createMascotModel, disposeMascot } from './mascotModel.js';
 
 export default function MascotCanvas({ renderRef, isWaving, isJumping, isPetted, isHappy, isBlinking, particleBurstId, onWaveEnd, onJumpEnd, onPetEnd }) {
@@ -33,10 +34,21 @@ export default function MascotCanvas({ renderRef, isWaving, isJumping, isPetted,
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
+    const createEnvironment = () => {
+      const environmentScene = new RoomEnvironment();
+      const environmentGenerator = new THREE.PMREMGenerator(renderer);
+      const result = environmentGenerator.fromScene(environmentScene, 0.04);
+      environmentScene.dispose();
+      environmentGenerator.dispose();
+      return result;
+    };
+    let environment = createEnvironment();
+    scene.environment = environment.texture;
+    scene.environmentIntensity = 0.22;
     const model = createMascotModel();
     scene.add(model.root);
-    scene.add(new THREE.HemisphereLight('#fff8eb', '#b9906c', 1.65));
-    const key = new THREE.DirectionalLight('#fff6e6', 2.6);
+    scene.add(new THREE.HemisphereLight('#fff8eb', '#c89b6c', 1.2));
+    const key = new THREE.DirectionalLight('#fff6e6', 3);
     key.position.set(-3, 7, 5);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
@@ -82,6 +94,9 @@ export default function MascotCanvas({ renderRef, isWaving, isJumping, isPetted,
       setUnavailable(true);
     };
     const handleContextRestored = () => {
+      environment.dispose();
+      environment = createEnvironment();
+      scene.environment = environment.texture;
       contextLost = false;
       setUnavailable(false);
     };
@@ -103,7 +118,7 @@ export default function MascotCanvas({ renderRef, isWaving, isJumping, isPetted,
       model.character.position.y = jumpAmount * 0.55;
       model.character.scale.set(1, reducedMotion.matches ? 1 : 1 + Math.sin(now / 650) * 0.006, 1);
       model.character.rotation.z = petTime < 0.56 ? Math.sin(petTime * 28) * 0.045 : 0;
-      model.head.rotation.set(-physics.headRx * degrees, physics.headRy * degrees, 0);
+      model.head.rotation.set(-physics.headRx * degrees, physics.headRy * degrees, 0.09);
       model.leftWing.rotation.z = waveTime < 1.6 ? Math.sin(waveTime * Math.PI * 5) * -0.28 : 0;
       model.rightWing.rotation.z = waveTime < 1.6 ? Math.sin(waveTime * Math.PI * 5) * 0.15 : 0;
       for (const eye of model.eyes) eye.scale.y = state.current.isBlinking ? 0.08 : state.current.isHappy ? 0.82 : 1;
@@ -124,7 +139,7 @@ export default function MascotCanvas({ renderRef, isWaving, isJumping, isPetted,
       model.root.updateWorldMatrix(true, true);
       bounds.setFromObject(model.character);
       bounds.expandByObject(platform);
-      const halfHeight = Math.max(3.2 / physics.zoom, (bounds.max.y - 2.2) + 0.16, (2.2 - bounds.min.y) + 0.16, Math.max(Math.abs(bounds.min.x), Math.abs(bounds.max.x)) / aspect + 0.16);
+      const halfHeight = Math.max(2.7 / physics.zoom, (bounds.max.y - 2.2) + 0.16, (2.2 - bounds.min.y) + 0.16, Math.max(Math.abs(bounds.min.x), Math.abs(bounds.max.x)) / aspect + 0.16);
       camera.left = -halfHeight * aspect;
       camera.right = halfHeight * aspect;
       camera.top = halfHeight;
@@ -139,6 +154,7 @@ export default function MascotCanvas({ renderRef, isWaving, isJumping, isPetted,
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
       disposeMascot(scene);
+      environment.dispose();
       key.shadow.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

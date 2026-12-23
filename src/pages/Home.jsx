@@ -4,7 +4,7 @@ import Introduction from '../components/Introduction.jsx';
 import Journey from '../components/Journey.jsx';
 import Topics from '../components/Topics.jsx';
 import LibrarySection from '../components/LibrarySection.jsx';
-import MessageSection from '../components/MessageSection.jsx';
+import HomeShortcuts from '../components/home/HomeShortcuts.jsx';
 import ContributionSection from '../components/ContributionSection.jsx';
 import SavedSection from '../components/SavedSection.jsx';
 import FeedbackSection from '../components/FeedbackSection.jsx';
@@ -18,13 +18,13 @@ export default function Home({ favoriteIds, onToggleFavorite, savedLoading, save
     <>
     <section className="welcome-page" id="hero" aria-labelledby="hero-title">
       <div className="hero-copy">
-        <p className="hero-eyebrow"><span aria-hidden="true">✦</span> KHO TÀI LIỆU & TRI THỨC CHUNG CỦA CỘNG ĐỒNG</p>
-        <h1 id="hero-title">Kiến thức dễ tìm.<br /><span>Học tập dễ hơn.</span></h1>
-        <p className="hero-description">LearnSpace là không gian chung để lưu trữ, chia sẻ tài liệu học tập và cùng khám phá kiến thức lập trình.</p>
+        <p className="hero-eyebrow"><span aria-hidden="true">✦</span> MỘT KHÔNG GIAN NHỎ, NHIỀU ĐIỀU ĐỂ HỌC</p>
+        <h1 id="hero-title">Tài liệu dễ tìm.<br /><span>Học thêm điều mới.</span></h1>
+        <p className="hero-description">Khám phá tài liệu theo môn học, tìm lời giải thích dễ hiểu và lưu lại những nội dung hữu ích.</p>
         <HeroSearch />
-        <div className="hero-topics"><span>Tìm nhanh:</span><Link to="/courses?q=React">React</Link><Link to="/courses?q=Router">React Router</Link><Link to="/courses?q=API">Làm việc với API</Link></div>
+        <div className="hero-topics"><span>Bắt đầu với:</span><Link to="/courses?q=Toán">Toán</Link><Link to="/courses?q=Ngữ%20văn">Ngữ văn</Link><Link to="/courses?q=Tiếng%20Anh">Tiếng Anh</Link></div>
         <div className="hero-actions">
-          <a className="hero-cta" href="#thu-vien"><HeroIcon name="share" /> Khám phá thư viện <span aria-hidden="true">→</span></a>
+          <a className="hero-cta" href="#thu-vien"><HeroIcon name="share" /> Khám phá tài liệu <span aria-hidden="true">→</span></a>
           <a className="hero-about" href="#gioi-thieu"><HeroIcon name="play" /> LearnSpace là gì?</a>
         </div>
       </div>
@@ -55,11 +55,11 @@ export default function Home({ favoriteIds, onToggleFavorite, savedLoading, save
       </div>
     </section>
     <Mascot3DModal open={mascotModalOpen} onClose={() => setMascotModalOpen(false)} />
-    <Introduction />
-    <Journey />
+    <HomeShortcuts />
     <Topics />
     <LibrarySection favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} />
-    <MessageSection />
+    <Introduction />
+    <Journey />
     <ContributionSection />
     <div className="personal-sections">
       <SavedSection favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} loading={savedLoading} ready={savedReady} />

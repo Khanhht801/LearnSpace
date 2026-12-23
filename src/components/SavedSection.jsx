@@ -18,7 +18,7 @@ export default function SavedSection({ favoriteIds, onToggleFavorite, loading, r
               <span className="saved-empty-icon" aria-hidden="true"><svg width="42" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2h12a1 1 0 0 1 1 1v19l-7-5-7 5V3a1 1 0 0 1 1-1Z" /></svg><i /><i /><i /></span>
               <h3>{session ? 'Bộ sưu tập của bạn đang chờ tài liệu đầu tiên' : 'Tạo góc học tập của riêng bạn'}</h3>
               <p>{session ? <>Lưu lại những nội dung bạn muốn đọc tiếp để việc học<br className="saved-desktop-break" /> liền mạch và dễ dàng hơn.</> : 'Đăng nhập để lưu những tài liệu bạn yêu thích và dễ dàng tìm lại trên các thiết bị.'}</p>
-              <div className="saved-suggestions"><Link to="/courses?q=React"><span aria-hidden="true">&lt;/&gt;</span> React</Link><Link to="/courses?q=Router"><span aria-hidden="true">▤</span> React Router</Link><Link to="/courses?q=API"><span aria-hidden="true">▥</span> API</Link></div>
+              <div className="saved-suggestions"><Link to="/courses?q=Toán">Toán</Link><Link to="/courses?q=Ngữ%20văn">Ngữ văn</Link><Link to="/courses?q=Tiếng%20Anh">Tiếng Anh</Link></div>
               <div className="saved-empty-actions">
                 {!session && <Link className="button-link saved-explore" to="/auth/login" state={{ from: '/saved' }}>Đăng nhập để lưu tài liệu <span aria-hidden="true">→</span></Link>}
                 <a className={session ? 'button-link saved-explore' : 'saved-guest-explore'} href="#thu-vien">Khám phá thư viện <span aria-hidden="true">→</span></a>

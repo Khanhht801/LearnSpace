@@ -74,11 +74,12 @@ export default function App() {
   return (
     <div className="app-shell">
       <ScrollToLocation />
+      <a className="skip-link" href="#main-content">Bỏ qua điều hướng, đến nội dung chính</a>
       {!isAuthPage && !isLoginPage && !isRegisterPage && <Header />}
       {saved.error && <div className="storage-notice" role="alert">{saved.error} <button type="button" onClick={saved.retry}>Thử lại</button></div>}
       <SaveToast notice={saved.notice} onDismiss={saved.dismissNotice} />
 
-      <main className="main-content" id="main-content">
+      <main className="main-content" id="main-content" tabIndex={-1}>
         <LibraryProvider>
           <Suspense fallback={<section className="library-inner" role="status">Đang tải trang…</section>}><Routes>
             <Route path="/auth">

@@ -5,6 +5,7 @@ import App from './App.jsx';
 import { AuthProvider } from './hooks/AuthProvider.jsx';
 import './fonts.css';
 import './index.css';
+import './interface-refresh.css';
 import { supabaseConfigError } from '../utils/supabase.js';
 
 createRoot(document.getElementById('root')).render(

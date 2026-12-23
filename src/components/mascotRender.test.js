@@ -5,7 +5,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
 test('mascot dialog loads one lazy renderer and keeps controls accessible', async () => {
-  const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
+  const server = await createServer({
+    cacheDir: 'node_modules/.vite-mascot-render-test',
+    optimizeDeps: { noDiscovery: true, include: [] },
+    server: { middlewareMode: true },
+    appType: 'custom',
+  });
   try {
     const { default: Modal } = await server.ssrLoadModule('/src/components/Mascot3DModal.jsx');
     const html = renderToStaticMarkup(createElement(Modal, { open: true, onClose() {} }));

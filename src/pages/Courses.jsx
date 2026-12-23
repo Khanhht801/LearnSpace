@@ -44,7 +44,7 @@ export default function Courses({ favoriteIds, onToggleFavorite, savedOnly = fal
             <h1 id="library-page-title">{savedOnly ? <>Tài liệu đã lưu.<br /><span>Kiến thức để dành.</span></> : <>Tìm kiến thức cho<br /><span>bước tiếp theo.</span></>}</h1>
             <p className="library-lead">{savedOnly ? 'Những nội dung bạn quan tâm, sẵn sàng để khám phá khi bạn cần.' : 'Khám phá tài liệu theo môn học và chủ đề bạn quan tâm. Chọn nội dung phù hợp và lưu lại để học khi cần.'}</p>
             <label htmlFor="course-search" className="sr-only">Tìm tài liệu theo tên hoặc mô tả</label>
-            <div className="library-search"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" strokeWidth="1.7" /><path d="m16 16 5 5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg><input id="course-search" type="search" value={keyword} onChange={(event) => updateFilter('q', event.target.value)} placeholder="Tìm tài liệu, ví dụ: Toán, Ngữ văn, Tiếng Anh…" /></div>
+            <div className="library-search"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" strokeWidth="1.7" /><path d="m16 16 5 5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg><input id="course-search" type="search" value={keyword} onChange={(event) => updateFilter('q', event.target.value)} placeholder="Tìm tài liệu, ví dụ: React, props, API…" /></div>
             {savedOnly && <p className="library-storage-note">Danh sách được đồng bộ với tài khoản của bạn.</p>}
           </div>
           <div className="library-mascot-wrap">
@@ -82,19 +82,10 @@ export default function Courses({ favoriteIds, onToggleFavorite, savedOnly = fal
       </section>
       {!savedOnly && <>
         <section className="library-saved-section" aria-labelledby="library-saved-title"><div className="library-inner library-saved-layout"><div className="library-saved-icon" aria-hidden="true"><Bookmark filled /></div><div className="library-saved-copy"><p className="eyebrow">GÓC NHỎ CỦA BẠN</p><h2 id="library-saved-title">{savedCount ? 'Để dành hôm trước, khám phá hôm nay.' : 'Giữ lại điều bạn muốn tìm hiểu.'}</h2><p>{savedCount ? <>Bạn có <strong>{savedCount} tài liệu đã lưu</strong>. Mở danh sách để chọn nội dung muốn đọc tiếp.</> : 'Nhấn biểu tượng lưu trên tài liệu để dễ dàng tìm lại khi cần.'}</p><p className="library-storage-note">Đăng nhập để đồng bộ tài liệu đã lưu giữa các thiết bị.</p></div><Link className="library-outline-link" to="/saved">Xem tài liệu đã lưu <span aria-hidden="true">→</span></Link></div></section>
-        <section className="library-practice" aria-labelledby="library-practice-title">
-          <div className="library-inner">
-            <p className="eyebrow">THỬ MỘT CÁCH HỌC CHỦ ĐỘNG</p>
-            <h2 id="library-practice-title">Biến tài liệu thành điều bạn hiểu.</h2>
-            <p>Chọn một phần nhỏ để bắt đầu. Sau khi đọc, thử gấp tài liệu lại và tự trả lời ba câu hỏi.</p>
-            <ol>
-              <li><strong>Ý chính là gì?</strong><span>Tóm tắt bằng vài câu theo cách hiểu của bạn.</span></li>
-              <li><strong>Có thể áp dụng ở đâu?</strong><span>Thử một ví dụ, một bài tập hoặc liên hệ với điều đã biết.</span></li>
-              <li><strong>Mình còn vướng điều gì?</strong><span>Ghi lại câu hỏi để đọc lại hoặc tìm tài liệu bổ sung.</span></li>
-            </ol>
-            <a href="#library-catalog">Chọn tài liệu để bắt đầu <span aria-hidden="true">↑</span></a>
-          </div>
-        </section>
+        <section className="library-practice" aria-labelledby="library-practice-title"><div className="library-inner library-practice-layout">
+          <div className="library-practice-copy"><p className="eyebrow">THỬ SỨC VỚI REACT</p><h2 id="library-practice-title">Đọc hiểu rồi,<br /><span>thử làm nhé.</span></h2><p>Kết hợp những điều vừa học để tự xây dựng một ứng dụng ghi chú nhỏ của riêng bạn.</p><div className="library-practice-tags" aria-label="Kiến thức áp dụng"><span>Component</span><span>Props</span><span>State</span><span>React Router</span></div></div>
+          <div className="library-practice-brief"><div className="library-brief-heading"><span>BÀI THỰC HÀNH</span><span aria-hidden="true">&lt;/&gt;</span></div><h3>Ứng dụng ghi chú của bạn</h3><ol><li><strong>Thêm và xóa ghi chú</strong><p>Nhập nội dung, hiển thị danh sách và xóa từng ghi chú.</p></li><li><strong>Tìm lại điều đã ghi</strong><p>Lọc danh sách ghi chú theo từ khóa người dùng nhập.</p></li><li><strong>Kết nối hai trang</strong><p>Tạo trang ghi chú và trang giới thiệu bằng React Router.</p></li></ol><details><summary>Xem yêu cầu & cách tự kiểm tra</summary><div className="library-practice-details"><p><strong>Trước khi bắt đầu:</strong> làm quen với JavaScript, component, props và state. Dùng một mảng trong state để quản lý ghi chú; mỗi ghi chú có ID riêng.</p><p><strong>Tự kiểm tra khi hoàn thành:</strong></p><ul><li>Không thêm được ghi chú trống hoặc chỉ có khoảng trắng.</li><li>Thêm nhiều ghi chú rồi xóa một ghi chú: các ghi chú khác giữ nguyên.</li><li>Từ khóa rỗng hiển thị toàn bộ ghi chú; không có kết quả thì hiện thông báo.</li><li>Chuyển giữa hai trang bằng liên kết và nút quay lại của trình duyệt.</li><li>Có thể nhập, thêm, tìm và xóa ghi chú bằng bàn phím.</li></ul><p><strong>Thử thêm:</strong> lưu ghi chú vào localStorage để giữ nội dung sau khi tải lại trang.</p></div></details></div>
+        </div></section>
       </>}
       <Footer topId="library-top" />
     </div>

@@ -55,10 +55,11 @@ export default function Header() {
       </button>
       <nav id="primary-navigation" className={menuOpen ? 'primary-nav is-open' : 'primary-nav'} aria-label="Điều hướng chính">
         <NavLink to="/" end onClick={closeMenu}>Trang chủ</NavLink>
-        <NavLink to="/courses" onClick={closeMenu}>Thư viện</NavLink>
-        <NavLink to="/topics" onClick={closeMenu}>Chủ đề</NavLink>
         <NavLink to="/about" onClick={closeMenu}>Giới thiệu</NavLink>
-        <NavLink to="/contribute" onClick={closeMenu}>Gửi tài liệu</NavLink>
+        <NavLink to="/topics" onClick={closeMenu}>Chủ đề</NavLink>
+        <NavLink to="/courses" onClick={closeMenu}>Thư viện</NavLink>
+        <NavLink to="/saved" onClick={closeMenu}>Đã lưu</NavLink>
+        <NavLink to="/contribute" onClick={closeMenu}>Đóng góp</NavLink>
         {session?.user.app_metadata?.learnspace_role === 'admin' && <NavLink to="/moderation" onClick={closeMenu}>Kiểm duyệt</NavLink>}
       </nav>
       {session ? <div className="header-account" ref={accountRef}>

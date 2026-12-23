@@ -2,7 +2,6 @@ import { LibraryBoundary } from '../hooks/LibraryProvider.jsx';
 import { useLibrary } from '../hooks/useLibrary.js';
 import { Link } from 'react-router-dom';
 import TopicCard from './TopicCard.jsx';
-import './topics-home.css';
 
 export default function Topics() {
   const { courses, topics } = useLibrary();

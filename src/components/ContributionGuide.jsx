@@ -1,12 +1,12 @@
 import ContributionLink from './ContributionLink.jsx';
 const steps = [
   { title: 'Chuẩn bị tài liệu', text: 'Chọn file dễ đọc, kiểm tra nội dung và nguồn tài liệu. Mỗi file có dung lượng tối đa 10 MB.' },
-  { title: 'Giới thiệu nội dung', text: 'Điền tiêu đề, mô tả, chủ đề, tác giả và nguồn để người học hiểu tài liệu trước khi mở.' },
-  { title: 'Chia sẻ với cộng đồng', text: 'Xác nhận quyền chia sẻ và gửi xét duyệt. Tài liệu chỉ xuất hiện trong thư viện sau khi được duyệt.' },
+  { title: 'Giới thiệu nội dung', text: 'Điền tiêu đề, mô tả, chủ đề, trình độ và tên hoặc bút danh để người học biết tài liệu có phù hợp với mình.' },
+  { title: 'Chia sẻ với cộng đồng', text: 'Xác nhận quyền chia sẻ và đăng công khai. Mọi người có thể xem thông tin và tải file ngay sau khi đăng thành công.' },
 ];
 
 const checklist = [
-  { title: 'Đặt tên cụ thể', text: 'Dùng “Tổng hợp công thức Toán THPT” thay cho “Tài liệu hay” để người đọc dễ tìm đúng nội dung.' },
+  { title: 'Đặt tên cụ thể', text: 'Dùng “React cơ bản — Component, Props và State” thay cho “Tài liệu hay” để người đọc dễ tìm đúng nội dung.' },
   { title: 'Mô tả đúng nội dung', text: 'Cho biết tài liệu dành cho ai, gồm những phần nào và người học cần có kiến thức nền gì.' },
   { title: 'Kiểm tra file trước khi gửi', text: 'Bảo đảm tài liệu đầy đủ, chữ rõ ràng, không bị lỗi và có thể mở được.' },
   { title: 'Ghi rõ tác giả và nguồn', text: 'Chỉ đăng nội dung bạn tự biên soạn hoặc được phép chia sẻ. Ghi rõ nguồn và cách người khác được sử dụng lại.' },

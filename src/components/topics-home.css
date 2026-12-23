@@ -1,0 +1,87 @@
+/* Restore the original hover cards only in the home topic section. */
+.main-content > .topics-section .gallery-card {
+  display: block;
+  height: 350px;
+  min-height: 0;
+  background: #fff5f4;
+}
+
+.main-content > .topics-section .gallery-card > .gallery-image {
+  position: static;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  padding: 0;
+  object-fit: cover;
+  transform: none;
+  transition: height .8s ease-in-out;
+}
+
+.main-content > .topics-section .gallery-rest-title {
+  position: absolute;
+  inset: auto 0 0;
+  display: block;
+  padding: 48px 22px 22px;
+  background: linear-gradient(transparent, #260608d9);
+  color: white;
+  font-size: 24px;
+  font-weight: 800;
+  transition: opacity .48s ease-out;
+}
+
+.main-content > .topics-section .gallery-card > .gallery-caption {
+  position: absolute;
+  inset: 50% 0 0;
+  justify-content: center;
+  gap: 0;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  padding: 18px 22px;
+  border: 0;
+  background: #ffffffed;
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transform: translateY(15px);
+  transition: opacity .8s ease-out, transform .8s ease-out;
+}
+
+.main-content > .topics-section .gallery-caption h3 {
+  margin: 0 0 8px;
+  color: var(--primary-dark);
+  font-size: 22px;
+}
+
+.main-content > .topics-section .gallery-caption p {
+  font-size: 15px;
+}
+
+.main-content > .topics-section .gallery-action {
+  min-height: 32px;
+  margin-top: 12px;
+}
+
+.main-content > .topics-section .gallery-card:is(:hover, :focus-visible) > .gallery-image {
+  height: 50%;
+}
+
+.main-content > .topics-section .gallery-card:is(:hover, :focus-visible) .gallery-rest-title {
+  opacity: 0;
+}
+
+.main-content > .topics-section .gallery-card:is(:hover, :focus-visible) > .gallery-caption {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .main-content > .topics-section .gallery-card { height: 380px; }
+  .main-content > .topics-section .gallery-card > .gallery-image { height: 50%; }
+  .main-content > .topics-section .gallery-rest-title { opacity: 0; }
+  .main-content > .topics-section .gallery-card > .gallery-caption { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-content > .topics-section :is(.gallery-image, .gallery-rest-title, .gallery-caption) { transition: none; }
+}

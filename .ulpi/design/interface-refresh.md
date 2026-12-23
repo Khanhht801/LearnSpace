@@ -50,3 +50,7 @@ Acceptance: build và lint đạt; test hiện có đạt; browser kiểm tra ro
 - Chưa xác minh luồng đã đăng nhập, upload thật và màn hình quản trị với tài khoản có quyền. Kiểm tra tự động không thay thế thử nghiệm với người dùng hoặc chứng nhận accessibility.
 
 Triển khai dùng stylesheet `src/interface-refresh.css`, component `HomeShortcuts`, gallery CSS hiện có và các bản sửa nội dung. Không thêm dependency hay thay đổi API/database. Ảnh kiểm tra cục bộ nằm trong `.ulpi/ui-review.local/` (không đưa vào Git).
+
+## Điều chỉnh mục chủ đề theo ảnh tham chiếu của người dùng
+
+Riêng `#chu-de` trên trang chủ khôi phục tiêu đề “Bạn muốn học điều gì hôm nay?” và mô tả ban đầu. Thẻ dùng ảnh phủ kín với tên trên nền chuyển sắc, mở phần mô tả khi hover hoặc focus bàn phím. Thiết bị cảm ứng luôn hiện mô tả. CSS giới hạn trong `.topics-section` qua `src/components/topics-home.css`; trang danh sách chủ đề giữ cách hiển thị mô tả thường trực đã nâng cấp.

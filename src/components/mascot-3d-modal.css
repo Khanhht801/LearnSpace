@@ -1,4 +1,16 @@
-/* LearnSpace mascot studio: solid WebGL geometry, shared brand controls. */
+/* Interactive Pure-CSS 3D Mascot Modal
+   Colors sampled directly from public/mascot.png:
+   - Comb: #FC2F27 -> #F51D18 -> #CB0904
+   - Head/Body: #FCE785 -> #FDD949 -> #FDCA2E -> #FA9D02
+   - Belly cream: #FAE2C6
+   - Cheeks: #FD998C
+   - Eyes: #FAF8F6 & #200700
+   - Beak: #FDBA07, Mouth: #750901, Tongue: #FC6E67
+   - Scarf: #EC0F16 -> #EA0A13 -> #9D0B0F, Badge L: #FBFBFA
+   - Backpack: #E62012 -> #A80D08, Buckle: #EEE7E5
+   - Feet: #FCC039 -> #FCA502 -> #D97700
+   - Sparks: #FBBB01
+*/
 
 .m3d-backdrop {
   position: fixed;
@@ -8,8 +20,8 @@
   place-items: center;
   padding: 20px;
   background: rgba(37, 16, 16, 0.58);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   animation: m3d-fade-in 0.24s var(--ease-out);
 }
 
@@ -20,8 +32,8 @@
 
 .m3d-dialog {
   position: relative;
-  width: min(100%, 1000px);
-  max-height: min(92vh, 770px);
+  width: min(100%, 980px);
+  max-height: min(92vh, 760px);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
@@ -29,7 +41,7 @@
   border: 1px solid #f4d8d8;
   background: #fffdfb;
   box-shadow: 0 32px 80px rgba(74, 8, 11, 0.28);
-  animation: m3d-dialog-in 0.32s var(--ease-spring);
+  animation: m3d-dialog-in 0.3s var(--ease-spring);
 }
 
 @keyframes m3d-dialog-in {
@@ -42,7 +54,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 16px 22px;
+  padding: 18px 22px;
   border-bottom: 1px solid var(--border);
   background: linear-gradient(180deg, #fff6f6 0%, #fffdfb 100%);
 }
@@ -71,7 +83,7 @@
 
 .m3d-header h2 {
   margin: 0;
-  font-size: clamp(1.08rem, 2vw, 1.32rem);
+  font-size: clamp(1.1rem, 2vw, 1.35rem);
   color: #252525;
   line-height: 1.25;
 }
@@ -97,7 +109,7 @@
 
 .m3d-body {
   display: grid;
-  grid-template-columns: minmax(0, 1.38fr) minmax(265px, 0.82fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
   min-height: 0;
   overflow-y: auto;
 }
@@ -108,9 +120,9 @@
   display: flex;
   flex-direction: column;
   background:
-    radial-gradient(circle at 50% 44%, #ffffff 0%, #fff5ef 52%, #fde3de 100%);
+    radial-gradient(circle at 50% 42%, #fffdf8 0%, #fff2ec 55%, #fde4df 100%);
   border-right: 1px solid var(--border);
-  min-height: 470px;
+  min-height: 440px;
 }
 
 .m3d-stage-toolbar {
@@ -133,8 +145,8 @@
   gap: 6px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(235, 195, 195, 0.75);
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(235, 195, 195, 0.7);
   color: #6b4545;
   font-size: 0.78rem;
   font-weight: 600;
@@ -145,13 +157,11 @@
   pointer-events: auto;
   padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(37, 16, 16, 0.74);
+  background: rgba(37, 16, 16, 0.72);
   color: #fff8f8;
   font-size: 0.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  flex-shrink: 0;
 }
 
 .m3d-viewport {
@@ -159,57 +169,37 @@
   flex: 1;
   display: grid;
   place-items: center;
-  min-height: 415px;
+  min-height: 400px;
+  perspective: 1050px;
+  perspective-origin: 50% 48%;
   cursor: grab;
   user-select: none;
   touch-action: none;
   overflow: hidden;
 }
 
-.m3d-canvas-host {
-  position: absolute;
-  inset: 48px 0 10px;
-}
-
-.m3d-canvas-host canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.m3d-render-fallback {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  padding: 32px;
-  background: #fff5ef;
-  color: #6b4545;
-  text-align: center;
-}
-
-.m3d-render-fallback img {
-  width: min(70%, 280px);
-  height: auto;
-}
-
-.m3d-render-fallback p {
-  max-width: 280px;
-  font-size: 0.85rem;
-}
-
 .m3d-viewport.is-dragging {
   cursor: grabbing;
 }
 
+/* Soft studio aura behind mascot */
+.m3d-studio-ring {
+  position: absolute;
+  width: 310px;
+  height: 310px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(219, 31, 31, 0.16);
+  background: radial-gradient(circle, rgba(252, 231, 133, 0.24) 0%, rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+}
+
+/* Speech bubble on tap */
 .m3d-speech {
   position: absolute;
-  top: 54px;
-  right: 18px;
+  top: 58px;
+  right: 22px;
   z-index: 7;
-  max-width: 215px;
+  max-width: 210px;
   padding: 10px 14px;
   border-radius: 16px 16px 16px 4px;
   background: #ffffff;
@@ -218,24 +208,25 @@
   font-size: 0.84rem;
   font-weight: 700;
   box-shadow: 0 12px 24px rgba(157, 11, 15, 0.12);
-  animation: m3d-speech-pop 0.34s var(--ease-spring);
+  animation: m3d-speech-pop 0.32s var(--ease-spring);
   pointer-events: none;
 }
 
 @keyframes m3d-speech-pop {
-  from { opacity: 0; transform: translateY(8px) scale(0.88); }
+  from { opacity: 0; transform: translateY(8px) scale(0.9); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+/* Reference comparison overlay */
 .m3d-ref-card {
   position: absolute;
   left: 14px;
-  bottom: 12px;
+  bottom: 72px;
   z-index: 7;
   width: 112px;
-  padding: 7px;
+  padding: 8px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.94);
   border: 1px solid #f0d0d0;
   box-shadow: 0 10px 24px rgba(101, 8, 11, 0.14);
   text-align: center;
@@ -257,16 +248,16 @@
   color: var(--primary-dark);
 }
 
+/* Bottom quick view bar inside stage */
 .m3d-quick-views {
   position: relative;
   z-index: 6;
   display: flex;
-  flex-shrink: 0;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 10px 14px 16px;
+  gap: 8px;
+  padding: 12px 14px 16px;
 }
 
 .m3d-chip {
@@ -276,7 +267,7 @@
   border: 1px solid #eccaca;
   background: rgba(255, 255, 255, 0.92);
   color: #5c3333;
-  font-size: 0.79rem;
+  font-size: 0.8rem;
   font-weight: 700;
   box-shadow: 0 2px 8px rgba(157, 11, 15, 0.06);
 }
@@ -293,6 +284,785 @@
   color: #ffffff;
   border-color: transparent;
 }
+
+/* ==================== 3D CHICKEN WORLD ==================== */
+.m3d-world {
+  position: relative;
+  width: 240px;
+  height: 290px;
+  transform-style: preserve-3d;
+  transition: transform 0.08s linear;
+}
+
+.m3d-world.is-smooth {
+  transition: transform 0.55s var(--ease-out);
+}
+
+.m3d-mascot-rig {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: m3d-idle-bob 3.2s ease-in-out infinite;
+}
+
+.m3d-mascot-rig.is-jumping {
+  animation: m3d-jump-celebrate 0.72s var(--ease-spring);
+}
+
+@keyframes m3d-idle-bob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes m3d-jump-celebrate {
+  0% { transform: translateY(0px) scaleY(1); }
+  18% { transform: translateY(8px) scaleY(0.92) scaleX(1.06); }
+  48% { transform: translateY(-42px) scaleY(1.06) scaleX(0.96); }
+  78% { transform: translateY(4px) scaleY(0.95) scaleX(1.04); }
+  100% { transform: translateY(0px) scaleY(1); }
+}
+
+/* ==================== 3D PLATFORM ==================== */
+.m3d-platform-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 196px;
+  height: 196px;
+  margin-left: -98px;
+  transform-style: preserve-3d;
+  transform: translateY(96px) rotateX(90deg);
+  pointer-events: none;
+}
+
+.m3d-platform-shadow {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(101, 8, 11, 0.28) 0%, rgba(101, 8, 11, 0) 70%);
+  transform: translateZ(-18px);
+}
+
+.m3d-platform-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #f68d7d 0%, #e65b53 56%, #c73732 100%);
+  border: 2px solid rgba(255, 224, 214, 0.45);
+}
+
+.m3d-platform-disc.layer-1 { transform: translateZ(-2px); background: #d94741; border: none; }
+.m3d-platform-disc.layer-2 { transform: translateZ(-6px); background: #c53631; border: none; }
+.m3d-platform-disc.layer-3 { transform: translateZ(-10px); background: #b12925; border: none; }
+.m3d-platform-disc.layer-4 { transform: translateZ(-14px); background: #961d1a; border: none; }
+
+/* ==================== VOLUMETRIC BODY ==================== */
+.m3d-body-group {
+  position: absolute;
+  left: 50%;
+  top: 140px;
+  width: 126px;
+  height: 106px;
+  margin-left: -63px;
+  transform-style: preserve-3d;
+}
+
+.m3d-slice {
+  position: absolute;
+  inset: 0;
+  border-radius: 49% 51% 48% 52% / 44% 44% 56% 56%;
+  background: radial-gradient(
+    circle at 42% 28%,
+    #fce785 0%,
+    #fdd949 38%,
+    #fdca2e 68%,
+    #fa9d02 100%
+  );
+  backface-visibility: visible;
+}
+
+/* Cream oval belly patch on front of body */
+.m3d-belly {
+  position: absolute;
+  left: 50%;
+  top: 26px;
+  width: 78px;
+  height: 68px;
+  margin-left: -39px;
+  border-radius: 50% 50% 48% 48% / 48% 48% 52% 52%;
+  background: radial-gradient(circle at 46% 36%, #fff1df 0%, #fae2c6 62%, #f1cea6 100%);
+  transform: translateZ(51px) rotateX(-6deg);
+  box-shadow: inset 0 -5px 10px rgba(240, 175, 92, 0.25);
+}
+
+/* ==================== VOLUMETRIC HEAD ==================== */
+.m3d-head-group {
+  position: absolute;
+  left: 50%;
+  top: 46px;
+  width: 146px;
+  height: 126px;
+  margin-left: -73px;
+  transform-style: preserve-3d;
+}
+
+.m3d-head-slice {
+  position: absolute;
+  inset: 0;
+  border-radius: 50% 50% 47% 47% / 53% 53% 46% 46%;
+  background: radial-gradient(
+    circle at 44% 26%,
+    #fff0a6 0%,
+    #fce785 26%,
+    #fdd949 58%,
+    #fdca2e 82%,
+    #f6ae14 100%
+  );
+}
+
+/* ==================== 3-LOBED RED COMB ==================== */
+.m3d-comb {
+  position: absolute;
+  left: 50%;
+  top: -36px;
+  width: 112px;
+  height: 64px;
+  margin-left: -58px;
+  transform-style: preserve-3d;
+  transform: translateZ(4px) rotateZ(-8deg);
+}
+
+.m3d-comb-lobe {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+.m3d-comb-lobe span {
+  position: absolute;
+  inset: 0;
+  border-radius: 55% 48% 46% 52% / 58% 54% 46% 44%;
+  background: radial-gradient(circle at 36% 24%, #ff5a4f 0%, #fc2f27 28%, #f51d18 64%, #cb0904 100%);
+}
+
+/* Front-left smaller comb lobe */
+.m3d-comb-lobe.lobe-1 {
+  left: 0;
+  top: 22px;
+  width: 58px;
+  height: 40px;
+  transform: rotateZ(-22deg) translateZ(2px);
+}
+
+/* Main tallest central comb lobe */
+.m3d-comb-lobe.lobe-2 {
+  left: 24px;
+  top: 0;
+  width: 66px;
+  height: 54px;
+  transform: rotateZ(-6deg) translateZ(6px);
+}
+
+/* Back-right upright comb lobe */
+.m3d-comb-lobe.lobe-3 {
+  left: 60px;
+  top: 12px;
+  width: 40px;
+  height: 46px;
+  transform: rotateZ(18deg) translateZ(4px);
+}
+
+/* ==================== FACE FEATURES ==================== */
+.m3d-face {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.m3d-brow {
+  position: absolute;
+  top: 24px;
+  width: 24px;
+  height: 11px;
+  border-top: 3.5px solid #3b1206;
+  border-radius: 50% 50% 0 0;
+}
+
+.m3d-brow.left {
+  left: 30px;
+  transform: translateZ(60px) rotateY(-12deg) rotateZ(-14deg);
+}
+
+.m3d-brow.right {
+  right: 26px;
+  transform: translateZ(60px) rotateY(12deg) rotateZ(14deg);
+}
+
+.m3d-eye {
+  position: absolute;
+  top: 38px;
+  width: 31px;
+  height: 36px;
+  border-radius: 50% 50% 46% 46% / 54% 54% 44% 44%;
+  background: #faf8f6;
+  border: 2.5px solid #300c02;
+  overflow: hidden;
+  box-shadow: inset 0 2px 4px rgba(32, 7, 0, 0.14);
+  transform-origin: center;
+  animation: m3d-blink 4.8s ease-in-out infinite;
+}
+
+.m3d-eye.left {
+  left: 28px;
+  transform: translateZ(61px) rotateY(-13deg) rotateZ(-4deg);
+}
+
+.m3d-eye.right {
+  right: 25px;
+  transform: translateZ(61px) rotateY(13deg) rotateZ(4deg);
+}
+
+@keyframes m3d-blink {
+  0%, 44%, 49%, 100% { clip-path: inset(0 0 0 0 round 50%); }
+  46.5% { clip-path: inset(46% 0 46% 0 round 50%); }
+}
+
+.m3d-pupil {
+  position: absolute;
+  bottom: -2px;
+  width: 23px;
+  height: 27px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 35%, #461a0a 0%, #200700 62%, #130300 100%);
+}
+
+.m3d-eye.left .m3d-pupil { right: 1px; }
+.m3d-eye.right .m3d-pupil { left: 1px; }
+
+.m3d-catchlight-lg {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 8px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.m3d-catchlight-sm {
+  position: absolute;
+  bottom: 5px;
+  right: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+/* Rosy oval cheeks */
+.m3d-cheek {
+  position: absolute;
+  top: 72px;
+  width: 26px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 40%, #ffaba0 0%, #fd998c 70%, #f58577 100%);
+  opacity: 0.92;
+}
+
+.m3d-cheek.left {
+  left: 14px;
+  transform: translateZ(57px) rotateY(-24deg) rotateZ(-6deg);
+}
+
+.m3d-cheek.right {
+  right: 12px;
+  transform: translateZ(57px) rotateY(24deg) rotateZ(6deg);
+}
+
+/* 3D Open Smiling Beak */
+.m3d-beak-group {
+  position: absolute;
+  left: 50%;
+  top: 56px;
+  width: 40px;
+  height: 42px;
+  margin-left: -19px;
+  transform-style: preserve-3d;
+  transform: translateZ(62px);
+}
+
+.m3d-beak-mouth {
+  position: absolute;
+  left: 5px;
+  top: 12px;
+  width: 30px;
+  height: 27px;
+  border-radius: 36% 36% 52% 52% / 26% 26% 74% 74%;
+  background: radial-gradient(circle at 50% 25%, #550500 0%, #750901 65%, #9c160b 100%);
+  border: 3px solid #f59c00;
+  overflow: hidden;
+  transform: translateZ(2px);
+}
+
+.m3d-tongue {
+  position: absolute;
+  left: 5px;
+  bottom: -4px;
+  width: 20px;
+  height: 17px;
+  border-radius: 50% 50% 42% 42%;
+  background: radial-gradient(circle at 46% 32%, #ff938d 0%, #fc6e67 58%, #e44d46 100%);
+}
+
+.m3d-beak-top {
+  position: absolute;
+  left: 2px;
+  top: 0;
+  width: 36px;
+  height: 19px;
+  border-radius: 52% 52% 44% 44% / 76% 76% 28% 28%;
+  background: radial-gradient(circle at 46% 28%, #ffe066 0%, #fdba07 52%, #e68c00 100%);
+  box-shadow: 0 3px 5px rgba(117, 9, 1, 0.35);
+  transform: translateZ(7px) rotateX(18deg);
+}
+
+.m3d-beak-tip {
+  position: absolute;
+  left: 8px;
+  top: 3px;
+  width: 24px;
+  height: 13px;
+  border-radius: 50% 50% 42% 42% / 75% 75% 28% 28%;
+  background: radial-gradient(circle at 50% 30%, #ffe680 0%, #fdba07 65%, #eb9600 100%);
+  transform: translateZ(12px) rotateX(22deg);
+}
+
+/* ==================== RED SCARF & 3D "L" BADGE ==================== */
+.m3d-scarf-group {
+  position: absolute;
+  left: 50%;
+  top: 146px;
+  width: 124px;
+  height: 64px;
+  margin-left: -62px;
+  transform-style: preserve-3d;
+}
+
+/* Neck wrap bands around 3D perimeter */
+.m3d-scarf-collar {
+  position: absolute;
+  left: 4px;
+  top: 0;
+  width: 116px;
+  height: 24px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f52229 0%, #ec0f16 55%, #b3080e 100%);
+}
+
+.m3d-scarf-collar.front { transform: translateZ(50px); }
+.m3d-scarf-collar.back { transform: translateZ(-50px) rotateY(180deg); }
+.m3d-scarf-collar.side-l {
+  width: 102px;
+  left: 11px;
+  transform: translateX(-56px) rotateY(-90deg);
+}
+.m3d-scarf-collar.side-r {
+  width: 102px;
+  left: 11px;
+  transform: translateX(56px) rotateY(90deg);
+}
+
+/* Front triangular bandana bib */
+.m3d-scarf-bib {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 114px;
+  height: 62px;
+  margin-left: -57px;
+  background: linear-gradient(165deg, #f8252c 0%, #ec0f16 48%, #c50910 85%, #9d0b0f 100%);
+  clip-path: polygon(0 6%, 50% 100%, 100% 6%, 84% 0, 50% 12%, 16% 0);
+  border-radius: 12px;
+  filter: drop-shadow(0 6px 8px rgba(117, 9, 1, 0.25));
+  transform: translateZ(54px) rotateX(-8deg);
+}
+
+.m3d-scarf-bib.depth-back {
+  transform: translateZ(51px) rotateX(-8deg);
+  background: #a4080d;
+  filter: none;
+}
+
+/* Raised 3D White "L" badge */
+.m3d-badge-l {
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  width: 24px;
+  height: 28px;
+  margin-left: -12px;
+  transform-style: preserve-3d;
+  transform: translateZ(57px) rotateX(-8deg);
+}
+
+.m3d-badge-l-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.m3d-badge-l-layer::before,
+.m3d-badge-l-layer::after {
+  content: '';
+  position: absolute;
+  background: #fbfbfa;
+  border-radius: 4px;
+}
+
+.m3d-badge-l-layer::before {
+  left: 2px;
+  top: 0;
+  width: 9px;
+  height: 27px;
+}
+
+.m3d-badge-l-layer::after {
+  left: 2px;
+  bottom: 0;
+  width: 22px;
+  height: 9px;
+}
+
+.m3d-badge-l-layer.depth::before,
+.m3d-badge-l-layer.depth::after {
+  background: #d8cece;
+}
+
+.m3d-badge-l-layer.depth { transform: translateZ(0px); }
+.m3d-badge-l-layer.mid { transform: translateZ(1.5px); }
+.m3d-badge-l-layer.front {
+  transform: translateZ(3px);
+  filter: drop-shadow(0 2px 3px rgba(120, 8, 12, 0.28));
+}
+
+/* Cute back scarf knot tails (visible when rotated 180deg!) */
+.m3d-scarf-knot {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 44px;
+  height: 36px;
+  margin-left: -22px;
+  transform-style: preserve-3d;
+  transform: translateZ(-55px) rotateY(180deg);
+}
+
+.m3d-knot-center {
+  position: absolute;
+  left: 12px;
+  top: 4px;
+  width: 20px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #ff3b41 0%, #ec0f16 65%, #a8080e 100%);
+  transform: translateZ(3px);
+}
+
+.m3d-knot-tail {
+  position: absolute;
+  top: 12px;
+  width: 18px;
+  height: 28px;
+  border-radius: 40% 40% 50% 50%;
+  background: linear-gradient(180deg, #ec0f16 0%, #b5080e 100%);
+}
+
+.m3d-knot-tail.left { left: 2px; transform: rotateZ(24deg); }
+.m3d-knot-tail.right { right: 2px; transform: rotateZ(-24deg); }
+
+/* ==================== 3-FEATHERED WINGS ==================== */
+.m3d-wing {
+  position: absolute;
+  top: 132px;
+  width: 74px;
+  height: 46px;
+  transform-style: preserve-3d;
+}
+
+.m3d-wing-left {
+  left: -2px;
+  transform-origin: 85% 65%;
+  transform: translateZ(12px) rotateZ(44deg) rotateY(-12deg);
+  transition: transform 0.35s var(--ease-spring);
+}
+
+.m3d-wing-left.is-waving {
+  animation: m3d-wing-wave 0.45s ease-in-out 4;
+}
+
+@keyframes m3d-wing-wave {
+  0%, 100% { transform: translateZ(12px) rotateZ(44deg) rotateY(-12deg); }
+  50% { transform: translateZ(16px) rotateZ(66deg) rotateY(-18deg); }
+}
+
+.m3d-wing-right {
+  right: -4px;
+  top: 146px;
+  transform-origin: 15% 50%;
+  transform: translateZ(10px) rotateZ(-14deg) rotateY(14deg);
+}
+
+.m3d-wing-right.is-waving {
+  animation: m3d-wing-cheer 0.45s ease-in-out 4;
+}
+
+@keyframes m3d-wing-cheer {
+  0%, 100% { transform: translateZ(10px) rotateZ(-14deg) rotateY(14deg); }
+  50% { transform: translateZ(14px) rotateZ(-32deg) rotateY(18deg); }
+}
+
+.m3d-wing-layer {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.m3d-feather {
+  position: absolute;
+  border-radius: 999px;
+  background: radial-gradient(circle at 40% 30%, #fce882 0%, #fdd949 52%, #f4ad12 100%);
+}
+
+/* Left wing 3 rounded feathers */
+.m3d-wing-left .f1 { left: 6px; top: 0; width: 54px; height: 22px; transform: rotateZ(12deg); }
+.m3d-wing-left .f2 { left: 0; top: 14px; width: 62px; height: 22px; transform: rotateZ(-2deg); }
+.m3d-wing-left .f3 { left: 10px; top: 26px; width: 54px; height: 20px; transform: rotateZ(-16deg); }
+
+/* Right wing 3 rounded feathers */
+.m3d-wing-right .f1 { right: 6px; top: 0; width: 54px; height: 22px; transform: rotateZ(-12deg); }
+.m3d-wing-right .f2 { right: 0; top: 14px; width: 62px; height: 22px; transform: rotateZ(2deg); }
+.m3d-wing-right .f3 { right: 10px; top: 26px; width: 54px; height: 20px; transform: rotateZ(16deg); }
+
+/* Motion arcs above waving wing */
+.m3d-wave-arcs {
+  position: absolute;
+  left: -14px;
+  top: 90px;
+  width: 34px;
+  height: 30px;
+  transform: translateZ(18px) rotateZ(-34deg);
+  pointer-events: none;
+}
+
+.m3d-wave-arcs span {
+  position: absolute;
+  display: block;
+  border-top: 4px solid #fbbb01;
+  border-radius: 50%;
+}
+
+.m3d-wave-arcs span:first-child { left: 0; top: 0; width: 28px; height: 14px; }
+.m3d-wave-arcs span:last-child { left: 5px; top: 10px; width: 22px; height: 12px; }
+
+/* ==================== 3D RED BACKPACK ==================== */
+.m3d-backpack {
+  position: absolute;
+  left: 22px;
+  top: 152px;
+  width: 78px;
+  height: 82px;
+  transform-style: preserve-3d;
+  transform: translateZ(-56px) rotateY(-16deg) rotateZ(5deg);
+}
+
+.m3d-bp-face {
+  position: absolute;
+  background: linear-gradient(170deg, #f23022 0%, #e62012 52%, #b51008 100%);
+  border-radius: 18px;
+}
+
+.m3d-bp-front {
+  inset: 0;
+  transform: translateZ(20px);
+  box-shadow: inset 0 2px 6px rgba(255, 160, 145, 0.35);
+}
+
+.m3d-bp-back {
+  inset: 0;
+  transform: translateZ(-20px) rotateY(180deg);
+  box-shadow: inset 0 -4px 12px rgba(120, 8, 5, 0.35);
+}
+
+.m3d-bp-left {
+  left: 0;
+  top: 4px;
+  width: 40px;
+  height: 74px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #d81b0e 0%, #a50c06 100%);
+  transform: translateX(-20px) rotateY(-90deg);
+}
+
+.m3d-bp-right {
+  right: 0;
+  top: 4px;
+  width: 40px;
+  height: 74px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #d81b0e 0%, #a50c06 100%);
+  transform: translateX(20px) rotateY(90deg);
+}
+
+.m3d-bp-top {
+  left: 4px;
+  top: 0;
+  width: 70px;
+  height: 40px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f83b2c 0%, #e01d10 100%);
+  transform: translateY(-20px) rotateX(90deg);
+}
+
+.m3d-bp-bottom {
+  left: 4px;
+  bottom: 0;
+  width: 70px;
+  height: 40px;
+  border-radius: 14px;
+  background: #9c0c06;
+  transform: translateY(20px) rotateX(-90deg);
+}
+
+/* Backpack top flap + white-grey buckle on outer (back) face */
+.m3d-bp-flap {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 70px;
+  height: 36px;
+  border-radius: 14px 14px 18px 18px;
+  background: linear-gradient(180deg, #fb3f30 0%, #e62012 75%, #c51208 100%);
+  box-shadow: 0 5px 8px rgba(96, 6, 4, 0.35);
+  transform: translateZ(-23px) rotateY(180deg);
+}
+
+.m3d-bp-buckle {
+  position: absolute;
+  left: 29px;
+  top: 26px;
+  width: 20px;
+  height: 22px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #ffffff 0%, #eee7e5 65%, #d6ccca 100%);
+  box-shadow: 0 3px 6px rgba(96, 6, 4, 0.32);
+  transform: translateZ(-25px) rotateY(180deg);
+}
+
+.m3d-bp-handle {
+  position: absolute;
+  left: 22px;
+  top: -16px;
+  width: 34px;
+  height: 20px;
+  border: 6px solid #df1c10;
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  transform: translateZ(-4px);
+}
+
+/* Red shoulder strap looping over left shoulder */
+.m3d-bp-strap {
+  position: absolute;
+  left: 52px;
+  top: 146px;
+  width: 20px;
+  height: 66px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f3271a 0%, #d4140a 100%);
+  transform: translateZ(34px) rotateY(-38deg) rotateZ(18deg);
+  box-shadow: 0 4px 10px rgba(101, 8, 11, 0.22);
+}
+
+/* ==================== 3-TOED ORANGE FEET ==================== */
+.m3d-foot {
+  position: absolute;
+  top: 232px;
+  width: 58px;
+  height: 36px;
+  transform-style: preserve-3d;
+}
+
+.m3d-foot.left {
+  left: 52px;
+  transform: translateZ(8px) rotateY(-16deg);
+}
+
+.m3d-foot.right {
+  right: 52px;
+  transform: translateZ(8px) rotateY(16deg);
+}
+
+.m3d-leg {
+  position: absolute;
+  left: 18px;
+  top: -14px;
+  width: 20px;
+  height: 26px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #e78600 0%, #fca502 65%, #fcc039 100%);
+}
+
+.m3d-leg.l-front { transform: translateZ(5px); }
+.m3d-leg.l-back { transform: translateZ(-5px); }
+
+.m3d-toes {
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 58px;
+  height: 26px;
+  transform-style: preserve-3d;
+}
+
+.m3d-toe {
+  position: absolute;
+  bottom: 0;
+  width: 20px;
+  height: 24px;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 44% 28%, #ffd266 0%, #fcc039 38%, #fca502 74%, #d97700 100%);
+}
+
+.m3d-toe.t1 { left: 2px; transform: rotateZ(-18deg); }
+.m3d-toe.t2 { left: 19px; height: 27px; }
+.m3d-toe.t3 { right: 2px; transform: rotateZ(18deg); }
+
+/* ==================== 3 FLOATING ENERGY SPARKS ==================== */
+.m3d-sparks {
+  position: absolute;
+  right: 6px;
+  top: 26px;
+  width: 54px;
+  height: 58px;
+  transform-style: preserve-3d;
+  transform: translateZ(20px);
+  pointer-events: none;
+  animation: m3d-spark-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes m3d-spark-pulse {
+  0%, 100% { transform: translateZ(20px) scale(1); }
+  50% { transform: translateZ(26px) scale(1.08); }
+}
+
+.m3d-spark-ray {
+  position: absolute;
+  background: linear-gradient(180deg, #ffd13b 0%, #fbbb01 65%, #eb9d00 100%);
+  border-radius: 999px;
+}
+
+.m3d-spark-ray.r1 { left: 4px; top: 0; width: 12px; height: 34px; transform: rotateZ(22deg); }
+.m3d-spark-ray.r2 { left: 20px; top: 12px; width: 12px; height: 32px; transform: rotateZ(46deg); }
+.m3d-spark-ray.r3 { left: 24px; top: 34px; width: 11px; height: 28px; transform: rotateZ(72deg); }
 
 /* ==================== INSPECTOR SIDE PANEL ==================== */
 .m3d-panel {
@@ -381,6 +1151,7 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Color swatches matching public/mascot.png */
 .m3d-palette-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -502,27 +1273,17 @@
 
 @media (max-width: 800px) {
   .hero-mascot-trigger { right: -2%; }
-  .m3d-body { grid-template-columns: 1fr; grid-auto-rows: max-content; align-content: start; }
-  .m3d-panel { overflow-y: visible; }
+  .m3d-body { grid-template-columns: 1fr; }
   .m3d-stage-col { border-right: 0; border-bottom: 1px solid var(--border); min-height: 390px; }
-  .m3d-viewport { min-height: 390px; }
-  .m3d-ref-card { left: auto; right: 10px; bottom: 8px; width: 50px; padding: 4px; }
-  .m3d-ref-card span { font-size: 0.6rem; line-height: 1.2; }
+  .m3d-viewport { min-height: 340px; padding-top: 34px; }
+  .m3d-ref-card { width: 82px; padding: 5px; bottom: 58px; }
   .m3d-speech { top: 48px; right: 12px; max-width: 175px; font-size: 0.78rem; }
 }
 
 @media (max-width: 480px) {
-  .m3d-stage-toolbar { left: 10px; right: 10px; gap: 6px; }
-  .m3d-hint-pill { font-size: 0.68rem; padding: 6px 8px; }
-  .m3d-angle-pill { font-size: 0.66rem; padding: 5px 8px; }
-  .m3d-canvas-host { top: 58px; }
   .hero-mascot-trigger { bottom: 40px; right: -5%; width: 70%; }
   .hero-mascot-3d-pill { top: 6%; right: 4%; padding: 5px 9px; font-size: 0.72rem; }
   .m3d-backdrop { padding: 10px; }
   .m3d-header { padding: 14px 16px; }
   .m3d-panel { padding: 16px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .m3d-backdrop, .m3d-dialog, .m3d-speech { animation: none; }
 }

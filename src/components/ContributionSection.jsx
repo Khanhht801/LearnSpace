@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import ContributionLink from './ContributionLink.jsx';
 import { CONTRIBUTION_FORMAT_LABEL } from '../lib/contributionValidation.js';
 
 export default function ContributionSection({ detailed = false }) {
@@ -11,7 +10,7 @@ export default function ContributionSection({ detailed = false }) {
           <p className="eyebrow">CÙNG LEARNSPACE HỌC HỎI</p>
           <Title id="contribution-title">Kiến thức hữu ích,<br /><span>được chọn lọc để sẻ chia.</span></Title>
           <p>Chia sẻ tài liệu bạn có quyền đăng tải. Quản trị viên sẽ kiểm tra trước khi tài liệu xuất hiện trong thư viện.</p>
-          <div className="contribution-actions"><ContributionLink className="button-link">Gửi tài liệu <span aria-hidden="true">→</span></ContributionLink></div>
+          <div className="contribution-actions"><Link className="button-link" to="/contribute">Gửi tài liệu <span aria-hidden="true">→</span></Link></div>
         </div>
         <div className="contribution-panel">
           <div className="contribution-options">
